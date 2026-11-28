@@ -28,6 +28,12 @@ artifacts/
 evidence/
 telemetry/
 catalog/
+# Station catalog: generated locally by tools/build-catalog.mjs, never admitted
+# (see SOURCE-ADMISSION.md "Catalog"). Keeping it ignored keeps it out of the
+# admission manifest and stops a large third-party dataset entering git history.
+app/agent-radio-stations.json
+app/agent-radio-stations-v11.2-projected.json
+app/v9_probe_results.json
 models/
 venv/
 .venv/

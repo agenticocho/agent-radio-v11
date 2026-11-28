@@ -1,20 +1,25 @@
 # Source admission record
 
 Generated: 20260921T044300Z
+Manifest regenerated: 20261128T143729Z (see Manifest)
 
-## Manifest regeneration
+## Manifest
 
-- `SOURCE-ADMISSION.sha256` regenerated 2026-11-28T14:30:25Z on top of commit `f9785863767e069bd635ae28404b3a1f9f75121b` ("SomaFM: link out instead of proxying"), with this record and the manifest itself as the only modifications to that tree.
-- Why: the hashes taken at 20260921T044300Z did not describe the committed tree. The entries for `SOURCE-ADMISSION.md`, `app/agent-radio-relay-v11.2.js` and `tests/tests-station-triage.cjs` match no blob anywhere in this repository's history, and the committed versions of the first and third are byte-identical in `ee9443f` and `f978586` — so that divergence predates the first baseline commit: those recorded values describe content that was never committed, consistent with the record having been generated from the staging candidate tree named above before the sanitization edits that produced the committed baseline. `app/agent-radio-v11.2.html` is a separate, later drift: its recorded hash equals the `ee9443f` blob exactly, and `f978586` changed that file without the manifest being regenerated. Measured by checking the same manifest against a checkout of `ee9443f`, where 31 of 34 entries pass and the HTML entry passes.
-- Scope unchanged: the same 34 admitted paths in the same order, same `HASH  ./path` format. `LICENSE` (added in `1ac6798`) and this manifest file itself are not admitted-source entries and remain unlisted.
-- Verification: `sha256sum -c SOURCE-ADMISSION.sha256` → 34/34 OK.
-- Regeneration command (preserves the admitted path list and its order; run from the repository root, then commit the result):
+`SOURCE-ADMISSION.sha256` lists every file this baseline ships, one SHA-256 per line. It is generated from the tree by `tools/admission-manifest.mjs` and must be the last thing generated before a commit: this document is itself listed, so editing it afterwards invalidates the record.
 
-  ```
-  while IFS= read -r p; do printf '%s  %s\n' "$(sha256sum "$p" | cut -d' ' -f1)" "$p"; done \
-    < <(cut -d' ' -f3- SOURCE-ADMISSION.sha256) > SOURCE-ADMISSION.sha256.new \
-    && mv SOURCE-ADMISSION.sha256.new SOURCE-ADMISSION.sha256
-  ```
+The 20260921T044300Z manifest did not describe the committed tree. It was generated from the staging candidate named below, the admitted files were then edited, and it was never re-run. At `f978586` four of its 34 entries did not match the committed bytes, and two tracked files were never listed at all:
+
+- `./app/agent-radio-relay-v11.2.js` — the recorded hash is the candidate's relay, not the admitted one; the admitted file was changed after the hash was taken (sanitization).
+- `./tests/tests-station-triage.cjs` — the recorded hash is the candidate copy; the admitted copy replaced a hard `assert.equal(count,8)` with a reported count.
+- `./app/agent-radio-v11.2.html` — the recorded hash equals the admitted baseline exactly, so this is separate, later drift: commit `f978586` ("SomaFM: link out instead of proxying") changed the file without regenerating the manifest.
+- `./SOURCE-ADMISSION.md` — the recorded hash matches no surviving copy. The document was edited after its own hash was taken, which is the self-reference trap described above.
+- `LICENSE` (added in `1ac6798`) and `SOURCE-ADMISSION.sha256` itself were never listed, so the record never covered the whole tree.
+
+Measured: checking the same manifest against a checkout of `ee9443f` passes 31 of 34 entries, including the `agent-radio-v11.2.html` entry — which is what separates the baseline drift from the SomaFM commit's drift.
+
+This regeneration covers every tracked file (38 entries, `LICENSE` included); `SOURCE-ADMISSION.sha256` remains the one unlisted file, because a manifest cannot contain its own hash.
+
+Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-ADMISSION.sha256` (GNU/Linux) or `shasum -a 256 -c SOURCE-ADMISSION.sha256` (macOS). `tests/tests-admission-manifest.cjs` fails the suite on any drift.
 
 ## Source reference
 
@@ -22,6 +27,20 @@ Generated: 20260921T044300Z
 - Candidate manifest verified: `A5.3R23-MANIFEST.sha256.txt`
 - Admission policy: explicit allowlist only
 - Deliberately excluded: catalogs, runtime/service controls, model integrations, credentials, logs, PIDs, telemetry, candidate/rehearsal evidence, historic manifests, rollback/deploy scripts, and predecessor copies. Additionally excluded in this admission: third-party images (`art/exclusive/` 86 files, `art/stations/` 324 files), the station-catalog JSON (`agent-radio-stations-v11.2-projected.json`), the runtime-controller browser client, the native authorization helper binary (`native/bin/agent-radio-auth-helper`), and the favicon/art build scripts (see Fixtures provenance).
+
+## Manifest history
+
+`SOURCE-ADMISSION.sha256` lists every file this baseline ships, one SHA-256 per line. It is generated from the tree by `tools/admission-manifest.mjs`, and it must be the last thing generated before a commit: this document is itself listed, so editing it afterwards invalidates the record.
+
+The 20260921T044300Z manifest did not survive admission. It was generated from the staging candidate above, the admitted files were then edited, and it was never re-run. At commit `f978586` four of its 34 entries did not match the committed bytes, and two tracked files were never listed at all:
+
+- `./app/agent-radio-relay-v11.2.js` — the recorded hash is the candidate's relay, not the admitted one (sanitization changed the file after hashing).
+- `./app/agent-radio-v11.2.html` — the recorded hash matched the admitted baseline, then the SomaFM link-out commit changed the file without regenerating the manifest.
+- `./tests/tests-station-triage.cjs` — the recorded hash is the candidate copy; the admitted copy replaced a hard `assert.equal(count,8)` with a reported count.
+- `./SOURCE-ADMISSION.md` — the recorded hash matches no surviving copy. The document was edited after its own hash was taken, which is the self-reference trap described above.
+- `LICENSE` and `SOURCE-ADMISSION.sha256` were untracked at generation time and were never added; the manifest never covered the whole tree.
+
+Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-ADMISSION.sha256` (GNU/Linux) or `shasum -a 256 -c SOURCE-ADMISSION.sha256` (macOS). `tests/tests-admission-manifest.cjs` fails the suite on any drift.
 
 ## Application files
 
@@ -51,9 +70,19 @@ Generated: 20260921T044300Z
 - `app/leaflet.css`
 - `app/leaflet.js`
 
+## Tooling
+
+- `tools/admission-manifest.mjs` — regenerate or `--check` `SOURCE-ADMISSION.sha256`
+- `tools/build-catalog.mjs` — build `app/agent-radio-stations.json` locally from radio-browser.info
+- `.gitignore`, `LICENSE`, `README.md`, `SOURCE-ADMISSION.md` — repository files, listed in the manifest
+
 ## Runtime-release note
 
 `app/agent-radio-v11.2.html` embeds a runtime-release UI (the "No DJ releases the shared runtime" interaction) and an inline runtime-controller wrapper. That UI is admitted verbatim as part of the HTML. Its companion browser client, `agent-radio-runtime-controller-browser-v1.js`, is deliberately excluded as a runtime/service control; the HTML constructs its controller with a null backend and wires the client only when the (absent) script is present, so the baseline degrades cleanly without it.
+
+## Catalog
+
+The station catalog stays out of this record, as excluded above. `tools/build-catalog.mjs` closes the packaging gap without admitting one: it builds `app/agent-radio-stations.json` from radio-browser.info (public-domain metadata, <https://www.radio-browser.info/>), and the output is git-ignored so it cannot enter the manifest. Without it the relay starts with an empty catalog, `/catalog.json` reports `totalRecords=0`, and `/stream/:id` answers 400. With it `/stream/:id` is exercisable end to end, including the SomaFM link-out refusal added at `f978586`: that host is refused with `403 link-out-only` and the player URL, by rule in the relay, never by the catalog.
 
 ## Fixtures
 
@@ -72,3 +101,4 @@ The manifest CSV is admitted from the live candidate named above, with SHA-256 `
 - `tests/tests-tab-exclusive.cjs`
 - `tests/tests-favorites-order.cjs`
 - `tests/tests-station-triage.cjs`
+- `tests/tests-admission-manifest.cjs`
