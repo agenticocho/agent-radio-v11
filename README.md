@@ -69,7 +69,23 @@ Source: [radio-browser.info](https://www.radio-browser.info/) — public-domain 
 
 Without a catalog the relay still starts; `/catalog.json` is empty and `/stream/:id` answers `400`. With one, `/stream/:id` proxies audio, and a host with an explicit link-out policy (SomaFM) answers `403 link-out-only` naming the provider's own player. That rule lives in the relay, not in the catalog, so the two cannot desync.
 
+## Run it as a service (Linux)
+
+```sh
+./linux/install-units.sh --dry-run     # what is ready, what is not, and why
+./linux/install-units.sh               # copy the ready ones to ~/.config/systemd/user/
+systemctl --user enable --now agent-radio-relay.service
+```
+
+User units only, no root, and the installer starts nothing — enable and start are printed for you
+to run, because that is the operator's decision and not a script's. The relay unit is ready today;
+the voice server, narration engine, runtime controller and refresh job carry a `TODO_UNRESOLVED`
+block naming the fact their launchd summary does not contain, so they are skipped rather than
+installed half-guessed. See [`linux/README.md`](linux/README.md) for the launchd→systemd mapping,
+including the three places the mapping is not one-to-one.
+
 ## Album art
+
 
 Artwork is absent from this baseline for the same reason the catalog is: station favicons and the Exclusive Radio artist photos are third-party images, and whether they may be published is undecided.
 

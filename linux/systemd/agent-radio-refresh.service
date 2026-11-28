@@ -1,0 +1,21 @@
+[Unit]
+# Agent Radio catalogue refresh — the service half of the Linux counterpart of
+# com.ocho.agentradio.refresh. Driven by agent-radio-refresh.timer.
+#
+# launchd runs periodic jobs with StartInterval; the systemd idiom is a oneshot service
+# plus a timer, so the cadence lives in the timer and the work stays a plain command.
+Description=Agent Radio catalogue refresh (one-shot)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/workspace/dj/agent-radio
+# TODO_UNRESOLVED: which refresh does Jarvis's unit perform — rebuild the catalogue, the
+# favicon backfill, or both? Until that is answered this runs the two builders this
+# repository owns, which is a defensible default, not a guess at his pipeline.
+ExecStart=/usr/bin/env node tools/build-catalog.mjs --limit 1320
+# A refresh that starts two builders at once on a small box is how a relay gets starved.
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=900

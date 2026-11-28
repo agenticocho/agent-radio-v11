@@ -1,0 +1,23 @@
+[Unit]
+# Agent Radio voice server — the Linux counterpart of com.ocho.agent-radio.tts.
+#
+# STATUS ON THE MAC: exit 1, down all session. Jarvis flagged it himself as a real fault,
+# not a resting state. If this host is meant to synthesise narration, this unit is where
+# that fault would show up; on Linux a failed start lands in `journalctl --user -u`.
+Description=Agent Radio voice server (NeutTTS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# TODO_UNRESOLVED: the launchd unit does not name the binary, the model, the port or the
+# environment. Fill in ExecStart (the server executable), Environment= lines for the model
+# path and port, and WorkingDirectory. Do not guess a model path: a wrong path starts a
+# server that answers nothing and looks like a network fault.
+ExecStart=/home/REPLACE_ME/agent-radio-tts-server
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

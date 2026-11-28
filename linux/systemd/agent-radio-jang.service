@@ -1,0 +1,18 @@
+[Unit]
+# Agent Radio narration engine — the Linux counterpart of com.ocho.agent-radio.jang19081.
+# JANG is a local model runner; it is not part of this repository and is not admitted here.
+Description=Agent Radio narration engine (JANG)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# TODO_UNRESOLVED: the launchd unit does not say which JANG build, which model file, or
+# which port it serves. Those three facts are all Mac-specific on the reference host
+# (model paths under the user's home, a model that may not be present on Linux at all).
+ExecStart=/home/REPLACE_ME/jang-runner
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

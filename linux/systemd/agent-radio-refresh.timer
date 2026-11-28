@@ -1,0 +1,15 @@
+[Unit]
+# Cadence for the catalogue refresh. launchd's StartInterval maps onto OnCalendar; pick a
+# quiet hour rather than an interval so the job does not drift into listening hours.
+Description=Agent Radio catalogue refresh timer
+Documentation=file://%h/workspace/dj/agent-radio/linux/README.md
+
+[Timer]
+OnCalendar=*-*-* 05:30:00
+# If the machine was off at 05:30, run once after boot rather than skipping the day.
+Persistent=true
+RandomizedDelaySec=15m
+Unit=agent-radio-refresh.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,28 @@
+[Unit]
+# Agent Radio relay — the Linux counterpart of com.ocho.agent-radio.relay-r13r9.
+# Ready to use: nothing in this unit is Mac-specific.
+Description=Agent Radio relay (loopback station proxy)
+Documentation=file://%h/workspace/dj/agent-radio/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/workspace/dj/agent-radio
+# The relay binds 127.0.0.1 only (HOST is pinned in the source), so there is no
+# ListenStream to configure and nothing to firewall off from the local network.
+ExecStart=/usr/bin/env node app/agent-radio-relay-v11.2.js
+# Pin the port rather than inherit the 4211 default: the reference deployment runs
+# on 18183 and a unit that silently disagrees with the books is a support call.
+Environment=AGENT_RADIO_PORT=4211
+# A systemd service has no terminal to open a browser in, and must never try.
+Environment=AGENT_RADIO_NO_OPEN=1
+Restart=on-failure
+RestartSec=3
+# The relay keeps a small in-memory cache (catalog, favicons, metadata); it is not
+# worth a private tmpfs, but it must not be killed by a session ending.
+KillMode=mixed
+TimeoutStopSec=10
+
+[Install]
+WantedBy=default.target

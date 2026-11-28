@@ -1,7 +1,7 @@
 # Source admission record
 
 Generated: 20260921T044300Z
-Manifest regenerated: 20261128T232908Z (see Manifest)
+Manifest regenerated: 20261128T234006Z (see Manifest)
 
 ## Manifest
 
@@ -80,6 +80,9 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - `tools/static-seams.mjs` — the page seams the static build rewrites, shared with its test
 - `tools/zip-writer.mjs` — dependency-free ZIP writer used by `--zip`
 - `run.sh` — one-command launcher for a fresh download: checks Node, builds the catalog if missing, starts the relay, optionally installs a per-user desktop entry (`--install-desktop`)
+- `linux/systemd/*.service`, `linux/systemd/*.timer` — user units mapping the reference host's six launchd jobs
+- `linux/install-units.sh` — installs the units that are ready; never enables or starts anything
+- `linux/README.md` — the launchd→systemd mapping and the three non-obvious cases
 - `assets/agent-radio.svg` — the launcher icon, authored here; no third-party image and no external reference
 - `.gitignore`, `LICENSE`, `README.md`, `SOURCE-ADMISSION.md` — repository files, listed in the manifest
 
@@ -116,4 +119,5 @@ The manifest CSV is admitted from the live candidate named above, with SHA-256 `
 - `tests/tests-station-triage.cjs`
 - `tests/tests-launcher-contract.cjs`
 - `tests/tests-static-build.cjs`
+- `tests/tests-systemd-units.cjs`
 - `tests/tests-admission-manifest.cjs`

@@ -1,0 +1,22 @@
+[Unit]
+# Agent Radio TTS warm-up — the Linux counterpart of com.ocho.agent-radio.tts-warmup.
+#
+# Jarvis was explicit that this is NOT a second daemon: it exists only to pay the
+# model-load cost before the first request. On launchd that is a run-once job; here it
+# is Type=oneshot with an ordering edge onto the server, which is the same guarantee.
+Description=Agent Radio voice server warm-up (one-shot)
+After=agent-radio-tts.service
+Requires=agent-radio-tts.service
+# Only meaningful if the voice server is actually installed on this host.
+ConditionPathExists=%h/.config/agent-radio/tts.enabled
+
+[Service]
+Type=oneshot
+RemainAfterExit=no
+# TODO_UNRESOLVED: Jarvis's launchd unit does not state the warm-up command. Provide the
+# one-liner that pays the load cost (a single request, or the server's own warmup flag),
+# then delete this TODO block. install-units.sh skips any unit that still carries it.
+ExecStart=%h/.local/bin/agent-radio-tts-warmup
+TimeoutStartSec=180
+StandardOutput=journal
+StandardError=journal

@@ -1,0 +1,22 @@
+[Unit]
+# Agent Radio runtime controller — the Linux counterpart of
+# com.ocho.agent-radio.runtime-controller.
+#
+# On the Mac it holds no PID and reports status 0, which reads like a supervision hook
+# rather than a long-running process.either way, its command line is not in the unit
+# summary Jarvis gave, so this file documents the shape and nothing else.
+Description=Agent Radio runtime controller
+After=agent-radio-relay.service
+BindsTo=agent-radio-relay.service
+
+[Service]
+Type=simple
+# TODO_UNRESOLVED: what does it run, and does it hold a PID at all? If it is a hook that
+# runs once per relay start, this should be Type=oneshot with ExecStartPost= on the relay
+# unit instead of a separate service — that is the mapping Linux wants, and it is worth
+# making deliberately rather than copying launchd's shape.
+ExecStart=/home/REPLACE_ME/agent-radio-runtime-controller
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
