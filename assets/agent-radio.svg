@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Agent Radio">
+  <rect width="128" height="128" rx="26" fill="#1b1b1f"/>
+  <circle cx="64" cy="70" r="30" fill="none" stroke="#e0b64f" stroke-width="6" opacity="0.35"/>
+  <circle cx="64" cy="70" r="18" fill="none" stroke="#e0b64f" stroke-width="6" opacity="0.6"/>
+  <circle cx="64" cy="70" r="7" fill="#f4f4f2"/>
+  <path d="M64 70 L64 40" stroke="#f4f4f2" stroke-width="6" stroke-linecap="round"/>
+  <path d="M40 26 h48" stroke="#e0b64f" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -1226,10 +1226,24 @@ function serveHtml(res) {
       res.end('agent-radio-v6.html not found next to the relay.');
       return;
     }
+    // A clone with no catalog is not broken, it just has nothing to list — and the page
+    // looks the same as a broken one. Say so where the person looking at it will see it.
+    if (!CATALOG.length) {
+      const html = data.toString('utf8').replace('</body>', emptyCatalogBanner() + '</body>');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(html);
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(data);
   });
 }
+
+// Self-contained: no network, no external assets, inline styles only.
+function emptyCatalogBanner() {
+  return `<div id="ar-empty-catalog" role="status" style="position:fixed;inset:auto 0 0 0;z-index:2147483647;background:#2b2b2f;color:#f4f4f2;font:14px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:14px 18px;border-top:2px solid #e0b64f;box-shadow:0 -6px 24px rgba(0,0,0,.45)"><strong>No stations loaded yet.</strong> This relay started without a catalog, so the list is empty. In the folder you cloned, run:<br><code style="display:inline-block;margin:6px 0;padding:4px 8px;background:#111;border-radius:4px;color:#9fe0a0">node tools/build-catalog.mjs --limit 1320</code><br>then restart this relay. The page updates as soon as the catalog exists.</div>`;
+}
+
 
 // ── Stream proxy (NEW v5) ─────────────────────────────────────────────────────
 // Registered-station-only audio pipe. Resolves redirects + .m3u/.pls, re-runs
@@ -2049,6 +2063,11 @@ if (require.main === module) {
     console.log(`[agent-radio] Catalog: ${CATALOG_STATS.file}`);
     console.log(`[agent-radio]   totalRecords=${CATALOG_STATS.totalRecords}  dedupAccepted=${CATALOG_STATS.dedupAccepted}  plottable=${CATALOG_STATS.plottable}  unavailable=${CATALOG_STATS.unavailable}  hls=${CATALOG_STATS.hls}  probeMerged=${CATALOG_STATS.probeMerged}`);
     console.log(`[agent-radio] Caps:    metadata: upstreamTimeout=${UPSTREAM_TIMEOUT_MS}ms  byteCap=${HARD_BYTE_CAP}  concurrent=${MAX_CONCURRENT}  ·  streams: concurrent=${MAX_STREAM_CONCURRENT}  idleTimeout=${STREAM_IDLE_TIMEOUT_MS}ms${TEST_MODE ? '  TEST MODE' : ''}`);
+    if (!CATALOG_STATS.totalRecords) {
+      console.log('[agent-radio] NO CATALOG: the station list is empty. Build one with:');
+      console.log('[agent-radio]   node tools/build-catalog.mjs --limit 1320');
+      console.log('[agent-radio] then restart this relay (the page explains the same thing).');
+    }
     // Auto-open the browser on direct launch (skip in tests / when suppressed).
     if (!TEST_MODE && process.env.AGENT_RADIO_NO_OPEN !== '1') {
       const url = `http://${HOST}:${PORT}/`;

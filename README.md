@@ -8,18 +8,39 @@ This repository is a source-control baseline for reviewable application changes.
 
 ## Quick start
 
-Requires **Node 18 or newer** (`node --version`). Optional: **`ffmpeg`**, needed only when a
-downloaded logo has to be re-encoded (a PNG that must become JPEG, or any icon that must become a
-real `.ico`). Nothing else is installed — there are no npm dependencies.
+Requires **Node 18 or newer** (`node --version`) and internet access on the first run. Optional:
+**`ffmpeg`**, which only improves artwork coverage by about 4%. Nothing else is installed — there
+are no npm dependencies.
+
+**Download the folder, then run one command:**
 
 ```sh
-git clone <this repository> agent-radio && cd agent-radio
+./run.sh
+```
+
+That checks Node, builds the station catalog if this is a fresh download (about two seconds),
+starts the relay and opens `http://127.0.0.1:4211/`. Leave the window open while you listen;
+Ctrl-C stops it.
+
+```sh
+./run.sh --install-desktop     # add "Agent Radio" to the app menu / desktop launcher
+./run.sh --stations 300        # smaller catalog (default 1320)
+./run.sh --rebuild             # rebuild the catalog even if one exists
+./run.sh --help
+```
+
+The desktop entry is a one-time, per-user install: it writes
+`~/.local/share/applications/agent-radio.desktop`, points `Exec` at this folder's `run.sh`, and
+uses `assets/agent-radio.svg` as its icon. No root, nothing outside your home directory.
+
+If you prefer to drive it by hand, the two steps `run.sh` performs are:
+
+```sh
 node tools/build-catalog.mjs --limit 1320          # station list → app/agent-radio-stations.json
 node app/agent-radio-relay-v11.2.js                # serves http://127.0.0.1:4211/ and opens it
 ```
 
-Stop it with Ctrl-C. `AGENT_RADIO_PORT=8080` moves it, `AGENT_RADIO_NO_OPEN=1` stops the browser
-launch.
+`AGENT_RADIO_PORT=8080` moves it, `AGENT_RADIO_NO_OPEN=1` stops the browser launch.
 
 Two things worth knowing before the first run:
 
@@ -27,8 +48,9 @@ Two things worth knowing before the first run:
   remote `http(s)` favicon URLs, which the relay fetches and proxies on demand. The
   `tools/build-art-*.mjs` builders only matter for a catalog that references local
   `art/stations/` and `art/exclusive/` files — that is, the reference deployment's.
-- **The default catalog is 120 stations, not the reference deployment's 1,320.** Pass
-  `--limit 1320` (as above) for the full set; it takes about two seconds.
+- **A relay with no catalog says so.** It serves the page with a banner naming the command that
+  fixes it, and prints the same thing in the terminal, instead of showing an empty list that
+  looks like a broken install.
 
 ## Catalog
 
