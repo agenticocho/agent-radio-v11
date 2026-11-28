@@ -2114,7 +2114,7 @@ module.exports = {
 serveDjEnrich, queryDjFacts, getDjDb, enrichCache, ENRICH_TTL_MS, ENRICH_NEG_TTL_MS,
   FAVICON_TTL_MS, FAVICON_NEG_TTL_MS, FAVICON_TIMEOUT_MS, FAVICON_BYTE_CAP,
   // catalog (NEW v6)
-  CATALOG, CATALOG_STATS, loadCatalog, deriveMetadata,
+  CATALOG, CATALOG_STATS, loadCatalog, deriveMetadata, linkOutForStream,
   // state (for cache/leak inspection)
   REGISTRY, CACHE,
 };

@@ -1,7 +1,7 @@
 # Source admission record
 
 Generated: 20260921T044300Z
-Manifest regenerated: 20261128T174127Z (see Manifest)
+Manifest regenerated: 20261128T180703Z (see Manifest)
 
 ## Manifest
 
@@ -76,6 +76,8 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - `tools/build-catalog.mjs` — build `app/agent-radio-stations.json` locally from radio-browser.info
 - `tools/build-art-exclusive.mjs` — rebuild `app/art/exclusive/` locally from the broadcaster's public station directory
 - `tools/build-art-stations.mjs` — rebuild `app/art/stations/` locally from each station's own homepage
+- `tools/build-static.mjs` — emit the relay-free bundle (`dist/`): inlined catalog, bundled artwork, direct playback
+- `tools/static-seams.mjs` — the page seams the static build rewrites, shared with its test
 - `run.sh` — one-command launcher for a fresh download: checks Node, builds the catalog if missing, starts the relay, optionally installs a per-user desktop entry (`--install-desktop`)
 - `assets/agent-radio.svg` — the launcher icon, authored here; no third-party image and no external reference
 - `.gitignore`, `LICENSE`, `README.md`, `SOURCE-ADMISSION.md` — repository files, listed in the manifest
@@ -112,4 +114,5 @@ The manifest CSV is admitted from the live candidate named above, with SHA-256 `
 - `tests/tests-favorites-order.cjs`
 - `tests/tests-station-triage.cjs`
 - `tests/tests-launcher-contract.cjs`
+- `tests/tests-static-build.cjs`
 - `tests/tests-admission-manifest.cjs`

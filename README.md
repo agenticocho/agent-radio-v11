@@ -98,7 +98,39 @@ Measured on the authentic 1,320-record catalog: **359 of the 364 local-art refer
 
 Without `ffmpeg` the same two commands produce **340 of 364**: 11 icons cannot be re-encoded (a PNG that must become `.ico` or `.jpg`) and the other 13 are the same unreachable sites as above. Install `ffmpeg` if you want the last 4%.
 
+## Static bundle (no runtime at all)
+
+```sh
+node tools/build-static.mjs            # → dist/ , then open dist/index.html
+```
+
+This emits a folder you unzip and double-click: `index.html` plus bundled artwork. No Node, no
+terminal, no server, no permissions. It is the non-technical distribution; `run.sh` stays the
+full-featured one.
+
+It works because audio does not need the relay. Measured against the authentic catalog, 30 of 32
+sampled stations served audio to a plain GET with no custom headers, and the page plays them
+directly once three things are rewritten for it:
+
+| what the relay did | what the bundle does instead |
+| --- | --- |
+| served `/catalog.json` | catalog inlined into the page (only the fields the page renders) |
+| proxied `/favicon/:id` | artwork bundled beside the page — remote favicons are downloaded at build time, because the page's own CSP and hotlink protection block linking them |
+| proxied `/stream/:id` | the station's own URL, played directly |
+| injected no policy | `media-src` and `img-src` widened to allow station origins (the shipped page keeps `media-src 'self' blob:` — only this copy is widened) |
+| analyser over the local pipe | Web Audio analysis disabled, because analysing a cross-origin element silences it |
+
+`tools/static-seams.mjs` holds the rewrite list and `tests/tests-static-build.cjs` asserts every one
+of those seams still appears exactly once in the shipped page, so editing the page fails the suite
+instead of silently producing a broken bundle.
+
+**What a static copy gives up:** live track titles (ICY metadata needs a process), relay-side
+retries and playlist resolution, and a station list that refreshes itself. Artwork resolves for
+929 of 1,320 stations; the rest show the generated monogram. Opening it over `file://` needs no
+server, and the page says so if a station cannot be reached.
+
 ## Admission manifest
+
 
 `SOURCE-ADMISSION.sha256` lists every admitted file with its SHA-256.
 

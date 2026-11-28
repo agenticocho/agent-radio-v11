@@ -1,0 +1,47 @@
+'use strict';
+// Static-build contract: every page seam the static build rewrites must still exist exactly
+// once in the shipped page. If someone edits agent-radio-v11.2.html, this fails here rather
+// than at a user's double-click.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const root = path.join(__dirname, '..');
+const page = fs.readFileSync(path.join(root, 'app', 'agent-radio-v11.2.html'), 'utf8');
+const builder = fs.readFileSync(path.join(root, 'tools', 'build-static.mjs'), 'utf8');
+
+(async () => {
+  const { SEAMS } = await import(pathToFileURL(path.join(root, 'tools', 'static-seams.mjs')).href);
+
+  assert.ok(Array.isArray(SEAMS) && SEAMS.length >= 9, `expected the seam table, found ${SEAMS && SEAMS.length}`);
+
+  for (const [label, from] of SEAMS) {
+    assert.ok(label && from && from.length > 8, `malformed seam entry: ${JSON.stringify(label)}`);
+    const hits = page.split(from).length - 1;
+    assert.equal(hits, 1, `seam moved: "${label}" matched ${hits} times in agent-radio-v11.2.html`);
+  }
+
+  // The seams that make relay-free playback possible at all, asserted by name.
+  const labels = SEAMS.map(([label]) => label).join(' | ');
+  for (const required of [
+    /CSP: media/, /CSP: artwork/, /drop the CORS-only attribute/, /skip Web Audio/,
+    /catalog: serve the inlined payload/, /stream: play the origin directly/,
+    /favicon: bundled art or the origin URL/, /boot: stop treating file:\/\//,
+  ]) assert.match(labels, required);
+
+  // The shipped page keeps its relay-safe policy; only the static copy is widened.
+  assert.match(page, /media-src 'self' blob:;/);
+  assert.match(page, /crossorigin="anonymous"/);
+
+  // Builder hygiene: refuses to run without a catalog, imports the shared seam table,
+  // and never writes into app/.
+  assert.match(builder, /no catalog loaded/);
+  assert.match(builder, /from '\.\/static-seams\.mjs'/);
+  assert.doesNotMatch(builder, /writeFileSync\(path\.join\(ROOT, 'app'/);
+
+  console.log(`PASS ${SEAMS.length} page seams still unique in the shipped page`);
+  console.log('PASS playback-critical seams present (CSP media, CSP artwork, crossorigin, Web Audio)');
+  console.log('PASS shipped page keeps its relay-safe policy; only the static copy is widened');
+  console.log('ALL STATIC BUILD CONTRACT TESTS PASSED');
+})().catch((e) => { console.error(e.message); process.exit(1); });
