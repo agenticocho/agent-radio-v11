@@ -126,8 +126,14 @@ instead of silently producing a broken bundle.
 
 **What a static copy gives up:** live track titles (ICY metadata needs a process), relay-side
 retries and playlist resolution, and a station list that refreshes itself. Artwork resolves for
-929 of 1,320 stations; the rest show the generated monogram. Opening it over `file://` needs no
-server, and the page says so if a station cannot be reached.
+about 925 of 1,320 stations; the rest show the generated monogram. Opening it over `file://` needs
+no server.
+
+Verified on a desktop browser: every station tried played, with artwork, straight from
+`file://` and no relay running. The first build did not — the page's own CSP (`media-src 'self'
+blob:`) blocked every direct stream with `MEDIA_ERR_SRC_NOT_SUPPORTED`, which looks identical to
+a dead station. If you change the page, run `node tests/tests-static-build.cjs` before shipping a
+bundle.
 
 ## Admission manifest
 
