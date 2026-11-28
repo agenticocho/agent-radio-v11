@@ -34,6 +34,16 @@ const builder = fs.readFileSync(path.join(root, 'tools', 'build-static.mjs'), 'u
   assert.match(page, /media-src 'self' blob:;/);
   assert.match(page, /crossorigin="anonymous"/);
 
+  // ...and the negative, because the seam table alone cannot prove it. A seam only asserts that
+  // its `from` string is still present: `media-src 'self' blob:;` includes the semicolon, so
+  // appending a source there breaks the match, but the img-src seam ends before its semicolon and
+  // would survive `img-src 'self' data: https://server.arcgisonline.com http: https:;` untouched.
+  // A test that only proves the static copy was widened cannot prove the served page was not.
+  const imgSrc = (page.match(/img-src[^;]*;/) || [''])[0];
+  assert.ok(imgSrc, 'the served page has no img-src directive');
+  assert.doesNotMatch(imgSrc, /(?:^|\s)https?:(?=\s|;)/,
+    `served page img-src admits a bare scheme (${imgSrc.trim()}); widening belongs in tools/static-seams.mjs and the static copy only`);
+
   // The one-file handover must stay dependency-free and opt-in.
   const zip = fs.readFileSync(path.join(root, 'tools', 'zip-writer.mjs'), 'utf8');
   assert.match(zip, /class ZipWriter/);

@@ -25,6 +25,17 @@ export const SEAMS = [
   ['metadata: first now-playing poll',
     'const r = await fetch(`${RELAY}/radio/now-playing?stationId=${encodeURIComponent(s.id)}&force=1`);',
     "const r = await Promise.reject(new Error('static build: no live metadata'));"],
+  // The two CSP seams below are the only deliberate widening in this table, and they are
+  // widened because the static build has no relay: every stream and every remote artwork URL
+  // IS a third-party origin, so 'self'-only does not narrow the policy, it blocks all playback
+  // and reports it as MEDIA_ERR_SRC_NOT_SUPPORTED — which is what a dead station looks like.
+  // `http:` is load-bearing, not sloppy: 806 of the 1320 records in the shipped catalogue carry
+  // a plaintext stream_url (jq, stream_url scheme count, 2026-11-28), so an https-only policy
+  // would silently break the majority. The named trade is mixed-content exposure on the static
+  // copy, which the relay would otherwise have normalised for the served page. Every widened
+  // source must be there because a real record needs it; nothing wider than that.
+  // tests/tests-static-build.cjs asserts both directions: the static copy widened, the served
+  // page still 'self'-only.
   ['CSP: media may come from station origins, not just self',
     "media-src 'self' blob:;",
     "media-src 'self' blob: http: https:;"],
