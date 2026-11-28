@@ -1,7 +1,7 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs');
-const ui=fs.readFileSync(__dirname+'/agent-radio-native-card-ui.js','utf8');
-const demo=fs.readFileSync(__dirname+'/agent-radio-native-card-demo.js','utf8');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const ui=fs.readFileSync(path.join(__dirname,'..','app','agent-radio-native-card-ui.js'),'utf8');
+const demo=fs.readFileSync(path.join(__dirname,'..','app','agent-radio-native-card-demo.js'),'utf8');
 assert.match(ui,/#ar-hero-insight \[hidden\]\{display:none!important\}/);
 assert.match(ui,/els\.native\.style\.display=analysis\?'none':'grid'/);
 assert.match(ui,/els\.analysis\.style\.display=analysis\?'grid':'none'/);

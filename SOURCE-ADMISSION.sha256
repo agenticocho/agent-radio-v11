@@ -31,8 +31,8 @@ db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a  ./app/leaflet.
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
 c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-admission-manifest.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
-670d4e54c613af5dac20521c69a526696dda032c0848d100f7a57e6c3a254d82  ./tests/tests-layout-contract.cjs
+faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-layout-contract.cjs
 2d053e093028cefe7a69fc61744529c1bd587d5d941ed604f9e736695a423952  ./tests/tests-station-triage.cjs
-05b8104206d9121d1f968a8853b353c788490b6737072ebfe5d23122c636ea15  ./tests/tests-tab-exclusive.cjs
+987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
 6bbba26c1ac2b6ad9fbba9ad5f902274c7e6d746aba2ebe4cf76463c5931cc68  ./tools/admission-manifest.mjs
 e3ad5714f5a71304e55ba3cd1ea63c4d6662c54a31153b296bea2d05bdbde2d1  ./tools/build-catalog.mjs

@@ -1,6 +1,6 @@
 'use strict';
-const assert=require('node:assert/strict');const fs=require('node:fs');
-const js=fs.readFileSync(__dirname+'/agent-radio-native-card-ui.js','utf8');
+const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const js=fs.readFileSync(path.join(__dirname,'..','app','agent-radio-native-card-ui.js'),'utf8');
 assert.match(js,/querySelector\('section\.hero'\)/);assert.match(js,/hero\.appendChild\(panel\)/);
 assert.match(js,/Native Card/);assert.match(js,/Analysis/);assert.match(js,/Open full-screen Analysis/);
 assert.match(js,/AgentRadioVocabulary\.show/);assert.match(js,/#ar-analysis-launch\{display:none!important\}/);
