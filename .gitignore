@@ -39,6 +39,9 @@ app/v9_probe_results.json
 # "Album art"). Ignored for the same reason as the catalog: it is third-party
 # image data that must not enter git history or the admission manifest.
 app/art/
+# Build reports written by the artwork builders on every run.
+art-stations-report.json
+art-exclusive-report.json
 models/
 venv/
 .venv/

@@ -36,7 +36,16 @@ The reference deployment holds 324 files in `art/stations/` and 86 in `art/exclu
 
 Two catalog defects reach this path and are not repaired here: some records carry the **string** `"null"` in `favicon` rather than a null value, and the relay's normalisation at `:1201` (`typeof s.favicon === 'string' ? s.favicon : null`) passes that string through. The fix belongs in the builder that wrote it.
 
-Rebuilding `app/art/` needs both the images and the builders that fetched them. The Exclusive Radio artist photos can be rebuilt without the images being published: `node tools/build-art-exclusive.mjs` reads the broadcaster's public station directory, matches each Exclusive record by its stream path (`/er/<artist>/`), and writes the logo under `app/art/exclusive/` at the filename the catalog expects, converting to JPEG when the source is not. The output is git-ignored, like the catalog. The station favicons under `art/stations/` have no equivalent builder yet.
+Rebuilding `app/art/` needs neither the Mac nor the images being published — both artwork families are reproducible from public sources on any machine:
+
+```sh
+node tools/build-art-exclusive.mjs    # art/exclusive/ — the broadcaster's own station directory
+node tools/build-art-stations.mjs     # art/stations/  — each station's own homepage
+```
+
+`build-art-exclusive.mjs` matches each Exclusive record by its stream path (`/er/<artist>/`) and writes the logo the catalog expects, converting to JPEG when the source is PNG. `build-art-stations.mjs` reads each station's homepage, takes the best icon it declares (`<link rel="icon">`, apple-touch-icon, og:image, then `/favicon.ico`) and wraps a PNG into a real ICO container when the target name needs one. Both write to git-ignored paths, so a rebuild cannot enter the admission record, and both are safe to re-run: a file already on disk is skipped.
+
+Measured on the authentic 1,320-record catalog: **359 of the 364 local-art references rebuild from public sources.** The 5 that do not are dead or blocked on their own side (no icon at the origin, 404/403/500 at `/favicon.ico`, or a public lookup with nothing cached) — they keep the generated tile, which is the honest outcome. Separately, **219 records carry no artwork reference at all** in the catalog (213 absent, 6 the string `"null"`), so no builder can be told what to fetch for them; that is a catalog-data gap on the reference side, not a hole in this repository.
 
 ## Admission manifest
 

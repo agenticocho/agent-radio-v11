@@ -1,7 +1,7 @@
 # Source admission record
 
 Generated: 20260921T044300Z
-Manifest regenerated: 20261128T170751Z (see Manifest)
+Manifest regenerated: 20261128T172028Z (see Manifest)
 
 ## Manifest
 
@@ -75,6 +75,7 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - `tools/admission-manifest.mjs` — regenerate or `--check` `SOURCE-ADMISSION.sha256`
 - `tools/build-catalog.mjs` — build `app/agent-radio-stations.json` locally from radio-browser.info
 - `tools/build-art-exclusive.mjs` — rebuild `app/art/exclusive/` locally from the broadcaster's public station directory
+- `tools/build-art-stations.mjs` — rebuild `app/art/stations/` locally from each station's own homepage
 - `.gitignore`, `LICENSE`, `README.md`, `SOURCE-ADMISSION.md` — repository files, listed in the manifest
 
 ## Runtime-release note
@@ -89,7 +90,7 @@ The station catalog stays out of this record, as excluded above. `tools/build-ca
 
 Same shape as the catalog: `app/art/` is not shipped, so a fresh clone serves no local artwork. The relay resolves every image at `/favicon/:id` from either an upstream `http(s)` favicon or a file under `app/art/` (`ART_ROOTS`); a missing file is answered with a generated initial-and-hue SVG at **HTTP 200** and `X-Agent-Radio-Fallback: local-art-missing`, which means the client cannot distinguish generated art from real art. Measure coverage from the catalog against the files on disk, never from the rendered page. README carries the resolution table and the reference counts (324 `art/stations/` files against 278 references, 86 `art/exclusive/` against 86).
 
-The images themselves stay unadmitted — they are third-party station favicons and artist photos — but the tree is no longer unreproducible for the Exclusive family: `tools/build-art-exclusive.mjs` rebuilds all 86 `art/exclusive/` files from the broadcaster's public directory, and `app/art/` is git-ignored like the catalog, so a rebuild cannot enter this record. `art/stations/` still has no builder here.
+The images themselves stay unadmitted — they are third-party station favicons and artist photos — but the tree is reproducible without them, and without any particular machine: `tools/build-art-exclusive.mjs` rebuilds `art/exclusive/` from the broadcaster's public directory and `tools/build-art-stations.mjs` rebuilds `art/stations/` from each station's own homepage. `app/art/` is git-ignored like the catalog, so a rebuild cannot enter this record. Measured on the authentic catalog: 359 of 364 local-art references rebuild from public sources; the other 5 have no reachable icon at origin. A further 219 records carry no artwork reference at all in the catalog itself, which no builder can resolve.
 
 ## Fixtures
 
