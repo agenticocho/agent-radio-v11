@@ -1,7 +1,7 @@
 # Source admission record
 
 Generated: 20260921T044300Z
-Manifest regenerated: 20261128T143729Z (see Manifest)
+Manifest regenerated: 20261128T162214Z (see Manifest)
 
 ## Manifest
 
@@ -83,6 +83,10 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 ## Catalog
 
 The station catalog stays out of this record, as excluded above. `tools/build-catalog.mjs` closes the packaging gap without admitting one: it builds `app/agent-radio-stations.json` from radio-browser.info (public-domain metadata, <https://www.radio-browser.info/>), and the output is git-ignored so it cannot enter the manifest. Without it the relay starts with an empty catalog, `/catalog.json` reports `totalRecords=0`, and `/stream/:id` answers 400. With it `/stream/:id` is exercisable end to end, including the SomaFM link-out refusal added at `f978586`: that host is refused with `403 link-out-only` and the player URL, by rule in the relay, never by the catalog.
+
+## Album art
+
+Same shape as the catalog: `app/art/` is not shipped, so a fresh clone serves no local artwork. The relay resolves every image at `/favicon/:id` from either an upstream `http(s)` favicon or a file under `app/art/` (`ART_ROOTS`); a missing file is answered with a generated initial-and-hue SVG at **HTTP 200** and `X-Agent-Radio-Fallback: local-art-missing`, which means the client cannot distinguish generated art from real art. Measure coverage from the catalog against the files on disk, never from the rendered page. README carries the resolution table and the reference counts (324 `art/stations/` files against 278 references, 86 `art/exclusive/` against 86). The builders that fetched those images are not admitted, so the tree cannot be reproduced from this repository alone.
 
 ## Fixtures
 
