@@ -2,6 +2,20 @@
 
 Generated: 20260921T044300Z
 
+## Manifest regeneration
+
+- `SOURCE-ADMISSION.sha256` regenerated 2026-11-28T14:30:25Z against commit `f9785863767e069bd635ae28404b3a1f9f75121b` ("SomaFM: link out instead of proxying"), working tree clean.
+- Why: the hashes taken at 20260921T044300Z described a tree other than the committed one. The entries for `SOURCE-ADMISSION.md`, `app/agent-radio-relay-v11.2.js` and `tests/tests-station-triage.cjs` matched no blob in the repository's history at all (those three files were edited after the hashes were taken, so their recorded values described pre-edit content that was never committed), and `app/agent-radio-v11.2.html` was changed in `f978586` without the manifest being regenerated. Verified by checking the same manifest against a checkout of `ee9443f`, where 31 of 34 entries pass and the HTML entry passes.
+- Scope unchanged: the same 34 admitted paths in the same order, same `HASH  ./path` format. `LICENSE` (added in `1ac6798`) and this manifest file itself are not admitted-source entries and remain unlisted.
+- Verification: `sha256sum -c SOURCE-ADMISSION.sha256` → 34/34 OK.
+- Regeneration command (preserves the admitted path list and its order; run from the repository root, then commit the result):
+
+  ```
+  while IFS= read -r p; do printf '%s  %s\n' "$(sha256sum "$p" | cut -d' ' -f1)" "$p"; done \
+    < <(cut -d' ' -f3- SOURCE-ADMISSION.sha256) > SOURCE-ADMISSION.sha256.new \
+    && mv SOURCE-ADMISSION.sha256.new SOURCE-ADMISSION.sha256
+  ```
+
 ## Source reference
 
 - Local candidate: `<operator home>/Aether/AgentDJ/Agent-Radio-v11.2-staging/phase5_3/candidates/a5_3r23_orb_strategy_20260921T032955Z`
