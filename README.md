@@ -36,7 +36,7 @@ The reference deployment holds 324 files in `art/stations/` and 86 in `art/exclu
 
 Two catalog defects reach this path and are not repaired here: some records carry the **string** `"null"` in `favicon` rather than a null value, and the relay's normalisation at `:1201` (`typeof s.favicon === 'string' ? s.favicon : null`) passes that string through. The fix belongs in the builder that wrote it.
 
-Rebuilding `app/art/` needs both the images and the builders that fetched them; neither is admitted here.
+Rebuilding `app/art/` needs both the images and the builders that fetched them. The Exclusive Radio artist photos can be rebuilt without the images being published: `node tools/build-art-exclusive.mjs` reads the broadcaster's public station directory, matches each Exclusive record by its stream path (`/er/<artist>/`), and writes the logo under `app/art/exclusive/` at the filename the catalog expects, converting to JPEG when the source is not. The output is git-ignored, like the catalog. The station favicons under `art/stations/` have no equivalent builder yet.
 
 ## Admission manifest
 

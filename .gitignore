@@ -34,6 +34,11 @@ catalog/
 app/agent-radio-stations.json
 app/agent-radio-stations-v11.2-projected.json
 app/v9_probe_results.json
+# Artwork: third-party station favicons and artist photos, rebuilt locally by
+# tools/build-art-exclusive.mjs and never admitted (see SOURCE-ADMISSION.md
+# "Album art"). Ignored for the same reason as the catalog: it is third-party
+# image data that must not enter git history or the admission manifest.
+app/art/
 models/
 venv/
 .venv/
