@@ -50,7 +50,15 @@ const DRY = args.has('dry-run');
 const LIMIT = Number(args.get('limit')) || 0;
 const CONCURRENCY = Number(args.get('concurrency')) || 6;
 const TIMEOUT_MS = Number(args.get('timeout')) || 12000;
-const CATALOG = path.resolve(ROOT, args.get('catalog') || 'app/agent-radio-stations-v11.2-projected.json');
+// Same resolution as the relay: the projected catalog wins, the plain build is the fallback,
+// so `build-catalog.mjs` output works here without the user passing --catalog.
+function resolveCatalog(explicit) {
+  if (explicit) return path.resolve(ROOT, explicit);
+  const names = ['app/agent-radio-stations-v11.2-projected.json', 'app/agent-radio-stations.json'];
+  const hit = names.map((n) => path.resolve(ROOT, n)).find((p) => fs.existsSync(p));
+  return hit || path.resolve(ROOT, names[0]);
+}
+const CATALOG = resolveCatalog(args.get('catalog'));
 const ART_DIR = path.resolve(ROOT, args.get('art') || 'app/art/stations');
 const REPORT = path.resolve(ROOT, args.get('report') || 'art-stations-report.json');
 
