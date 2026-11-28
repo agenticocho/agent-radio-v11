@@ -74,6 +74,8 @@ node tools/build-art-stations.mjs     # art/stations/  — each station's own ho
 
 Measured on the authentic 1,320-record catalog: **359 of the 364 local-art references rebuild from public sources.** The 5 that do not are dead or blocked on their own side (no icon at the origin, 404/403/500 at `/favicon.ico`, or a public lookup with nothing cached) — they keep the generated tile, which is the honest outcome. Separately, **219 records carry no artwork reference at all** in the catalog (213 absent, 6 the string `"null"`), so no builder can be told what to fetch for them; that is a catalog-data gap on the reference side, not a hole in this repository.
 
+Without `ffmpeg` the same two commands produce **340 of 364**: 11 icons cannot be re-encoded (a PNG that must become `.ico` or `.jpg`) and the other 13 are the same unreachable sites as above. Install `ffmpeg` if you want the last 4%.
+
 ## Admission manifest
 
 `SOURCE-ADMISSION.sha256` lists every admitted file with its SHA-256.
