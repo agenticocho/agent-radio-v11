@@ -33,7 +33,7 @@ const args = new Map();
 for (let i = 2; i < process.argv.length; i += 1) {
   const a = process.argv[i];
   if (a === '--help' || a === '-h') {
-    console.log('usage: node tools/build-static.mjs [--out DIR] [--no-art]');
+    console.log('usage: node tools/build-static.mjs [--out DIR] [--no-art] [--zip]');
     process.exit(0);
   }
   if (!a.startsWith('--')) continue;
@@ -43,6 +43,7 @@ for (let i = 2; i < process.argv.length; i += 1) {
 
 const OUT = path.resolve(ROOT, args.get('out') || 'dist');
 const WITH_ART = !args.has('no-art');
+const WITH_ZIP = args.has('zip');
 const HTML_SRC = path.join(ROOT, 'app', 'agent-radio-v11.2.html');
 
 // ── Catalog: ask the relay itself, so the payload is exactly what it would serve ──────────
@@ -107,6 +108,7 @@ if (WITH_ART && remote.length) {
 // ── Page transforms: each must match exactly once ────────────────────────────────────────
 let html = fs.readFileSync(HTML_SRC, 'utf8');
 import { SEAMS } from './static-seams.mjs';
+import { ZipWriter } from './zip-writer.mjs';
 
 const transforms = SEAMS.map(([label, from, to]) => [label, from, to]);
 
@@ -162,6 +164,23 @@ fs.writeFileSync(path.join(OUT, 'README.txt'), [
   '',
 ].join('\n'));
 
+// ── One-file handover: <out>.zip beside the folder ──────────────────────────────────────
+let zipPath = null;
+if (WITH_ZIP) {
+  const zip = new ZipWriter();
+  const walk = (dir, prefix) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = path.join(dir, entry.name);
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) walk(full, rel);
+      else zip.add(rel, fs.readFileSync(full));
+    }
+  };
+  walk(OUT, '');
+  zipPath = OUT.replace(/[\\/]$/, '') + '.zip';
+  fs.writeFileSync(zipPath, zip.finish());
+}
+
 const bytes = (p) => (fs.existsSync(p) ? fs.statSync(p).size : 0);
 const total = fs.readdirSync(OUT, { recursive: true })
   .map((f) => path.join(OUT, f))
@@ -172,4 +191,5 @@ console.log(`stations=${stations.length}  art files=${copied.length}  art unavai
 console.log(`art resolved for ${Object.values(artMap).filter(Boolean).length} of ${stations.length} stations`);
 console.log(`transforms applied: ${applied.length}/${transforms.length}`);
 console.log(`wrote ${path.relative(ROOT, OUT) || OUT}: index.html ${(bytes(path.join(OUT, 'index.html')) / 1048576).toFixed(2)} MB, total ${(total / 1048576).toFixed(2)} MB`);
+if (zipPath) console.log(`one-file handover: ${path.relative(ROOT, zipPath) || zipPath} (${(bytes(zipPath) / 1048576).toFixed(2)} MB)`);
 console.log(`open it with: file://${path.join(OUT, 'index.html')}`);

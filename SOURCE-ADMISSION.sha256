@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
-b2fc8eb9c1da0f00604980331d73037293933a3d14c3e799de53cb319ec71353  ./README.md
-0dfb0a025b3250c8f22f0237e350f59bbadf7842e32af3b129fcacc0d10ceff7  ./SOURCE-ADMISSION.md
+b5a8e9652626f8ba152ec90f7e69b557cb0be504d7c69557dfa157a909c91fbb  ./README.md
+51b4d024743a371fbef47e7b5ef074ad47c7d21e8747bac18721d5375a8c1880  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -35,12 +35,13 @@ c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
 faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-layout-contract.cjs
-c244b8c79ed3cede46261f7cf69f01dc0c5cacfe49f2d6ff62d38fa164b7b84a  ./tests/tests-static-build.cjs
+ca0013a6c2de3e77b9e247baf96018a05fc33a42306b4d0e3392f652f9774066  ./tests/tests-static-build.cjs
 2d053e093028cefe7a69fc61744529c1bd587d5d941ed604f9e736695a423952  ./tests/tests-station-triage.cjs
 987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
 6bbba26c1ac2b6ad9fbba9ad5f902274c7e6d746aba2ebe4cf76463c5931cc68  ./tools/admission-manifest.mjs
 4be027266c157158831f375fef496ff3a5dc93d43f4563e0a208f82755411371  ./tools/build-art-exclusive.mjs
 28ce83eb5a6f724817a823743d4979882a7bfd9409a398eaf918c9870d225c83  ./tools/build-art-stations.mjs
 e3ad5714f5a71304e55ba3cd1ea63c4d6662c54a31153b296bea2d05bdbde2d1  ./tools/build-catalog.mjs
-9f6809a4288b16cc783111315a01bc9a686321f77650521e52ff6bbf6065dbd0  ./tools/build-static.mjs
+e95e2d67bedfb401918cf3b0cfde16e4f4311d09cea0882231381e50a915efcf  ./tools/build-static.mjs
 66d7a3a079108c28f568c67dd8f054146a59f8e57a72f7b3a4681837849c1c02  ./tools/static-seams.mjs
+3acd00649c2fc97c84748b5908fe06905d66a769bfd9a8c7af12dd87fe1687ce  ./tools/zip-writer.mjs

@@ -101,8 +101,14 @@ Without `ffmpeg` the same two commands produce **340 of 364**: 11 icons cannot b
 ## Static bundle (no runtime at all)
 
 ```sh
-node tools/build-static.mjs            # → dist/ , then open dist/index.html
+node tools/build-static.mjs --zip      # → dist/ plus dist.zip to hand over
+node tools/build-static.mjs            # folder only
 ```
+
+`--zip` writes a single file beside the folder (`dist.zip`), which is what you actually send
+someone: one download, unzip, double-click `index.html`. Verified with `unzip -t` and by
+extracting it and comparing hashes — the archive is written by `tools/zip-writer.mjs`, a small
+dependency-free ZIP writer, so the build needs nothing beyond Node.
 
 This emits a folder you unzip and double-click: `index.html` plus bundled artwork. No Node, no
 terminal, no server, no permissions. It is the non-technical distribution; `run.sh` stays the

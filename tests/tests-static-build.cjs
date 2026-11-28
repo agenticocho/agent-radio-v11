@@ -34,6 +34,15 @@ const builder = fs.readFileSync(path.join(root, 'tools', 'build-static.mjs'), 'u
   assert.match(page, /media-src 'self' blob:;/);
   assert.match(page, /crossorigin="anonymous"/);
 
+  // The one-file handover must stay dependency-free and opt-in.
+  const zip = fs.readFileSync(path.join(root, 'tools', 'zip-writer.mjs'), 'utf8');
+  assert.match(zip, /class ZipWriter/);
+  assert.match(zip, /zlib/);                                  // no third-party archive library
+  assert.doesNotMatch(zip, /require\('(?:archiver|adm-zip|jszip)'\)|from '(?:archiver|adm-zip|jszip)'/);
+  assert.match(builder, /WITH_ZIP = args\.has\('zip'\)/);
+  assert.match(builder, /zip\.add\(rel, fs\.readFileSync\(full\)\)/);
+  console.log('PASS zip handover is opt-in and dependency-free');
+
   // Builder hygiene: refuses to run without a catalog, imports the shared seam table,
   // and never writes into app/.
   assert.match(builder, /no catalog loaded/);
