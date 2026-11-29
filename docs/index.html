@@ -1944,6 +1944,20 @@ let _nowPlayingIdle = false;
 // produced by tools/probe-streams.mjs:
 //   recovered  the station serves the same stream over https -> playable here
 //   dead       it did not answer -> say so instead of letting someone click a dud
+let _artOrigins = null;
+// Artwork source URLs. No third-party image ships in this repo (album-art ruling); the
+// page loads each station's artwork from the broadcaster at view time instead.
+async function loadArtOrigins(){
+  try{
+    const r = await fetch('art-origins.json?v=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    const j = await r.json();
+    _artOrigins = (j && j.origins) || null;
+    // those stations 404'd before this data existed and the failure was cached per id;
+    // clear it so they retry now that a real URL is known
+    if(_artOrigins){ try{ for(const id of Object.keys(_artOrigins)) artState.delete(id); }catch(e){} }
+  }catch(e){ _artOrigins = null; }
+}
 let _streamOverrides = null;
 async function loadStreamOverrides(){
   try{
@@ -2159,7 +2173,13 @@ function favUrl(id){ /* STATIC BUILD: no relay to proxy through, so use the */
     if (!s || !s.favicon) return null;
     // art/... entries are files bundled alongside the page; anything else is remote.
     // Local paths need no scheme and are same-origin, so they always load.
-    if (s.favicon.indexOf('art/') === 0) return s.favicon;
+    if (s.favicon.indexOf('art/') === 0){
+      // The bundled copies were withheld from this repo under the album-art ruling, so
+      // art/... returns 404. art-origins.json carries the broadcaster's own URL for each
+      // of those stations: a URL is metadata, and the image is fetched from their host.
+      if (_artOrigins && _artOrigins[s.id]) return _artOrigins[s.id];
+      return null;   // no origin known: monogram directly, rather than requesting a 404
+    }
     if (s.favicon.indexOf('https://') === 0) return s.favicon;
     if (s.favicon.indexOf('http://') === 0) return null;  // mixed content: cannot load
     return null;
@@ -2168,8 +2188,9 @@ function favUrl(id){ /* STATIC BUILD: no relay to proxy through, so use the */
 function artSrc(s){ if(!s) return null; const u = favUrl(s.id); return u || null; }
 function monoHTML(s){ return `<span class="mono">${monogram(s)}</span>`; }
 function artInner(s){
-  if (s.favicon && artState.get(s.id) !== 'fail')
-    return `<img class="art" data-id="${s.id}" src="${favUrl(s.id)}" loading="lazy" decoding="async" alt="">`;
+  const src = favUrl(s.id);
+  if (s.favicon && src && artState.get(s.id) !== 'fail')
+    return `<img class="art" data-id="${s.id}" src="${src}" loading="lazy" decoding="async" alt="">`;
   return monoHTML(s);
 }
 function failToMono(img){
@@ -3866,6 +3887,7 @@ async function loadCatalogInternal(){
   }
   await probeLocalRelay();
   await loadNowPlaying();
+  await loadArtOrigins();          // artwork source URLs
   await loadStreamOverrides();     // https recoveries + dead marks
   applyStreamOverrides();
   augmentSearchWithCharacter();    // search by key/tempo/brightness, not just genre

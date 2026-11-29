@@ -1,0 +1,333 @@
+{
+ "generated": "2026-11-29T20:21:17.516Z",
+ "note": "Source URLs only - no third-party image is stored in this repo. The page loads these from the broadcaster at view time, consistent with the album-art ruling.",
+ "counts": {
+  "needed": 364,
+  "matched": 80,
+  "unmatched": 284
+ },
+ "origins": {
+  "ar-ae-exclusively-pink-floyd-123": "https://manager.uber.radio/static/uploads/station/c51ff47c-9925-4cb8-bc1d-24bceaa7047a.jpg",
+  "ar-ae-exclusively-iron-maiden-214": "https://manager.uber.radio/static/uploads/station/a1f58d1b-8bdc-4c05-9c2e-20399d7ce1a7.jpg",
+  "rb-ae-9479da9d-8253-47c9-925c-46fe2e101757": "https://manager.uber.radio/static/uploads/station/6b8adb31-5021-4e82-ad27-8f176caf9e91.jpg",
+  "rb-ae-f9fe49ba-0806-4d31-a478-c24bfb0b78ac": "https://manager.uber.radio/static/uploads/station/705b7994-760f-44f1-8d2b-0d7f7ac1dfed.jpg",
+  "ar-ae-exclusively-genesis-304": "https://manager.uber.radio/static/uploads/station/e82e9b96-c422-49ac-99fc-ae6cf3747bef.jpg",
+  "ar-ae-exclusively-ac-dc-9619": "https://manager.uber.radio/static/uploads/station/283e57fc-2293-4340-bd64-fb361998b24c.jpg",
+  "ar-ae-exclusively-alabama-9620": "https://manager.uber.radio/static/uploads/station/99013535-9f6b-4bb4-8685-3eca022bab3a.jpg",
+  "ar-ae-exclusively-america-9622": "https://manager.uber.radio/static/uploads/station/f0c2ba22-a1ac-49e6-bdff-196476d0b0a5.jpg",
+  "ar-ae-exclusively-bb-king-9623": "https://manager.uber.radio/static/uploads/station/51df863a-7149-49d8-abf5-fa4b447672a6.jpg",
+  "ar-ae-exclusively-beastie-boys-9624": "https://manager.uber.radio/static/uploads/station/13a375c4-3f99-41a1-9191-7b02823ef06f.jpg",
+  "ar-ae-exclusively-billy-idol-9625": "https://manager.uber.radio/static/uploads/station/8827bc84-147d-48b4-9578-846936158311.jpg",
+  "ar-ae-exclusively-billy-joel-9626": "https://manager.uber.radio/static/uploads/station/4e5bc7a7-40e8-4927-8c8a-ccea722fb8ff.jpg",
+  "ar-ae-exclusively-bing-crosby-9627": "https://manager.uber.radio/static/uploads/station/bcafb53b-e1fb-4b49-a5c1-b044ad3c3d07.jpg",
+  "ar-ae-exclusively-brooks-and-dunn-9628": "https://manager.uber.radio/static/uploads/station/0a5da1bc-5972-4813-9639-e49edaae3f46.jpg",
+  "ar-ae-exclusively-burning-spear-9629": "https://manager.uber.radio/static/uploads/station/df7a1da3-06d2-4a62-a247-e52b00829196.jpg",
+  "ar-ae-exclusively-charlie-parker-9630": "https://manager.uber.radio/static/uploads/station/37db565e-7feb-4fe6-ab2c-23afacf4b52a.jpg",
+  "ar-ae-exclusively-crosby-stills-nash-and-young-9632": "https://manager.uber.radio/static/uploads/station/b49ea016-ef45-4560-9b42-2a28beef7520.jpg",
+  "ar-ae-exclusively-crowded-house-9633": "https://manager.uber.radio/static/uploads/station/9bcf9d30-a9b9-44c7-9ef4-ccee8582fc65.jpg",
+  "ar-ae-exclusively-daft-punk-9634": "https://manager.uber.radio/static/uploads/station/a7b2c869-4670-42de-bda0-6d60505da2e0.jpg",
+  "ar-ae-exclusively-dave-brubeck-9635": "https://manager.uber.radio/static/uploads/station/15e5f117-a00a-4086-97c5-3cb4a1f3099c.jpg",
+  "ar-ae-exclusively-def-leppard-9636": "https://manager.uber.radio/static/uploads/station/7f704504-cb7d-4b2d-bea2-801647016bb5.jpg",
+  "ar-ae-exclusively-doors-9637": "https://manager.uber.radio/static/uploads/station/4131988d-e659-4e16-bc37-104d15b4cc01.jpg",
+  "ar-ae-exclusively-duran-duran-9638": "https://manager.uber.radio/static/uploads/station/d6a442f8-ac70-4e71-a0f8-61c7243076c9.jpg",
+  "ar-ae-exclusively-ella-fitzgerald-9639": "https://manager.uber.radio/static/uploads/station/5a9dbcbd-8bae-488a-8e04-5cf645c13562.jpg",
+  "ar-ae-exclusively-glenn-miller-9640": "https://manager.uber.radio/static/uploads/station/0a263053-ce9e-4a7d-9495-e8232839e07e.jpg",
+  "ar-ae-exclusively-grateful-dead-9641": "https://manager.uber.radio/static/uploads/station/7c6475c8-498b-47eb-b537-69b1d08c4a79.jpg",
+  "ar-ae-exclusively-guns-n-roses-9642": "https://manager.uber.radio/static/uploads/station/101504fc-3ed8-4238-b7b9-b4a0be9c81dc.jpg",
+  "ar-ae-exclusively-hank-williams-9643": "https://manager.uber.radio/static/uploads/station/fa06e3de-8d13-424e-88f3-8a0c2197cb6d.jpg",
+  "ar-ae-exclusively-herbie-hancock-9644": "https://manager.uber.radio/static/uploads/station/3363394a-cb41-4441-8a46-ca33962b18fe.jpg",
+  "ar-ae-exclusively-inxs-9646": "https://manager.uber.radio/static/uploads/station/56763e89-2847-4334-86b8-151f05f511f0.jpg",
+  "ar-ae-exclusively-jack-johnson-9647": "https://manager.uber.radio/static/uploads/station/85cf361b-3fc3-43e4-b9b9-e9bddc15c465.jpg",
+  "ar-ae-exclusively-jimi-hendrix-9648": "https://manager.uber.radio/static/uploads/station/7452d37b-268a-4c48-9b23-a74d2c4ff3fe.jpg",
+  "ar-ae-exclusively-joe-satriani-9649": "https://manager.uber.radio/static/uploads/station/326f8310-2648-4451-892c-6786b943a58e.jpg",
+  "ar-ae-exclusively-john-coltrane-9650": "https://manager.uber.radio/static/uploads/station/a6338885-fc0b-4295-809b-f265446cbcc3.jpg",
+  "ar-ae-exclusively-johnny-cash-9651": "https://manager.uber.radio/static/uploads/station/72e949a8-be67-416b-a954-1ff9023bed39.jpg",
+  "ar-ae-exclusively-kraftwerk-9652": "https://manager.uber.radio/static/uploads/station/ed567ae1-3f04-4b55-bf98-5493c929aed6.jpg",
+  "ar-ae-exclusively-led-zeppelin-9653": "https://manager.uber.radio/static/uploads/station/356587c2-2712-4884-9d54-84d4f53dfc2d.jpg",
+  "ar-ae-exclusively-leonard-cohen-9654": "https://manager.uber.radio/static/uploads/station/8e5a7514-b380-4b17-b3a1-dc1e43b407a1.jpg",
+  "ar-ae-exclusively-lynyrd-skynyrd-9655": "https://manager.uber.radio/static/uploads/station/a8fddc52-b67a-4195-91bb-a1d1f7cd6978.jpg",
+  "ar-ae-exclusively-metallica-9656": "https://manager.uber.radio/static/uploads/station/1e0ce121-8e14-4e5f-a259-b3d80babbdf2.jpg",
+  "ar-ae-exclusively-motley-crue-9657": "https://manager.uber.radio/static/uploads/station/f84ea7cb-ca48-4d3a-bdb1-f8b060b8153d.jpg",
+  "ar-ae-exclusively-new-order-9658": "https://manager.uber.radio/static/uploads/station/0f5d55aa-73fc-4b98-be7a-444a97d07948.jpg",
+  "ar-ae-exclusively-nirvana-9659": "https://manager.uber.radio/static/uploads/station/089291f8-1f2f-4f15-a635-7513ce01cc11.jpg",
+  "ar-ae-exclusively-oasis-9660": "https://manager.uber.radio/static/uploads/station/fb207c60-c0c5-4330-8cdd-841cd3dbb3db.jpg",
+  "ar-ae-exclusively-pet-shop-boys-9661": "https://manager.uber.radio/static/uploads/station/da44d5e0-f57c-403e-a426-c0a5d4cb4b1a.jpg",
+  "ar-ae-exclusively-peter-gabriel-9662": "https://manager.uber.radio/static/uploads/station/f5d2bc84-34f8-417b-9d0e-55470919cc16.jpg",
+  "ar-ae-exclusively-pixies-9663": "https://manager.uber.radio/static/uploads/station/ceb73275-d3b3-45ef-beba-86f892e6f027.jpg",
+  "ar-ae-exclusively-radiohead-9664": "https://manager.uber.radio/static/uploads/station/3cf866b0-a969-4583-9585-4f39831222dc.jpg",
+  "ar-ae-exclusively-ramones-9665": "https://manager.uber.radio/static/uploads/station/e7447a7c-86cf-4313-8191-d1e764c88c2c.jpg",
+  "ar-ae-exclusively-rush-9667": "https://manager.uber.radio/static/uploads/station/f3ceb9c3-1a4c-4996-910c-f9a92deee0f9.jpg",
+  "ar-ae-exclusively-santana-9668": "https://manager.uber.radio/static/uploads/station/b5c6dcf1-741d-43d0-b8ae-f4d0572c1e20.jpg",
+  "ar-ae-exclusively-scorpions-9669": "https://manager.uber.radio/static/uploads/station/6876451e-b458-482f-9de5-62fbe54212ca.jpg",
+  "ar-ae-exclusively-steely-dan-9671": "https://manager.uber.radio/static/uploads/station/9590e939-3bfe-4374-887e-73db0776dd20.jpg",
+  "ar-ae-exclusively-steve-miller-band-9672": "https://manager.uber.radio/static/uploads/station/cd9e9186-281d-49ff-912b-d0a97cb6bae9.jpg",
+  "ar-ae-exclusively-steve-winwood-9673": "https://manager.uber.radio/static/uploads/station/8c4da7dc-dc38-4cd2-bdc6-09799c52d537.jpg",
+  "ar-ae-exclusively-stevie-ray-vaughan-9674": "https://manager.uber.radio/static/uploads/station/b6f87b41-1d5a-4d22-b935-15167559dcc2.jpg",
+  "ar-ae-exclusively-sting-9675": "https://manager.uber.radio/static/uploads/station/65db8549-a87c-4931-847b-b6bc5dc1e119.jpg",
+  "ar-ae-exclusively-stone-temple-pilots-9676": "https://manager.uber.radio/static/uploads/station/9815d090-1ab0-4fe9-afe0-ea411f3cda27.jpg",
+  "ar-ae-exclusively-talking-heads-9677": "https://manager.uber.radio/static/uploads/station/cc50da2d-7a57-41c0-9ebe-d9c1bd283745.jpg",
+  "ar-ae-exclusively-tears-for-fears-9678": "https://manager.uber.radio/static/uploads/station/c473e131-17f7-4774-b2de-31f7c8a64dbf.jpg",
+  "ar-ae-exclusively-the-black-crowes-9679": "https://manager.uber.radio/static/uploads/station/e69ac167-bc72-4d0d-89db-b0dd29b748fe.png",
+  "ar-ae-exclusively-the-cars-9680": "https://manager.uber.radio/static/uploads/station/5fcd0a99-9279-4dee-99e6-37c2df05aa37.jpg",
+  "ar-ae-exclusively-the-clash-9681": "https://manager.uber.radio/static/uploads/station/838cedc8-27fd-4202-a101-a083bf678804.jpg",
+  "ar-ae-exclusively-the-cure-9682": "https://manager.uber.radio/static/uploads/station/f7897732-34f9-4838-befd-a8163bce58f6.jpg",
+  "ar-ae-exclusively-the-smiths-9684": "https://manager.uber.radio/static/uploads/station/4ca895e2-66ca-46da-9d60-43f8fe435e7b.jpg",
+  "ar-ae-exclusively-the-who-9685": "https://manager.uber.radio/static/uploads/station/1f483332-dd0a-474a-a378-98d528e86170.jpg",
+  "ar-ae-exclusively-tim-mcgraw-9686": "https://manager.uber.radio/static/uploads/station/ec360c6e-e287-4e5d-9b7a-4930fc8037fc.jpg",
+  "ar-ae-exclusively-toby-keith-9687": "https://manager.uber.radio/static/uploads/station/0d9c6e3a-8637-4910-ac3c-93feb14fabf3.jpg",
+  "ar-ae-exclusively-tom-petty-9688": "https://manager.uber.radio/static/uploads/station/39b122be-1890-43c0-9525-c243e5f38b69.jpg",
+  "ar-ae-exclusively-tom-waits-9689": "https://manager.uber.radio/static/uploads/station/5165a0af-919a-4bba-b358-e07774dd585a.jpg",
+  "ar-ae-exclusively-toots-and-the-maytals-9690": "https://manager.uber.radio/static/uploads/station/d65e04f7-d167-4c9d-8251-e5713a57769f.jpg",
+  "ar-ae-exclusively-ub40-9691": "https://manager.uber.radio/static/uploads/station/00bd6877-a9cb-4a35-bee3-da4cb262d596.jpg",
+  "ar-ae-exclusively-van-halen-9692": "https://manager.uber.radio/static/uploads/station/23d855ed-f8c7-4995-8cd9-c3eb4369bcd8.jpg",
+  "ar-ae-exclusively-van-morrison-9693": "https://manager.uber.radio/static/uploads/station/febc6cdb-3923-452d-b417-ca51ee4d9f65.jpg",
+  "ar-ae-exclusively-velvet-underground-9694": "https://manager.uber.radio/static/uploads/station/80d1f7e5-772d-4a4b-bc83-5ca725cecba9.jpg",
+  "ar-ae-exclusively-waylon-jennings-9695": "https://manager.uber.radio/static/uploads/station/3100c3cb-cd5f-4eb8-966e-39d6e47903a5.jpg",
+  "ar-ae-exclusively-whitesnake-9696": "https://manager.uber.radio/static/uploads/station/ad1d0985-c694-4658-9381-3e9b190c8921.jpg",
+  "ar-ae-exclusively-willie-nelson-9697": "https://manager.uber.radio/static/uploads/station/1e79b692-29b5-49a4-912d-83135ef019f1.jpg",
+  "ar-ae-exclusively-yes-9698": "https://manager.uber.radio/static/uploads/station/2feb4847-3064-474d-b8b6-23f12f51c671.jpg",
+  "ar-ae-exclusively-zz-top-9699": "https://manager.uber.radio/static/uploads/station/e094b0d0-43ee-420a-ae44-f5c2d9eb51b4.jpg"
+ },
+ "unmatched": [
+  {
+   "id": "rb-xx-c3357cf1-5108-11ea-b877-52543be04c81",
+   "name": "Iran International",
+   "slug": null,
+   "favicon": "art/stations/iran-international-9173ad3c1ba7.ico"
+  },
+  {
+   "id": "rb-tn-9616a843-0601-11e8-ae97-52543be04c81",
+   "name": "Mosaique FM",
+   "slug": null,
+   "favicon": "art/stations/mosaique-fm-b317384bd3db.ico"
+  },
+  {
+   "id": "rb-us-c93f9c76-2ad4-464d-bff4-7f46e95f2601",
+   "name": "CLASSIC HITS RADIO 70 80 DiscoFunk ModernSoul Boogie",
+   "slug": null,
+   "favicon": "art/stations/classic-hits-radio-70-80-discofunk-modernsoul-boogie-a8293455b7a0.png"
+  },
+  {
+   "id": "rb-ru-63688c44-e90b-11e8-a471-52543be04c81",
+   "name": "РАДИО ВАНЯ",
+   "slug": null,
+   "favicon": "art/stations/station-99ddc620a1f5.ico"
+  },
+  {
+   "id": "rb-ru-165eab56-4a14-11e9-a4d7-52543be04c81",
+   "name": "DFM Дискач 90-х",
+   "slug": null,
+   "favicon": "art/stations/dfm-90-8af2dbe24bc0.png"
+  },
+  {
+   "id": "rb-fr-c2698fb7-f7ec-401d-904f-ef4284501bd9",
+   "name": "RFI-Afrique",
+   "slug": null,
+   "favicon": "art/stations/rfi-afrique-c0d555183990.ico"
+  },
+  {
+   "id": "rb-ru-964fade0-0601-11e8-ae97-52543be04c81",
+   "name": "Ретро FM",
+   "slug": null,
+   "favicon": "art/stations/fm-d2440009d2ae.ico"
+  },
+  {
+   "id": "rb-ru-964da270-0601-11e8-ae97-52543be04c81",
+   "name": "Радио Русские Песни",
+   "slug": null,
+   "favicon": "art/stations/station-a906525073ff.ico"
+  },
+  {
+   "id": "rb-fr-d9fc29b8-b152-11e8-afe1-52543be04c81",
+   "name": "France Inter",
+   "slug": null,
+   "favicon": "art/stations/france-inter-689651c11525.png"
+  },
+  {
+   "id": "rb-fr-9606c2cd-0601-11e8-ae97-52543be04c81",
+   "name": "RTL",
+   "slug": null,
+   "favicon": "art/stations/rtl-3835700133cc.ico"
+  },
+  {
+   "id": "ar-us-ambient-sleeping-pill-19",
+   "name": "Ambient Sleeping Pill",
+   "slug": null,
+   "favicon": "art/stations/ambient-sleeping-pill-f9d581ea2924.png"
+  },
+  {
+   "id": "rb-ru-1daf83f3-6b68-11ea-b1cf-52543be04c81",
+   "name": "Авторадио - FM 90.3 - Москва",
+   "slug": null,
+   "favicon": "art/stations/fm-90-3-435b49c1c71e.png"
+  },
+  {
+   "id": "rb-ir-964807c7-0601-11e8-ae97-52543be04c81",
+   "name": "Iran On Air",
+   "slug": null,
+   "favicon": "art/stations/iran-on-air-ad8f7627b5f5.png"
+  },
+  {
+   "id": "rb-ru-1fbda80a-41a7-11ea-a95e-52543be04c81",
+   "name": "Comedy Radio new link",
+   "slug": null,
+   "favicon": "art/stations/comedy-radio-new-link-123069381fea.png"
+  },
+  {
+   "id": "rb-ru-b3c3ac25-ea2c-4865-8444-7ba9a71960f8",
+   "name": "Radio Record - Russian Mix",
+   "slug": null,
+   "favicon": "art/stations/radio-record-russian-mix-cb69a9885b21.png"
+  },
+  {
+   "id": "rb-ua-bd9c1301-562d-451f-94bf-6a76e3bb898e",
+   "name": "Kiss FM 106.5",
+   "slug": null,
+   "favicon": "art/stations/kiss-fm-106-5-cd7e5ad4e851.webp"
+  },
+  {
+   "id": "rb-ru-962a1abd-0601-11e8-ae97-52543be04c81",
+   "name": "Радио «Комсомольская Правда» | КП Россия",
+   "slug": null,
+   "favicon": "art/stations/station-1f25918ed15f.ico"
+  },
+  {
+   "id": "rb-gb-96192b59-0601-11e8-ae97-52543be04c81",
+   "name": "talkSPORT",
+   "slug": null,
+   "favicon": "art/stations/talksport-b251889fbd84.png"
+  },
+  {
+   "id": "rb-in-273c4a22-5a4a-11e8-b0ce-52543be04c81",
+   "name": "Fnf.Fm Hindi",
+   "slug": null,
+   "favicon": "art/stations/fnf-fm-hindi-947dc13946bc.ico"
+  },
+  {
+   "id": "rb-fr-a5a6b881-2900-11e8-91bf-52543be04c81",
+   "name": "RTL2",
+   "slug": null,
+   "favicon": "art/stations/rtl2-6374b66b11d7.ico"
+  },
+  {
+   "id": "rb-ru-960faade-0601-11e8-ae97-52543be04c81",
+   "name": "Ретро FM 70e",
+   "slug": null,
+   "favicon": "art/stations/fm-70e-d2440009d2ae.ico"
+  },
+  {
+   "id": "rb-es-960e4940-0601-11e8-ae97-52543be04c81",
+   "name": "Ibiza Global Radio",
+   "slug": null,
+   "favicon": "art/stations/ibiza-global-radio-90e771c64ab1.png"
+  },
+  {
+   "id": "rb-dz-f2d01650-b84f-4d85-aa3f-4c085bf211ff",
+   "name": "Hits 1 Algérie",
+   "slug": null,
+   "favicon": "art/stations/hits-1-alg-rie-d9074dbcc131.png"
+  },
+  {
+   "id": "ar-us-hard-rock-heaven-35",
+   "name": "Hard Rock Heaven",
+   "slug": null,
+   "favicon": "art/stations/hard-rock-heaven-ddad348cbb5f.png"
+  },
+  {
+   "id": "rb-br-963fa65f-0601-11e8-ae97-52543be04c81",
+   "name": "Antena 1 São Paulo, SP (ZYD823 94,7 MHz FM) [aac]",
+   "slug": null,
+   "favicon": "art/stations/antena-1-s-o-paulo-sp-zyd823-94-7-mhz-fm-aac-ed8b1f0fb676.png"
+  },
+  {
+   "id": "ar-ua-radio-roks-ballads-39",
+   "name": "Radio ROKS Ballads",
+   "slug": null,
+   "favicon": "art/stations/radio-roks-ballads-a1bcbf3b9113.webp"
+  },
+  {
+   "id": "rb-ru-961662de-0601-11e8-ae97-52543be04c81",
+   "name": "Ретро ФМ",
+   "slug": null,
+   "favicon": "art/stations/station-d2440009d2ae.ico"
+  },
+  {
+   "id": "rb-us-7ab5fcfc-46ed-40be-9c47-27da8f8ef56c",
+   "name": "LOVE RADIO Only Love Songs 70s80s90s - www.love.radio",
+   "slug": null,
+   "favicon": "art/stations/love-radio-only-love-songs-70s80s90s-www-love-radio-05fc366a232b.ico"
+  },
+  {
+   "id": "rb-in-2067334b-59e7-11e8-b0ce-52543be04c81",
+   "name": "Radio BollyFm",
+   "slug": null,
+   "favicon": "art/stations/radio-bollyfm-b668caed45a1.png"
+  },
+  {
+   "id": "rb-it-9628632e-0601-11e8-ae97-52543be04c81",
+   "name": "Radio Stereocittà",
+   "slug": null,
+   "favicon": "art/stations/radio-stereocitt-1de66b8a6d1a.jpg"
+  },
+  {
+   "id": "ar-ch-radio-swiss-jazz-49",
+   "name": "Radio Swiss Jazz",
+   "slug": null,
+   "favicon": "art/stations/radio-swiss-jazz-a8f0060baac4.ico"
+  },
+  {
+   "id": "rb-es-1fdc8bd2-a8a9-11e8-a907-52543be04c81",
+   "name": "1000 HITS 80s",
+   "slug": null,
+   "favicon": "art/stations/1000-hits-80s-eba59521b065.jpg"
+  },
+  {
+   "id": "rb-ro-960e71a1-0601-11e8-ae97-52543be04c81",
+   "name": "Radio Romania Actualități",
+   "slug": null,
+   "favicon": "art/stations/radio-romania-actualit-i-9fcb06556291.png"
+  },
+  {
+   "id": "rb-in-33fcdf94-5605-49bb-8e34-206f38c335dc",
+   "name": "Goldy Evergreen",
+   "slug": null,
+   "favicon": "art/stations/goldy-evergreen-1ce612b5fe6b.ico"
+  },
+  {
+   "id": "rb-us-f4bfa5d0-a403-11e8-abb8-52543be04c81",
+   "name": "The Big 80s Station",
+   "slug": null,
+   "favicon": "art/stations/the-big-80s-station-66a1c1574473.jpg"
+  },
+  {
+   "id": "rb-fr-38cb1dcb-5753-11e8-b0ce-52543be04c81",
+   "name": "Fun Radio",
+   "slug": null,
+   "favicon": "art/stations/fun-radio-bbd8dce84e2e.ico"
+  },
+  {
+   "id": "rb-ru-e4a7e1e4-263c-11e9-a80b-52543be04c81",
+   "name": "Радио 7 на семи холмах",
+   "slug": null,
+   "favicon": "art/stations/7-9cf1a022431f.png"
+  },
+  {
+   "id": "ar-by-station-60",
+   "name": "Новое радио",
+   "slug": null,
+   "favicon": "art/stations/station-7076f8032971.png"
+  },
+  {
+   "id": "ar-fr-france-musique-62",
+   "name": "France Musique",
+   "slug": null,
+   "favicon": "art/stations/france-musique-689651c11525.png"
+  },
+  {
+   "id": "rb-ua-c44104ea-4963-49f1-ad49-f74bc8080763",
+   "name": "Мелодія FM 95.2",
+   "slug": null,
+   "favicon": "art/stations/fm-95-2-80b722a500b3.ico"
+  }
+ ]
+}
