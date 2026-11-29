@@ -17,7 +17,7 @@ The 20260921T044300Z manifest did not describe the committed tree. It was genera
 
 Measured: checking the same manifest against a checkout of `ee9443f` passes 31 of 34 entries, including the `agent-radio-v11.2.html` entry — which is what separates the baseline drift from the SomaFM commit's drift.
 
-This regeneration covers every tracked file (38 entries, `LICENSE` included); `SOURCE-ADMISSION.sha256` remains the one unlisted file, because a manifest cannot contain its own hash.
+This regeneration covers every tracked file (60 entries, `LICENSE` included); `SOURCE-ADMISSION.sha256` remains the one unlisted file, because a manifest cannot contain its own hash.
 
 Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-ADMISSION.sha256` (GNU/Linux) or `shasum -a 256 -c SOURCE-ADMISSION.sha256` (macOS). `tests/tests-admission-manifest.cjs` fails the suite on any drift.
 

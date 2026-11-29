@@ -84,6 +84,14 @@ block naming the fact their launchd summary does not contain, so they are skippe
 installed half-guessed. See [`linux/README.md`](linux/README.md) for the launchd→systemd mapping,
 including the three places the mapping is not one-to-one.
 
+The runtime controller is specified separately, because its shape is a contract rather than a
+command line: [`linux/RUNTIME-CONTROLLER-CONTRACT.md`](linux/RUNTIME-CONTROLLER-CONTRACT.md) fixes
+the three verbs, the two nonce regimes, the request/response schemas, the terminal-state rule and
+the two consumer obligations (drain `requests/`, sweep `processing/`). The consumer skeleton beside
+it refuses every verb on Linux today, because there is no voice to stop yet — and
+`tests/tests-runtime-controller.cjs` fails if it stops refusing honestly, answers one request per
+invocation, or writes a response before the verb returns.
+
 ## Album art
 
 

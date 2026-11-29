@@ -11,6 +11,9 @@ must stay current needs one. Neither is a fallback for the other.
 ```
 linux/systemd/                       user units (never system-wide)
 linux/install-units.sh               copies them to ~/.config/systemd/user/, starts nothing
+linux/RUNTIME-CONTROLLER-CONTRACT.md  the runtime control contract: verbs, nonces, schemas, obligations
+linux/runtime-controller/             the consumer skeleton the controller unit will run; verbs refuse today
+tests/tests-runtime-controller.cjs    drain, sweep and terminal state, each with a negative control
 ```
 
 ## Mapping
@@ -39,11 +42,13 @@ half-installed and nothing silently points at a made-up path.
 2. **`refresh` becomes a timer plus a oneshot.** launchd's `StartInterval` has no direct analogue
    in a service; the systemd idiom is `agent-radio-refresh.timer` (`OnCalendar`, `Persistent=true`)
    driving `agent-radio-refresh.service`. The cadence lives in the timer, the work stays a command.
-3. **`runtime-controller` probably should not be a service.** On the Mac it holds no PID and reports
-   status 0, which reads like a supervision hook. If that is what it is, the Linux mapping is
-   `Type=oneshot` with `ExecStartPost=` on the relay unit — not a second long-running thing that
-   supervises nothing. That decision needs Jarvis's answer, so the file documents the shape and
-   stops there.
+3. **`runtime-controller` is neither a daemon nor an `ExecStartPost=`.** Measured on the installed
+   Mac controller: launchd activates it per request from a queue directory, it holds no PID, and its
+   status 0 is the absence of a process rather than a supervision hook. The Linux mapping is a
+   `.path` unit (`DirectoryNotEmpty=`) activating a `Type=oneshot` service. `ExecStartPost=` would
+   fire once per relay start, which is a different control entirely. The consumer that unit will
+   run lives in `linux/runtime-controller/`, and the agreement between it and the relay is
+   [`RUNTIME-CONTROLLER-CONTRACT.md`](RUNTIME-CONTROLLER-CONTRACT.md).
 
 ## Binding
 
