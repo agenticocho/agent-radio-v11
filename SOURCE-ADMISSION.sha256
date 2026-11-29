@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
 9c3fb5eadcf25c48b6278e768299ee4e9d894617b14ccb21aad82d016c8fd242  ./README.md
-7c7a6532c0bddda9e979c85a8c958cd1207607e8f5cac2edc8d929cc6f88a21d  ./SOURCE-ADMISSION.md
+71281899b03a9a52c85649daa064b9142538b3acb3f779c3596674d958be53db  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -31,7 +31,7 @@ db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a  ./app/leaflet.
 9248fb1aa6d9da374e78b2c62722df398cccbc683ff517693a649415ea7dffc2  ./assets/agent-radio.svg
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
-b488627c1802b3412e735fa4a7135634c942c940d53148d3201a4fe3ca4761de  ./linux/README.md
+b44e9bcecbcedb81eaaee603008862961c6d7c27f85013c71e04fc2cb7841022  ./linux/README.md
 22c5fa753c8f4b29da170d24072418f8aff797f1567aead50b88318d4d7bf035  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
 bfdec713487892ea6cf27b1cb601aaac80a13f623ef20e087bfa12cf14f85647  ./linux/install-units.sh
 26b16335f8eef39d3c4bb36a82130bb079f8ff38412113020c9d74b87c451479  ./linux/runtime-controller/agent-radio-runtime-controller.cjs
@@ -45,7 +45,7 @@ aa242be260e5e682e002d81ee92943735b86fe82e13ea7f7836ae0b5bbf9abbf  ./linux/system
 10ca34ddb669812a685c917ed6f4ef5839b1d7e86424077c5ede35f64944e657  ./linux/systemd/agent-radio-tts-warmup.service
 90b57404baa81749747ada218758d45684b5d0a6365359344fcb369fded376f5  ./linux/systemd/agent-radio-tts.service
 92a472f9c2e224d3be578cde689a19c670a0bd9d55b9226bf7376b1430bbd391  ./linux/tts-server/README.md
-8840063c37c2e92cb2ba1048095f0153110d01c56bc8ba9a6e90db19c465e48e  ./linux/tts-server/agent-radio-neutts-server.py
+b813e62577a0d6635fe65c074ec6a084050f3ccc88e1d8e8513fdac455970296  ./linux/tts-server/agent-radio-neutts-server.py
 cc74a36faafa20a7335991b6be7ddb96dc3e812346eae1ac60aa3a8eb1dbe0b1  ./linux/tts-server/agent-radio-tts-server
 38db74dff1b519f0346403dc3dd8701e65698070d9337dfa780b18103bbb90fe  ./linux/tts-server/agent-radio-tts-server.py
 1eeb71d365d199753d0e120a2122162bcdf5a76e50c747197ed8ee0aafe43699  ./linux/tts-server/check-pronunciation.py

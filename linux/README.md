@@ -85,6 +85,11 @@ Both answer `GET /health → {status,model,voices,rtf_last}` and `POST /synthesi
 `X-Agent-Radio-*` headers, bind loopback only, and refuse to start when their model is absent
 rather than binding a port and answering 500.
 
+The NeuTTS server also serves a hand-test page at `GET /`: a text box, the four voices, the seven
+emotions, and a player that shows audio-seconds against wall time. It exists because a bare JSON
+404 at the root tells a visitor nothing, and because "does the voice sound right" is not a question
+`curl` answers.
+
 **Measured on this box, CPU only**, same sentence, same voice, through the contract. Three
 backbones were built and measured; **only Q8 is supported**:
 

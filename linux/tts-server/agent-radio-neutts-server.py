@@ -59,6 +59,64 @@ MAX_BODY_BYTES = 8192
 WARMUP_TEXT = "Agent Radio is on the air."
 SAMPLE_RATE = 24000                       # NeuTTS-2E emits 24 kHz
 
+
+INDEX_HTML = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Agent Radio voice server</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; padding: 0 1rem; }
+  h1 { font-size: 1.1rem; margin: 0 0 .25rem; }
+  p.sub { margin: 0 0 1.25rem; opacity: .65; font-size: .9rem; }
+  textarea { width: 100%; min-height: 5rem; font: inherit; padding: .6rem; box-sizing: border-box; }
+  .row { display: flex; gap: .5rem; margin: .75rem 0; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; padding: .45rem 1rem; cursor: pointer; }
+  code { font-size: .85rem; opacity: .8; }
+  #status { min-height: 1.5rem; font-size: .9rem; opacity: .8; }
+  audio { width: 100%; margin-top: .5rem; }
+  .err { color: #c0392b; }
+</style></head><body>
+<h1>Agent Radio — voice server</h1>
+<p class="sub">POST /synthesize returns a complete WAV. Nothing here streams.</p>
+<textarea id="text">Agent Radio is on the air on Linux.</textarea>
+<div class="row">
+  <label>voice <select id="voice"></select></label>
+  <label>emotion <select id="emotion"></select></label>
+  <button id="go">Speak</button>
+</div>
+<div id="status"></div>
+<audio id="player" controls></audio>
+<p class="sub"><code>GET /health</code> &middot; <code>POST /synthesize</code></p>
+<script>
+const $ = (id) => document.getElementById(id);
+let health = null;
+(async () => {
+  health = await (await fetch('/health')).json();
+  for (const v of health.voices) $('voice').add(new Option(v, v));
+  for (const e of health.emotions) $('emotion').add(new Option(e, e));
+  $('status').textContent = 'model ' + health.model + ' · rtf last ' +
+    (health.rtf_last === null ? '—' : health.rtf_last.toFixed(2));
+})();
+$('go').onclick = async () => {
+  $('go').disabled = true; $('status').className = '';
+  $('status').textContent = 'synthesising…';
+  const started = performance.now();
+  try {
+    const res = await fetch('/synthesize', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: $('text').value, voice: $('voice').value, emotion: $('emotion').value}),
+    });
+    if (!res.ok) throw new Error((await res.json()).error || res.status);
+    const secs = res.headers.get('X-Agent-Radio-Audio-Seconds');
+    const rtf = res.headers.get('X-Agent-Radio-RTF');
+    $('player').src = URL.createObjectURL(await res.blob());
+    $('player').play();
+    $('status').textContent = `${secs}s of audio in ${((performance.now()-started)/1000).toFixed(2)}s · rtf ${rtf}`;
+  } catch (err) {
+    $('status').className = 'err'; $('status').textContent = 'failed: ' + err.message;
+  } finally { $('go').disabled = false; }
+};
+</script></body></html>"""
+
 EMOTION_RE = re.compile(r"^[a-z]+$")
 
 
@@ -196,6 +254,15 @@ def make_handler(state: dict):
 
         def do_GET(self):
             parsed = urlparse(self.path)
+            if parsed.path in ("/", "/index.html"):
+                body = INDEX_HTML.encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if parsed.path == "/health":
                 self._json(200, self._health_body())
                 return
@@ -207,12 +274,12 @@ def make_handler(state: dict):
                     (query.get("emotion") or [DEFAULT_EMOTION])[0],
                 )
                 return
-            self._json(404, {"error": "not_found", "routes": ["/health", "/synthesize"]})
+            self._json(404, {"error": "not_found", "routes": ["/", "/health", "/synthesize"]})
 
         def do_POST(self):
             parsed = urlparse(self.path)
             if parsed.path != "/synthesize":
-                self._json(404, {"error": "not_found", "routes": ["/health", "/synthesize"]})
+                self._json(404, {"error": "not_found", "routes": ["/", "/health", "/synthesize"]})
                 return
             length = int(self.headers.get("Content-Length") or 0)
             if length <= 0 or length > MAX_BODY_BYTES:
