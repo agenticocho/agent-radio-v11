@@ -132,6 +132,7 @@ The manifest CSV is admitted from the live candidate named above, with SHA-256 `
 - `tests/tests-systemd-units.cjs`
 - `tests/tests-runtime-controller.cjs`
 - `tests/tests-tts-server.cjs`
+- `tests/tests-narration-subject.cjs`
 - `tests/tests-admission-manifest.cjs`
 
 ## Voice (TTS) note
