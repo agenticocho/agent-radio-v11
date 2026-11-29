@@ -93,7 +93,28 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - `linux/install-units.sh` — installs the units that are ready; never enables or starts anything
 - `linux/README.md` — the launchd→systemd mapping and the three non-obvious cases
 - `assets/agent-radio.svg` — the launcher icon, authored here; no third-party image and no external reference
+- `assets/screenshot.png` — a capture of this build's own page, taken here for the README; no third-party
+  image in it beyond the station logos the page renders, which are the same ones a visitor sees
 - `.gitignore`, `LICENSE`, `README.md`, `SOURCE-ADMISSION.md` — repository files, listed in the manifest
+
+## Hosted copy (`docs/`)
+
+`docs/` is the GitHub Pages deployment: the page plus its companion scripts, committed so Pages can
+serve it without a build step. **Its code is admitted. Its artwork is not.**
+
+- **Admitted:** `docs/index.html`, `docs/*.js`, `docs/*.webmanifest`, `docs/.nojekyll` — first-party
+  files, the same ones `app/` holds.
+- **Excluded: `docs/art/` (364 files, 14.7 MB — 86 `exclusive/` artist photos and 278 `stations/`
+  favicons).** These are the third-party images the album-art ruling already refused to publish. They
+  arrived here through a different door — a Pages push rather than an art commit — and the ruling is
+  about the images, not about the path they travel. They are ignored and untracked; the file names
+  ship in the catalog either way, so the hosted page is byte-for-byte unchanged and falls back to its
+  monogram for every station whose image is absent, which is exactly what the page does on a clone
+  without `app/art/`.
+- **Why not "fix" it by keeping the images:** publishing them buys a visitor nothing — the page draws
+  the station's initials when the file is missing — and costs the project the licensing exposure the
+  ruling was made to avoid. The derived, rebuildable half (both builders under *Tooling*) is what
+  ships, and it ships for both platforms.
 
 ## Runtime-release note
 

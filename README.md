@@ -1,22 +1,25 @@
 # Agent Radio
 
-A radio player that runs in your web browser. **1,320 live stations** from around the world, with a
-search box, a map, and a favourites list you can keep.
+**1,320 live radio stations in your web browser.** Search them, browse a map, save the ones you
+like.
 
-No account. No sign-up. No adverts. Nothing installed on your computer, and nothing sent anywhere
-except the audio you choose to hear.
+![The Agent Radio window: a station list on the left, the chosen station in the middle, what is
+playing on the right, and the player along the bottom.](assets/screenshot.png)
+
+No account. No adverts. Nothing to install, and nothing sent anywhere except the audio you choose to
+hear.
+
+**What you need:** a computer with a web browser, and an internet connection. That is all.
 
 ---
 
 # Part 1 — listening to the radio
 
-## Two ways to start — pick the one that sounds like you
+## Two ways to start
 
-```
-Just want to listen?        Unzip the folder, double-click index.html.    Nothing to install.
-Comfortable with a
-terminal?                   ./run.sh
-```
+**Just want to listen?** Unzip the folder and double-click `index.html`. Nothing to install.
+
+**Comfortable with a terminal?** Run `./run.sh`.
 
 Neither one is better than the other. They are for different people.
 
@@ -52,14 +55,26 @@ it.
 The app-menu entry is per-user and one-time: it writes a launcher inside your own home folder and
 uses the bundled icon. No administrator password, nothing changed outside your home folder.
 
-## What you should see
+## What is on the screen
 
-A dark page. Stations down the left, a player along the bottom, a search box at the top. Click a
-station to play it. The map button shows where in the world stations come from. The heart keeps one
-in your favourites.
+Look back at the picture at the top. There are four parts.
 
-Some stations show a coloured square with a letter instead of a logo. That is on purpose — the
-station has no usable picture, so the page draws a letter rather than inventing a logo for it.
+**On the left**, the station list. Search it, filter it by genre or country, or press the heart on
+any station to keep it in your favourites. The two lists at the top of the left column — favourites
+and recently played — start empty and fill up as you use it.
+
+**In the middle**, the station you have picked. Press the big play button on its card.
+
+**On the right**, what is playing right now.
+
+**Along the bottom**, the player: play and pause, next and previous, and the volume.
+
+Two symbols look like nothing in words and are easy to miss: a small **A⁺** button (the spoken-intro
+feature, which says `offline` until you install it) and a **⏻** power symbol (only appears when the
+announcer is switched off; it stops the spoken-intro engines).
+
+Some stations show a coloured square with a letter instead of a logo. That is on purpose: the station
+has no usable picture, so the page draws a letter rather than inventing a logo for it.
 
 ## If something is not right
 
