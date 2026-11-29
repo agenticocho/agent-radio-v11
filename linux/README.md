@@ -71,7 +71,39 @@ filesystem-driven controller and the unit agree on one number rather than two de
 `AGENT_RADIO_NO_OPEN=1` is set because a service has no terminal to open a browser in and must
 never try.
 
+## Voice servers
+
+Two implementations of the same contract, so an engine can be swapped without touching the
+controller, the units or the probe:
+
+| file | engine | port | needs |
+| --- | --- | --- | --- |
+| `linux/tts-server/agent-radio-tts-server.py` | Kokoro (int8 ONNX) | 8091 | `kokoro-onnx`, model + voices in `~/.local/share/agent-radio/tts` |
+| `linux/tts-server/agent-radio-neutts-server.py` | NeuTTS-2E (Qwen3 backbone + NeuCodec) | 8092 | `neutts[llama,onnx]`, weights in `~/models/neutts-2e-torch` |
+
+Both answer `GET /health → {status,model,voices,rtf_last}` and `POST /synthesize → audio/wav` with
+`X-Agent-Radio-*` headers, bind loopback only, and refuse to start when their model is absent
+rather than binding a port and answering 500.
+
+**Measured on this box, CPU only, `agent-radio-neutts-server.py`:** load 79 s (cold), warm-up RTF
+2.85, then a 3.26 s utterance at **RTF 2.58** through HTTP. NeuTTS-2E is 2.6× slower than realtime
+on this CPU, so narration has to be synthesised ahead rather than streamed — the same conclusion the
+Kokoro server's header documents from the other direction.
+
+**Provisioning is the open question, not the code.** `neuphonic/neutts-2e` is gated on the Hub. With
+an accepted gate the torch weights resolve (verified: 451 MB `model.safetensors` + 23 MB tokenizer,
+HTTP 200); the **GGUF quantisations are gated manually** and answer `403 — not in the authorized
+list` until someone requests access on the repo page. So NeuTTS is reproducible for an account that
+has accepted the gate, and not reproducible for an unattended fresh clone. Kokoro fetches from
+plain GitHub release URLs. Mirroring the weights behind a plain URL is the way to get both.
+
+Two dependency notes for whoever installs this: `torchtune` (pulled by `neutts`) imports
+`torchao.dtypes.nf4tensor`, which torchao 0.18 removed — pin **`torchao==0.9.0`**. That pin
+contradicts `neucodec`'s declared `torchao>=0.12`, and the codec still works; the conflict is a
+declaration, not a failure, and it is worth watching on the next upgrade.
+
 ## Installing
+
 
 ```sh
 ./linux/install-units.sh --dry-run     # what is ready, what is not, and why

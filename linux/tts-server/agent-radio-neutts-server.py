@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Agent Radio voice server — NeuTTS-2E backend.
+
+The second implementation of the voice-server contract the Kokoro server defined, so a host can
+swap engines without touching the controller, the units or the probe. The contract is small on
+purpose and identical here:
+
+  GET  /health              -> 200 {"status":"ok","model","voices","rtf_last"}
+  POST /synthesize          -> 200 audio/wav, complete utterance
+  GET  /synthesize?text=... -> same
+  X-Agent-Radio-Chunks / -Audio-Seconds / -RTF / -Voice   on every synthesis
+
+Differences from the Kokoro server, all engine-level and none of them protocol:
+
+  * voices are NeuTTS-2E's four fixed speakers (emily, paul, sophie, steven)
+  * an `emotion` argument exists (neutral, happy, sad, angry, disgusted, fearful, surprised)
+  * the model is a Qwen3-based 236M-parameter backbone plus the NeuCodec decoder, not a single
+    ONNX graph, so loading costs more and `--check` prints what actually loaded
+
+PROVISIONING, and this is the part that is not solved by code: `neuphonic/neutts-2e` is a GATED
+Hugging Face repository. With an accepted gate and a token the files resolve; without one the CDN
+answers 403 and the model cannot be fetched. The GGUF quantisations are gated *manually* — they
+require a human to request access on the repo page — while the torch weights resolve for an account
+that has accepted the base repo's conditions. That asymmetry is why this file consumes the torch
+directory rather than a GGUF: it is the variant a script can actually provision today.
+
+Nothing here downloads silently. If the directory is missing, the process says which files are
+absent and exits non-zero BEFORE binding a port — a server that starts and then answers 500 looks
+like a network fault to whoever is listening, which is the failure mode this shape exists to avoid.
+
+Usage:
+  agent-radio-neutts-server                  run on 127.0.0.1:8092
+  agent-radio-neutts-server --check          resolve + load, print, exit
+  agent-radio-neutts-server --port 8093      spare port, for a comparison run
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import os
+import re
+import sys
+import threading
+import time
+import traceback
+import wave
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+HOST = "127.0.0.1"                       # loopback only; HOST is not configurable
+DEFAULT_PORT = 8092                       # 8091 belongs to the Kokoro server
+DEFAULT_VOICE = "emily"
+DEFAULT_EMOTION = "neutral"
+SPEAKERS = ("emily", "paul", "sophie", "steven")
+EMOTIONS = ("neutral", "happy", "sad", "angry", "disgusted", "fearful", "surprised")
+MAX_TEXT_CHARS = 2000
+MAX_BODY_BYTES = 8192
+WARMUP_TEXT = "Agent Radio is on the air."
+SAMPLE_RATE = 24000                       # NeuTTS-2E emits 24 kHz
+REQUIRED_FILES = ("config.json", "tokenizer.json", "model.safetensors")
+
+EMOTION_RE = re.compile(r"^[a-z]+$")
+
+
+def log(line: str) -> None:
+    sys.stderr.write(f"[agent-radio-neutts] {line}\n")
+    sys.stderr.flush()
+
+
+def model_dir_from_env(env=None) -> str:
+    env = env if env is not None else os.environ
+    explicit = env.get("AGENT_RADIO_NEUTTS_DIR")
+    if explicit:
+        return os.path.abspath(explicit)
+    return os.path.join(os.path.expanduser("~"), "models", "neutts-2e-torch")
+
+
+def resolve_model_dir(directory: str) -> dict:
+    """Return {'dir','present','missing'} — never guesses past one documented default."""
+    missing = [name for name in REQUIRED_FILES if not os.path.exists(os.path.join(directory, name))]
+    return {"dir": directory, "present": not missing, "missing": missing}
+
+
+class Engine:
+    """NeuTTS-2E, loaded once. Called from the server loop, serialized by a lock.
+
+    The library's real signature, read from the installed package rather than the model card:
+
+        NeuTTS2E(backbone_repo='neuphonic/neutts-2e', backbone_device='cpu',
+                 codec_repo='neuphonic/neucodec', codec_device='cpu', seed=None)
+        infer(text, speaker='emily', emotion='neutral', temperature=1.0, top_k=50) -> np.ndarray
+
+    `backbone_repo` accepts a local directory, which is how this server runs without the network:
+    the weights are resolved once by the provisioning step and then loaded from disk. The codec
+    (neucodec) is fetched from the Hub unless a local copy exists.
+    """
+
+    def __init__(self, paths: dict, voice: str, emotion: str, codec_dir: str | None = None):
+        from neutts import NeuTTS2E          # imported late so --help works without the package
+        self.voice = voice
+        self.emotion = emotion
+        self.paths = paths
+        self.rtf_last = None
+        self.lock = threading.Lock()
+        self.tts = NeuTTS2E(
+            backbone_repo=paths["dir"],
+            backbone_device=os.environ.get("AGENT_RADIO_NEUTTS_DEVICE", "cpu"),
+            codec_repo=codec_dir or os.environ.get("AGENT_RADIO_NEUCODEC_REPO", "neuphonic/neucodec"),
+            codec_device=os.environ.get("AGENT_RADIO_NEUCODEC_DEVICE", "cpu"),
+        )
+        log(f"loaded NeuTTS2E backbone={paths['dir']} device={os.environ.get('AGENT_RADIO_NEUTTS_DEVICE', 'cpu')}")
+
+    def available_voices(self):
+        return list(SPEAKERS)
+
+    def synthesize(self, text: str, voice: str, emotion: str):
+        started = time.time()
+        with self.lock:
+            audio = self.tts.infer(text, speaker=voice or self.voice, emotion=emotion or self.emotion)
+        import numpy as np
+        samples = np.asarray(audio, dtype="float32").reshape(-1)
+        seconds = len(samples) / SAMPLE_RATE
+        rtf = (time.time() - started) / seconds if seconds > 0 else None
+        self.rtf_last = rtf
+        return samples, SAMPLE_RATE, seconds, rtf
+
+    def warm(self):
+        """Pay the first-call cost so rtf_last on /health is a real number, not null."""
+        self.synthesize(WARMUP_TEXT, self.voice, self.emotion)
+
+
+def wav_bytes(samples, sample_rate: int) -> bytes:
+    import numpy as np
+    pcm = np.clip(samples, -1.0, 1.0)
+    pcm = (pcm * 32767.0).astype("<i2").tobytes()
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(sample_rate)
+        handle.writeframes(pcm)
+    return buffer.getvalue()
+
+
+def make_handler(state: dict):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "AgentRadioNeuTTS/1.0"
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, format, *args):     # noqa: A002 — base class names it `format`
+            log("%s - %s" % (self.address_string(), format % args))
+
+        def _json(self, status: int, body: dict) -> None:
+            payload = json.dumps(body).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def _health_body(self) -> dict:
+            engine = state.get("engine")
+            return {
+                "status": "ok",
+                "model": os.path.basename(state["paths"]["dir"]),
+                "voices": engine.available_voices() if engine else list(SPEAKERS),
+                "emotions": list(EMOTIONS),
+                "rtf_last": engine.rtf_last if engine else None,
+            }
+
+        def do_GET(self):
+            parsed = urlparse(self.path)
+            if parsed.path == "/health":
+                self._json(200, self._health_body())
+                return
+            if parsed.path == "/synthesize":
+                query = parse_qs(parsed.query)
+                self._synthesize(
+                    (query.get("text") or [""])[0],
+                    (query.get("voice") or [DEFAULT_VOICE])[0],
+                    (query.get("emotion") or [DEFAULT_EMOTION])[0],
+                )
+                return
+            self._json(404, {"error": "not_found", "routes": ["/health", "/synthesize"]})
+
+        def do_POST(self):
+            parsed = urlparse(self.path)
+            if parsed.path != "/synthesize":
+                self._json(404, {"error": "not_found", "routes": ["/health", "/synthesize"]})
+                return
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0 or length > MAX_BODY_BYTES:
+                self._json(400, {"error": "bad_body", "detail": f"content-length {length}"})
+                return
+            try:
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+            except Exception:
+                self._json(400, {"error": "bad_json"})
+                return
+            self._synthesize(str(body.get("text") or ""), str(body.get("voice") or DEFAULT_VOICE),
+                             str(body.get("emotion") or DEFAULT_EMOTION))
+
+        def _synthesize(self, text: str, voice: str, emotion: str) -> None:
+            text = (text or "").strip()
+            if not text:
+                self._json(400, {"error": "empty_text"})
+                return
+            if len(text) > MAX_TEXT_CHARS:
+                self._json(413, {"error": "text_too_long", "limit": MAX_TEXT_CHARS})
+                return
+            if voice not in SPEAKERS:
+                self._json(400, {"error": "unknown_voice", "voices": list(SPEAKERS)})
+                return
+            if emotion not in EMOTIONS:
+                self._json(400, {"error": "unknown_emotion", "emotions": list(EMOTIONS)})
+                return
+            engine = state.get("engine")
+            if engine is None:
+                self._json(503, {"error": "engine_not_loaded"})
+                return
+            try:
+                samples, rate, seconds, rtf = engine.synthesize(text, voice, emotion)
+            except Exception as err:
+                log("synthesis failed: " + "".join(traceback.format_exception_only(type(err), err)).strip())
+                self._json(500, {"error": "synthesis_failed", "detail": str(err)[:200]})
+                return
+            audio = wav_bytes(samples, rate)
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/wav")
+            self.send_header("Content-Length", str(len(audio)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Agent-Radio-Chunks", "1")
+            self.send_header("X-Agent-Radio-Audio-Seconds", f"{seconds:.3f}")
+            self.send_header("X-Agent-Radio-RTF", "null" if rtf is None else f"{rtf:.3f}")
+            self.send_header("X-Agent-Radio-Voice", voice)
+            self.end_headers()
+            self.wfile.write(audio)
+
+    return Handler
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Agent Radio voice server (NeuTTS-2E)")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    parser.add_argument("--voice", default=DEFAULT_VOICE)
+    parser.add_argument("--emotion", default=DEFAULT_EMOTION)
+    parser.add_argument("--check", action="store_true", help="resolve and load the model, print, exit")
+    parser.add_argument("--no-warmup", action="store_true")
+    args = parser.parse_args(argv)
+
+    paths = resolve_model_dir(model_dir_from_env())
+    if not paths["present"]:
+        log(f"model directory {paths['dir']} is incomplete; missing: {', '.join(paths['missing'])}")
+        log("fetch it with an account that has accepted the gate at "
+            "https://huggingface.co/neuphonic/neutts-2e — the GGUF repos are gated manually and "
+            "will answer 403 until access is requested and granted.")
+        return 2
+
+    try:
+        engine = Engine(paths, args.voice, args.emotion)
+    except Exception as err:
+        log(str(err))
+        return 3
+
+    if args.check:
+        body = {"status": "ok", "model": paths["dir"], "voices": engine.available_voices(),
+                "emotions": list(EMOTIONS), "rtf_last": engine.rtf_last}
+        print(json.dumps(body, indent=2))
+        return 0
+
+    state = {"paths": paths, "engine": engine}
+    if not args.no_warmup:
+        try:
+            engine.warm()
+        except Exception as err:
+            log(f"warm-up failed: {err}")
+
+    server = ThreadingHTTPServer((HOST, args.port), make_handler(state))
+    log(f"listening on http://{HOST}:{args.port}  (model {paths['dir']}, voice {args.voice})")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
