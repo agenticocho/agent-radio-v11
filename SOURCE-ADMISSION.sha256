@@ -61,7 +61,7 @@ a8d16fc7e9dc71fbd3b3edf44339cc2382ea94b406d573917e99ea87c9198d13  ./docs/index.h
 7b4ec9b3eaa6ed2918587ff875ecf9eebb1b80685ad81034c1ce6ef4a6742bd2  ./docs/sw.js
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
-69782957b15586c6c2e6787b81ef336a54b4ee29336267c22b4a4572705cf5c9  ./install-agent.sh
+6abe2f2129ad68a84091d5d64fe09ab01438fb3bdb74837d515245f843c69b50  ./install-agent.sh
 ab59498965a49af0b3851ef10fd232a6639e151a4d450380afefc6dc6e455c9e  ./linux/README.md
 74d74ce0eee3144779f6bbf761a1cb89eb2b1552f1aec1fb50c119bdd3738f71  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
 1c37ad89b89c5efb213ba5c1d2552581ab7428e2306cbc8b52b1dd782c4efdac  ./linux/install-units.sh
@@ -92,7 +92,7 @@ aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements
 f2276758a5e5ca0b24caf452027fedb1d3f517752760b1019cd359e09a3b987a  ./run.sh
 c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-admission-manifest.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
-e804bb43bfe6c2ed61e66675b3d5686e09b1c5d83b510e564701e81d5c1a0b10  ./tests/tests-install-agent.cjs
+20965e8190ba96e4260a6b75d12fcfedf0f33a0e04c1dc48110292b64dde63b0  ./tests/tests-install-agent.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
 faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-layout-contract.cjs
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
@@ -101,7 +101,7 @@ ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-
 2d053e093028cefe7a69fc61744529c1bd587d5d941ed604f9e736695a423952  ./tests/tests-station-triage.cjs
 965118752d1d31e8845d1f9af91bd9feb59751dc3838f26c55740599bd65e242  ./tests/tests-systemd-units.cjs
 987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
-d0444a650cd793ce672f6b95b83e0fdd236c4b2b11111c21d30a74812fbcd7a9  ./tests/tests-tts-server.cjs
+c96ed52f40784234e2c2f56300545a6d2ff97d498f49c65c627443a47a34ee4a  ./tests/tests-tts-server.cjs
 71fdbe93c2dce7ed0d37e599ad05a653c5cdb6b68057d3273358786ecca2d311  ./tools/admission-manifest.mjs
 2de350621c17a47c68f6026ab343d40d141a54c2a3b640eda935b6bcd91416cb  ./tools/analysis.mjs
 bb53f6a9fc600f015e8bd9b40db2a31bc4ea0db8830002fc20fa0b5c7be7cf1c  ./tools/build-art-exclusive.mjs

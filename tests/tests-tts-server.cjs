@@ -124,6 +124,15 @@ function wavSeconds(buffer) {
         timeout: 120_000,
         env: { ...process.env, AGENT_RADIO_TTS_MODEL_DIR: empty },
       });
+      // The wrapper resolves an interpreter BEFORE the Python server runs, so on a host
+      // with no kokoro_onnx the model check is unreachable: it exits 3 at the interpreter
+      // step. Assert whichever contract this host can actually exercise, and say why the
+      // other one was not exercised - rather than failing on a host limitation.
+      if (run.status === 3 && /no interpreter on this host can import kokoro_onnx/.test(run.stderr)) {
+        console.log('SKIP  missing-model check: no kokoro_onnx interpreter here, so the wrapper '
+                  + 'refuses at the interpreter step (exit 3) before the model is examined');
+        return;
+      }
       assert.equal(run.status, 2, `a missing model must exit 2 (got ${run.status}): ${run.stderr}`);
       for (const name of [MODEL_FILE, VOICES_FILE]) {
         assert.ok(run.stderr.includes(path.join(empty, name)),

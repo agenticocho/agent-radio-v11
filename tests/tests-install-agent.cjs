@@ -93,6 +93,27 @@ function fakeVenv(stateDir) {
   fs.writeFileSync(path.join(bin, 'python'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
 }
 
+// install-agent.sh provisions systemd USER units: Linux only, by design. On any other
+// host the honest expectation is a refusal that says so, not a suite run against a
+// platform the installer does not target. Assert that refusal - and assert it does not
+// invent a RAM figure for a host it cannot measure, which it used to ("0 GB RAM" on a
+// 32 GB Mac).
+if (process.platform !== 'linux') {
+  const state = path.join(tmp, 'nonlinux-state');
+  const out = run(['--dry-run'], {
+    AGENT_RADIO_STATE_DIR: state,
+    AGENT_RADIO_MODELS_DIR: path.join(tmp, 'nonlinux-models'),
+  });
+  const text = `${out.stdout}${out.stderr}`;
+  assert.equal(out.status, 1, `a non-Linux host must be refused with exit 1 (got ${out.status}): ${text}`);
+  assert.match(text, /systemd/i, 'the refusal must name systemd as the reason');
+  assert.match(text, /run\.sh/, 'and point at the path that does work here');
+  assert.doesNotMatch(text, /0 GB RAM/, 'the RAM probe must not report 0 GB on a host it cannot measure');
+  assert.ok(!fs.existsSync(state), 'a refusal must not create the state directory');
+  console.log(`PASS non-Linux (${process.platform}): refused, named systemd and ./run.sh, invented no RAM figure`);
+  process.exit(0);
+}
+
 // 1. --dry-run changes nothing.
 {
   const state = path.join(tmp, 'dry-state');
