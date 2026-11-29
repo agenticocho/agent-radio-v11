@@ -1,0 +1,32 @@
+{
+  "name": "Agent Radio",
+  "short_name": "Agent Radio",
+  "description": "1,320 internet radio stations, with the current track and a musical analysis of what is playing.",
+  "start_url": "/agent-radio-v11/",
+  "scope": "/agent-radio-v11/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
