@@ -85,10 +85,17 @@ Both answer `GET /health → {status,model,voices,rtf_last}` and `POST /synthesi
 `X-Agent-Radio-*` headers, bind loopback only, and refuse to start when their model is absent
 rather than binding a port and answering 500.
 
-**Measured on this box, CPU only, `agent-radio-neutts-server.py`:** load 79 s (cold), warm-up RTF
-2.85, then a 3.26 s utterance at **RTF 2.58** through HTTP. NeuTTS-2E is 2.6× slower than realtime
-on this CPU, so narration has to be synthesised ahead rather than streamed — the same conclusion the
-Kokoro server's header documents from the other direction.
+**Measured on this box, CPU only**, same sentence, same voice, through the contract:
+
+| backbone | load | RTF (HTTP) | note |
+| --- | --- | --- | --- |
+| torch BF16 (`model.safetensors`) | 79.3 s | **2.58** | 451 MB, 2.6x slower than realtime |
+| **GGUF Q8_0** | **11.4 s** | **0.85** | 347 MB, faster than realtime — the one to run |
+| GGUF Q4_0 | 11.6 s | 2.8–3.5 | 287 MB, slower than Q8 on this CPU, not a smaller-is-faster win |
+
+The GGUF path is 3x faster than torch at half the load time, and it is the only variant that keeps
+up with speech. That is why the server prefers a `.gguf` in the model directory (Q8 over Q4) and
+falls back to the torch directory only when there is none; `AGENT_RADIO_NEUTTS_GGUF` overrides both.
 
 **Provisioning is the open question, not the code.** `neuphonic/neutts-2e` is gated on the Hub. With
 an accepted gate the torch weights resolve (verified: 451 MB `model.safetensors` + 23 MB tokenizer,

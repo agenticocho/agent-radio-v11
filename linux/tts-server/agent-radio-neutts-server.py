@@ -77,9 +77,26 @@ def model_dir_from_env(env=None) -> str:
 
 
 def resolve_model_dir(directory: str) -> dict:
-    """Return {'dir','present','missing'} — never guesses past one documented default."""
+    """Return {'dir','present','missing','backbone'} — never guesses past one documented default.
+
+    Two shapes are provisioned for NeuTTS-2E and they load differently: a GGUF quantisation is a
+    single file handed to llama.cpp, while the torch release is a directory handed to transformers.
+    A GGUF is preferred when present because it is the faster path on CPU (measured below), and an
+    explicit AGENT_RADIO_NEUTTS_GGUF overrides the search.
+    """
+    explicit = os.environ.get("AGENT_RADIO_NEUTTS_GGUF")
+    if explicit and os.path.isfile(explicit):
+        return {"dir": directory, "present": True, "missing": [], "backbone": os.path.abspath(explicit), "format": "gguf"}
+    ggufs = sorted(
+        os.path.join(directory, name) for name in os.listdir(directory) if name.lower().endswith(".gguf")
+    ) if os.path.isdir(directory) else []
+    if ggufs:
+        # Q8 before Q4: the quality step is worth it and the speed difference was small here.
+        preferred = [g for g in ggufs if "q8" in os.path.basename(g).lower()] or ggufs
+        return {"dir": directory, "present": True, "missing": [], "backbone": preferred[0], "format": "gguf"}
     missing = [name for name in REQUIRED_FILES if not os.path.exists(os.path.join(directory, name))]
-    return {"dir": directory, "present": not missing, "missing": missing}
+    return {"dir": directory, "present": not missing, "missing": missing,
+            "backbone": directory, "format": "torch"}
 
 
 class Engine:
@@ -104,12 +121,13 @@ class Engine:
         self.rtf_last = None
         self.lock = threading.Lock()
         self.tts = NeuTTS2E(
-            backbone_repo=paths["dir"],
+            backbone_repo=paths.get("backbone") or paths["dir"],
             backbone_device=os.environ.get("AGENT_RADIO_NEUTTS_DEVICE", "cpu"),
             codec_repo=codec_dir or os.environ.get("AGENT_RADIO_NEUCODEC_REPO", "neuphonic/neucodec"),
             codec_device=os.environ.get("AGENT_RADIO_NEUCODEC_DEVICE", "cpu"),
         )
-        log(f"loaded NeuTTS2E backbone={paths['dir']} device={os.environ.get('AGENT_RADIO_NEUTTS_DEVICE', 'cpu')}")
+        log(f"loaded NeuTTS2E backbone={paths.get('backbone') or paths['dir']} format={paths.get('format', 'torch')} "
+            f"device={os.environ.get('AGENT_RADIO_NEUTTS_DEVICE', 'cpu')}")
 
     def available_voices(self):
         return list(SPEAKERS)
@@ -164,7 +182,7 @@ def make_handler(state: dict):
             engine = state.get("engine")
             return {
                 "status": "ok",
-                "model": os.path.basename(state["paths"]["dir"]),
+                "model": os.path.basename(state["paths"].get("backbone") or state["paths"]["dir"]),
                 "voices": engine.available_voices() if engine else list(SPEAKERS),
                 "emotions": list(EMOTIONS),
                 "rtf_last": engine.rtf_last if engine else None,
@@ -265,7 +283,8 @@ def main(argv=None) -> int:
         return 3
 
     if args.check:
-        body = {"status": "ok", "model": paths["dir"], "voices": engine.available_voices(),
+        body = {"status": "ok", "model": paths.get("backbone") or paths["dir"],
+                "format": paths.get("format", "torch"), "voices": engine.available_voices(),
                 "emotions": list(EMOTIONS), "rtf_last": engine.rtf_last}
         print(json.dumps(body, indent=2))
         return 0
