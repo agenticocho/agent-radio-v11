@@ -114,7 +114,25 @@ choice here rests on latency, not on a measured quality difference.
    `chat_template_kwargs: {"enable_thinking": false}`. `reasoning_effort` accepts only `high` or
    `low`; `none` is rejected by the template with a 400.
 
+### Two engine properties worth knowing before building on them
+
+**NeuTTS-2E is non-deterministic per request.** The library constructs the engine with `seed=None`,
+so each call draws a fresh seed. Verified here on three identical requests (same text, same voice,
+same emotion — three different `sha256`, durations 3.04 / 2.58 / 2.56 s), and independently by the
+Chair on a different text. Two consequences:
+
+- a narration **cache keyed on `(text, voice, emotion)` can never hit** — the output differs every
+  time, so a naive cache is a file that grows and never serves;
+- a **duration budget derived from text length is an estimate**, not a prediction, and any test that
+  asserts byte-identical audio from identical input is asserting something the engine does not do.
+
+**The ONNX codec is gated in practice.** `neuphonic/neucodec-onnx-decoder` reports `gated: auto` and
+still answers `403 — not in the authorized list` for files, while `neuphonic/neucodec` (the codec this
+server actually loads) resolves `206`. So the torch/GGUF codec path is the available one; an ONNX-only
+deployment would need an access request first, exactly like the GGUF backbone did.
+
 ## Voice servers
+
 
 
 Two implementations of the same contract, so an engine can be swapped without touching the
