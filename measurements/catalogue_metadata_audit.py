@@ -8,11 +8,12 @@ Reads the SAME file the relay loaded (path printed by /health), prints:
   - stream_type / codec distribution for the hls->none branch
 No network. Prints one labelled line per number so a reader can quote it.
 """
+import pathlib
 import collections
 import json
 import sys
 
-CATALOG = "/home/chilly1/workspace/dj/agent-radio/app/agent-radio-stations-v11.2-projected.json"
+CATALOG = str(pathlib.Path(__file__).resolve().parents[1] / "app" / "agent-radio-stations-v11.2-projected.json")
 
 
 def derive(rec):

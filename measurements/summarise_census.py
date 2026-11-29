@@ -14,11 +14,12 @@ put a catalogue decision and a dead stream in one bucket.
 
 Usage: summarise_census.py <census.jsonl> [catalogue.json]
 """
+import pathlib
 import json
 import sys
 from collections import Counter, defaultdict
 
-CATALOG = "/home/chilly1/workspace/dj/agent-radio/app/agent-radio-stations-v11.2-projected.json"
+CATALOG = str(pathlib.Path(__file__).resolve().parents[1] / "app" / "agent-radio-stations-v11.2-projected.json")
 
 
 def derive(rec):

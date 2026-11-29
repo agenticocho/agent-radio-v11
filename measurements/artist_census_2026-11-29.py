@@ -15,6 +15,7 @@ Design notes:
     listener on this box keeps headroom.  Read-only: GET only.
   * Prints quoted counts, never estimates.
 """
+import pathlib
 import json
 import os
 import sys
@@ -25,7 +26,7 @@ import urllib.request
 from collections import Counter
 
 RELAY = "http://127.0.0.1:4211"
-OUT = "/home/chilly1/workspace/dj/agent-radio/measurements/artist_census_2026-11-29.jsonl"
+OUT = str(pathlib.Path(__file__).resolve().parent / "artist_census_2026-11-29.jsonl")
 WORKERS = 4
 PER_REQ_TIMEOUT = 20.0
 
