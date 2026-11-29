@@ -140,6 +140,28 @@ function fetchIcy(streamUrl) {
 async function main() {
   const raw = JSON.parse(fs.readFileSync(CATALOG, 'utf8'));
   let records = Array.isArray(raw) ? raw : (raw.stations || []);
+  // Apply published https recoveries BEFORE choosing targets. probe-streams.mjs finds
+  // stations whose http URL has a working https twin; without this, those 463 stations
+  // would gain playability but never metadata, because the catalogue still says http and
+  // this filter would skip them forever.
+  let recoveredApplied = 0;
+  const streamsPath = path.join(ROOT, 'docs', 'streams.json');
+  if (fs.existsSync(streamsPath)) {
+    try {
+      const overrides = JSON.parse(fs.readFileSync(streamsPath, 'utf8')).stations || {};
+      for (const r of records) {
+        const o = overrides[r.id || r.station_uuid];
+        if (o && o.status === 'recovered' && o.url && o.url.startsWith('https://')) {
+          r.stream_url = o.url;
+          recoveredApplied++;
+        }
+      }
+      console.log(`  https recoveries applied: ${recoveredApplied}`);
+    } catch (e) {
+      console.log('  could not read streams.json:', String(e.message || e).slice(0, 60));
+    }
+  }
+
   // only https stations can be played by the page, so only they need metadata
   records = records.filter(r => (r.stream_url || r.streamUrl || '').startsWith('https://'));
   if (LIMIT) records = records.slice(0, LIMIT);
