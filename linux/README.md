@@ -71,7 +71,39 @@ filesystem-driven controller and the unit agree on one number rather than two de
 `AGENT_RADIO_NO_OPEN=1` is set because a service has no terminal to open a browser in and must
 never try.
 
+## Narration
+
+Mac narration is served by JANG. On Linux the same seam is stood up from two local servers, and
+`linux/narration/narrate-station.py` proves it end to end:
+
+| half | engine | port | notes |
+| --- | --- | --- | --- |
+| text | **Spark-X2.6-4B Q4_K_M** via `llama-server`, OpenAI-compatible | 19081 | the port the shipped page's bridge expects |
+| voice | NeuTTS-2E Q8_0 (`agent-radio-neutts-server.py`) | 8091 | the port the shipped page's client expects |
+
+```sh
+llama-server -m ~/models/spark-x2.6/Spark-X2.6-4B-Q4_K_M.gguf --host 127.0.0.1 --port 19081 -c 4096 -t 10 --jinja
+linux/tts-server/agent-radio-neutts-server.py --port 8091
+linux/narration/narrate-station.py --station "Black Sabbath - War Pigs" --station-genre metal --out out.wav
+```
+
+Measured on this box, CPU only: Spark generates at **90 tok/s** (771 prompt t/s), a 21-token script in
+0.30 s, and NeuTTS speaks 5.18 s of audio in 4.06 s — **4.36 s wall for 5.18 s of speech**, so the
+whole narration is faster than realtime. Output verified as real audio: 24 kHz mono, peak 0.80, RMS
+−21.3 dBFS.
+
+**Two facts about Spark-X2.6 that cost time to find:**
+
+1. **`spark2_5` needs llama.cpp build ≥ b10828.** This host has 10931 and loads it; `llama-cpp-python`
+   0.3.38 bundles an older build and is not a safe bet for this architecture.
+2. **It reasons before it answers, and the reasoning eats the whole token budget.** With the default
+   template, `content` comes back **empty** and the reasoning sits in `reasoning_content` — a failure
+   that looks like a broken model and is a broken request. Send
+   `chat_template_kwargs: {"enable_thinking": false}`. `reasoning_effort` accepts only `high` or
+   `low`; `none` is rejected by the template with a 400.
+
 ## Voice servers
+
 
 Two implementations of the same contract, so an engine can be swapped without touching the
 controller, the units or the probe:
