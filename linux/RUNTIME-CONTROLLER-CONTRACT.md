@@ -253,6 +253,17 @@ On start, before draining, every `processing/req-<32 hex>.json` is answered with
 written, and the file removed. The verb is **not** re-run: the sweep reports a terminal state, it
 does not re-attempt an action whose first attempt may have partially succeeded.
 
+**A claim nobody can answer is the mirror case, and it may not be silent.** A file in
+`processing/` whose name carries no 32-hex nonce (a `.rejected` stray, a hand-copied file) has no
+nonce to correlate a response to: it is never answered and **never deleted** — it stays on disk as
+evidence — but **every activation that finds it writes one audit line**
+`audit outcome=rejected reason_category=invalid_request source=processing file=<name> nonce=none`.
+One line per activation, not one for the life of the file: an audit that says nothing on the second
+run reads exactly like an arrival that never happened, which is the defect the sweep exists to
+prevent, arriving from the other direction. The same line is written when a stray is retired out of
+`requests/` (`source=requests`). Lines are capped at 25 per activation, with one `truncated=25`
+line instead of a flood, for the same reason the drain is bound.
+
 Without this, a stop that crashed mid-transaction is indistinguishable on the wire from a request
 that was never made — against a relay that waits 300 s and then reports `504`. The operator cannot
 tell a hung controller from a stop that half-happened, and one of those two cases means the runtime

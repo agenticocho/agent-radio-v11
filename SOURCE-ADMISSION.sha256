@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
 9c3fb5eadcf25c48b6278e768299ee4e9d894617b14ccb21aad82d016c8fd242  ./README.md
-4a25d88abb1866d8dbfd90ebd0ebfdeb26614061bacae24cb7bbc274ee3ba1f7  ./SOURCE-ADMISSION.md
+97eda851d67261f08d4449a1dbb67d90a3ae13d35d7c91a969324a83f5fb2a41  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -32,9 +32,9 @@ db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a  ./app/leaflet.
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
 0901748042970eb39b8fc7241fb86580ff62c62984a995033961cb2c6af4ac1a  ./linux/README.md
-4b205d3a8ed9da693028a118bf2c9a65bcd4245f4ed522dec402b81fadb17f69  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
+22c5fa753c8f4b29da170d24072418f8aff797f1567aead50b88318d4d7bf035  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
 bfdec713487892ea6cf27b1cb601aaac80a13f623ef20e087bfa12cf14f85647  ./linux/install-units.sh
-c528a991872835e8658a6bcd03bfca3f5aee2864d7842d14f217505914d63474  ./linux/runtime-controller/agent-radio-runtime-controller.cjs
+26b16335f8eef39d3c4bb36a82130bb079f8ff38412113020c9d74b87c451479  ./linux/runtime-controller/agent-radio-runtime-controller.cjs
 e32e6fc5061fb78a7af127ea783a0ffad804063060b4291d1a901b1563ad06fd  ./linux/systemd/agent-radio-jang.service
 14ca92c4b3699c047c41c86474c895d5e5c64a799339734d7bd6403be379402b  ./linux/systemd/agent-radio-refresh.service
 8b926910907996ee8d8eeaeb09011b7bd08ce30ef209c74a65bc34f25ef0943f  ./linux/systemd/agent-radio-refresh.timer
@@ -53,7 +53,7 @@ c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
 faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-layout-contract.cjs
-de2827ccf1bb5971f3386e104b844e52083c7a310c496fbb9663b8779d35a914  ./tests/tests-runtime-controller.cjs
+6cfdbf6b94d631d77f1441d80597df0f1c5dcea3b234e02e4f6d1c72707be190  ./tests/tests-runtime-controller.cjs
 0af3fd59528f53085207e4475f4a294b643b17d0dc3ad43630295f4151761c55  ./tests/tests-static-build.cjs
 2d053e093028cefe7a69fc61744529c1bd587d5d941ed604f9e736695a423952  ./tests/tests-station-triage.cjs
 7814fbcf750ff0476c96d011148159afe0382fd82f64751cc6193bb131f1ee3c  ./tests/tests-systemd-units.cjs

@@ -171,6 +171,45 @@ async function boundScenario(run, label) {
   return dirs;
 }
 
+// ── the mirror case: a claim nobody can answer ──────────────────────────────
+// A file in processing/ whose name carries no 32-hex nonce cannot be answered — there is no nonce
+// to correlate a response to. Today the first activation retires it and logs once; every later
+// activation passes over it in silence. Silence there is the same defect as an unanswered orphan,
+// arriving from the other direction: an operator reading the journal cannot tell "nothing landed"
+// from "something landed that we could not parse". The file stays as evidence; the line repeats.
+async function strayAuditScenario() {
+  const dirs = stateDirs();
+  const lines = [];
+  const log = (l) => lines.push(String(l));
+  const run = () => consumer.createRuntimeController({ dirs, runVerb: okVerb, log }).runOnce();
+
+  const corpse = path.join(dirs.processing, 'garbage-with-no-nonce.rejected');
+  fs.writeFileSync(corpse, JSON.stringify({ verb: 'requestStop' }));
+  const junk = path.join(dirs.requests, 'stray-arrival.txt');
+  fs.writeFileSync(junk, 'not a request either');
+
+  const audit = () => lines.filter((l) => /reason_category=invalid_request/.test(l));
+
+  await run();
+  const first = audit().length;
+  assert.ok(first >= 1,
+    `an unanswerable claim must leave an audit line on the activation that meets it, saw ${first}`);
+
+  await run();
+  const second = audit().length;
+  assert.ok(second > first,
+    `each activation that finds an unanswerable claim must record one line, not one for the life of the file (${first} -> ${second})`);
+
+  await run();
+  assert.equal(audit().length, second + (second - first),
+    'the audit grows by one line per activation, not by one line per file');
+
+  assert.ok(fs.existsSync(corpse), 'the unparseable claim stays on disk as evidence: it is never deleted');
+  assert.ok(audit().some((l) => l.includes('garbage-with-no-nonce.rejected')),
+    'the audit line names the file, so an operator can find it');
+  return dirs;
+}
+
 // ── obligation 2: sweep ──────────────────────────────────────────────────────
 // A file in processing/ means a transaction that never reached terminal state. Silence there is
 // indistinguishable from a request nobody answered, against a relay that waits 300 s.
@@ -248,6 +287,7 @@ async function optimisticConsumer(dirs, opts) {
 (async () => {
   await check('drain: three queued requests are answered by one invocation', () => drainScenario(runConsumer, 'consumer'));
   await check('bound: forty queued requests need two activations, never one', () => boundScenario(runConsumer, 'consumer'));
+  await check('audit: an unanswerable claim is recorded on every activation, not once', () => strayAuditScenario());
   await check('drain: the assertion rejects a one-shot consumer', () =>
     assert.rejects(() => drainScenario(oneShotConsumer, 'one-shot control'), /answered 1/,
       'the drain assertion must fail for a consumer that services one request per invocation'));

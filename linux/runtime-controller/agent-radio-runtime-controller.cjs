@@ -324,7 +324,10 @@ function createRuntimeController(options = {}) {
       throw err;
     }
     for (const name of entries.sort()) {
-      if (!REQUEST_NAME.test(name)) continue;       // not a transaction of ours
+      if (!REQUEST_NAME.test(name)) {                // not a transaction of ours, but not nothing
+        auditUnanswerable(name, 'processing');       // every activation, or the silence is a lie
+        continue;
+      }
       const nonce = REQUEST_NAME.exec(name)[1];
       const file = path.join(dirs.processing, name);
       let verb = 'unknown';
@@ -348,10 +351,26 @@ function createRuntimeController(options = {}) {
   // A name that carries no 32-hex nonce cannot be correlated to anything the relay is holding, so
   // there is no one to answer. Move it out anyway: the directory must return to empty or the
   // edge-triggered .path unit never fires again.
+  // The mirror of the orphan sweep: a claim nobody can answer. There is no nonce to correlate a
+  // response to, so it is never answered and never deleted — the file stays as evidence — but it
+  // cannot be silent either. One line per activation that meets it, because an audit that says
+  // nothing reads exactly like an arrival that never happened.
+  const AUDIT_LINES_PER_ACTIVATION = 25;
+  let auditLinesThisRun = 0;
+  function auditUnanswerable(name, source) {
+    auditLinesThisRun += 1;
+    if (auditLinesThisRun === AUDIT_LINES_PER_ACTIVATION + 1) {
+      log('audit outcome=rejected reason_category=invalid_request truncated=25 (further unanswerable files this activation are not listed)');
+      return;
+    }
+    if (auditLinesThisRun > AUDIT_LINES_PER_ACTIVATION) return;
+    log(`audit outcome=rejected reason_category=invalid_request source=${source} file=${name} nonce=none`);
+  }
+
   function retireStray(name) {
     try {
       fs.renameSync(path.join(dirs.requests, name), path.join(dirs.processing, `${name}.rejected`));
-      log(`retired ${name} — no 32-hex nonce in the name, so there is nothing to correlate a response to`);
+      auditUnanswerable(name, 'requests');       // retired is not the same as accounted for
     } catch (_) { /* it moved or vanished under us: the next scan sees the truth */ }
   }
 
@@ -453,6 +472,7 @@ function createRuntimeController(options = {}) {
 
   async function runOnce() {
     ensureDirs();
+    auditLinesThisRun = 0;
     const lock = acquireLock(lockPath, log);
     if (!lock) return { skipped: true, swept: [], handled: [], failed: false };
     try {
