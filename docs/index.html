@@ -726,7 +726,13 @@ a.cover[href]:hover,a.art[href]:hover,a.now-cover[href]:hover{box-shadow:inset 0
 .track-actions{display:flex;gap:8px;margin-top:10px}.mini-btn{flex:1;border:1px solid var(--line);background:#171a1e;color:#c5cad0;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px;transition:opacity .15s,border-color .15s}.mini-btn:hover{border-color:#3a4148;color:#fff}.mini-btn:disabled{opacity:.45;cursor:default}
 .history-box{margin-top:16px}.history{list-style:none;margin:0;padding:0;max-height:230px;overflow:auto}.history li{padding:6px 4px;border-bottom:1px solid #ffffff0d;display:flex;flex-direction:column;gap:1px}.history li.hist-empty{border:0;color:var(--muted);font-style:italic;opacity:.7}.hist-line{font-size:12px;color:#dfe2e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hist-meta{font-size:10px;color:var(--muted)}
 .leaflet-container{background:#0a0c0e;font-family:inherit}.leaflet-popup-content-wrapper{background:#1a1d21;color:#f4f4f2;border-radius:10px}.leaflet-popup-tip{background:#1a1d21}.leaflet-popup-content{margin:10px 12px}.pop-station{display:block;width:100%;text-align:left;background:transparent;border:0;color:#f4f4f2;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13px}.pop-station:hover{background:#2a2e34}.pop-station.on{color:var(--accent)}
-@media(max-width:1050px){.app{grid-template-columns:220px 1fr}.inspector{display:none}.player{grid-column:1/3}}@media(max-width:720px){body{overflow:hidden}.app{display:block;height:100vh}.sidebar{display:none}.main{overflow:auto;height:calc(100vh - 86px)}.player{position:fixed;bottom:0;left:0;right:0;grid-template-columns:1fr auto;height:86px}.transport{order:2}.transport .progress,.volume{display:none}.hero{grid-template-columns:90px 1fr;padding:16px;margin:8px 12px 18px;gap:14px}.hero>div:last-child{min-width:0}.hero h1{font-size:22px}.hero .cover{width:90px;height:90px}.now-cover{width:42px;height:42px}.now .ellipsis b{font-size:13px}.cards{grid-template-columns:repeat(2,1fr);padding:0 12px 110px;grid-auto-rows:208px}.card{height:208px}.grid-title,.topbar{margin-left:0;margin-right:0;padding-left:12px;padding-right:12px}}
+.mobileview{display:none}
+  .mobileview .mvbtn{flex:1 1 0;min-width:0;padding:8px 10px;border-radius:999px;
+    border:1px solid var(--line);background:transparent;color:var(--muted,#9aa3ad);
+    font-size:12.5px;font-weight:600;cursor:pointer}
+  .mobileview .mvbtn.on{background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.5);color:#2dd4bf}
+  .mobileview .mvbtn span{opacity:.7;margin-left:4px}
+@media(max-width:1050px){.app{grid-template-columns:220px 1fr}.inspector{display:none}.player{grid-column:1/3}}@media(max-width:720px){body{overflow:hidden}.app{display:block;height:100vh}.sidebar{display:none}.mobileview{display:flex;gap:8px;padding:0 12px 10px}.main{overflow:auto;height:calc(100vh - 86px)}.player{position:fixed;bottom:0;left:0;right:0;grid-template-columns:1fr auto;height:86px}.transport{order:2}.transport .progress,.volume{display:none}.hero{grid-template-columns:90px 1fr;padding:16px;margin:8px 12px 18px;gap:14px}.hero>div:last-child{min-width:0}.hero h1{font-size:22px}.hero .cover{width:90px;height:90px}.now-cover{width:42px;height:42px}.now .ellipsis b{font-size:13px}.cards{grid-template-columns:repeat(2,1fr);padding:0 12px 110px;grid-auto-rows:208px}.card{height:208px}.grid-title,.topbar{margin-left:0;margin-right:0;padding-left:12px;padding-right:12px}}
 .relay-banner{position:fixed;inset:0;z-index:9999;background:rgba(10,12,14,.92);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px}
 .relay-banner[hidden]{display:none}
 .relay-banner .rb-inner{max-width:560px;background:var(--surface,#1C1B19);border:1px solid var(--line,#393836);border-left:4px solid #e0a44a;border-radius:14px;padding:28px 30px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -1837,6 +1843,10 @@ html, body{ overflow-x: hidden !important; max-width: 100% !important; }
 </dialog>
 <main class="main">
  <div class="topbar"><input id="search" class="search" placeholder="Search stations, genres, cities…"><select id="genre" class="select"><option value="">All genres</option></select><select id="country" class="select"><option value="">All countries</option></select></div>
+ <div class="mobileview" id="mobileView" role="tablist" aria-label="Station view">
+  <button class="mvbtn on" data-view="all" role="tab" aria-selected="true">Discover</button>
+  <button class="mvbtn" data-view="favorites" role="tab" aria-selected="false">♥ Favorites<span id="mvFavCount"></span></button>
+ </div>
  <section class="hero">
   <a class="cover" id="heroCover"><span id="heroIcon" class="mono">◉</span></a>
   <div><span class="live"><span class="dot"></span>LIVE INTERNET RADIO</span><h1 id="heroName">Agent Radio</h1><div id="heroMeta">Loading the full catalog…</div><a class="small" id="trackText">Select a station to begin</a>
@@ -2868,6 +2878,30 @@ function startEQ(){
 function stopEQ(){if(raf){cancelAnimationFrame(raf);raf=null}analysisWasPaused=true;resetRadioAnalysis('stopped');[...eq.children].forEach(b=>b.style.height='5px')}
 $('#cards').onclick=e=>{let f=e.target.closest('[data-fav]');if(f){e.stopPropagation();toggleFav(f.dataset.fav);return}let c=e.target.closest('[data-id]');if(c){prewarmAudio();select(c.dataset.id)}};
 document.body.addEventListener('click',e=>{let r=e.target.closest('.station-row');if(r)select(r.dataset.id);let n=e.target.closest('[data-view]');if(n){view=n.dataset.view;renderLists();renderVisible()}});
+
+// Mobile view switcher. The sidebar that hosts Discover / Favorite stations is hidden
+// below 720px, so on a phone the favourites view was unreachable - a favourite could be
+// saved but never seen again. The switcher reuses data-view, so the handler above does the
+// work; this only mirrors state back into the buttons.
+function syncMobileView(){
+  try{
+    const host=document.getElementById('mobileView');
+    if(!host) return;
+    const cur = (typeof view!=='undefined') ? view : 'all';
+    for(const b of host.querySelectorAll('[data-view]')){
+      const on = b.dataset.view===cur;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    const cnt=document.getElementById('mvFavCount');
+    if(cnt){
+      const n = (typeof favorites!=='undefined' && favorites && favorites.size) ? favorites.size : 0;
+      cnt.textContent = n ? ' ('+n+')' : '';
+    }
+  }catch(e){}
+}
+// registered after the handler above, so `view` is already updated when this runs
+document.body.addEventListener('click', syncMobileView);
 initFavoriteReorder();
 let _searchTimer=null;
 $('#search').oninput=()=>{clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>{filterCache.result=null;renderVisible()},160)};
@@ -3957,6 +3991,7 @@ async function loadCatalogInternal(){
   }catch(e){}
   try{ if(!document.title.includes(String.fromCharCode(9834))) document.title = 'Agent Radio'; }catch(e){}
   startMetadataPoll();
+  syncMobileView();
 }
 
 /* ═══════════════════ Agent Radio v10 feature layer ═══════════════════ */
