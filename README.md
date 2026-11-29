@@ -158,6 +158,17 @@ node tools/build-static.mjs --zip      # → dist/ plus dist.zip to hand over
 node tools/build-static.mjs            # folder only
 ```
 
+The build also ships the page's thirteen companion scripts and rewrites their tags from absolute
+(`/name.js`) to relative (`name.js`), because a static copy has no web root and `file://` resolves
+`/name.js` to `file:///name.js`. Three of them are **aliased** under the relay — the page asks for
+`agent-radio-llm-bridge.js` and the relay serves `agent-radio-llm-bridge-v11.2.js`, likewise the
+narration telemetry and output-guard scripts — so the alias is resolved at build time from the same
+table. A missing script fails the build by name rather than producing a bundle that silently 404s
+thirteen tags.
+
+```sh
+```
+
 `--zip` writes a single file beside the folder (`dist.zip`), which is what you actually send
 someone: one download, unzip, double-click `index.html`. Verified with `unzip -t` and by
 extracting it and comparing hashes — the archive is written by `tools/zip-writer.mjs`, a small

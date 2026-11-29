@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
-9c3fb5eadcf25c48b6278e768299ee4e9d894617b14ccb21aad82d016c8fd242  ./README.md
-3385bbdcb0c9ea48df1878a34b84b872762bfade33c5df39c6263989fb7471c4  ./SOURCE-ADMISSION.md
+f16e455b98c05d98da822dfe65d55ab6cf04fe0e60756d7800dc82d8cc254f5e  ./README.md
+a7fb83039b70bc939086943bda9bd78b1d42dc27ee53ec88613d226e164fafb2  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -67,6 +67,6 @@ d0444a650cd793ce672f6b95b83e0fdd236c4b2b11111c21d30a74812fbcd7a9  ./tests/tests-
 bb53f6a9fc600f015e8bd9b40db2a31bc4ea0db8830002fc20fa0b5c7be7cf1c  ./tools/build-art-exclusive.mjs
 cc7ab1398bf130dbb1fad9970044900197e01e787a57e7ec5dce37d70151b725  ./tools/build-art-stations.mjs
 e3ad5714f5a71304e55ba3cd1ea63c4d6662c54a31153b296bea2d05bdbde2d1  ./tools/build-catalog.mjs
-e95e2d67bedfb401918cf3b0cfde16e4f4311d09cea0882231381e50a915efcf  ./tools/build-static.mjs
+043a30c3e899718fd511f1f836c28d0db6b9382ac8e3b0a73ecffff6b4941eb9  ./tools/build-static.mjs
 d13a56d2ada0a4b066b75de6e71caf5f74306c0cca8e7fb478f6a6f06a6a477b  ./tools/static-seams.mjs
 3acd00649c2fc97c84748b5908fe06905d66a769bfd9a8c7af12dd87fe1687ce  ./tools/zip-writer.mjs

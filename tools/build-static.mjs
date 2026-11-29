@@ -45,6 +45,7 @@ const OUT = path.resolve(ROOT, args.get('out') || 'dist');
 const WITH_ART = !args.has('no-art');
 const WITH_ZIP = args.has('zip');
 const HTML_SRC = path.join(ROOT, 'app', 'agent-radio-v11.2.html');
+const APP_DIR = path.join(ROOT, 'app');
 
 // ── Catalog: ask the relay itself, so the payload is exactly what it would serve ──────────
 // Requiring the module runs its loadCatalog() without starting a server (listen is guarded by
@@ -134,6 +135,34 @@ const inline = `<script>/* static build ${new Date().toISOString()} — no relay
 if (!html.includes('<head>')) { console.error('BUILD FAILED — no <head> to inject into'); process.exit(1); }
 html = html.replace('<head>', '<head>' + inline);
 
+// ── Companion scripts: ship them, relative, and resolve the relay's aliases ──────────────
+// The page asks for thirteen `/name.js` scripts. Under the relay those resolve two ways: most are
+// files of the same name in app/, and three are ALIASED — the page asks for an unversioned name and
+// the relay serves the versioned file (`app/agent-radio-relay-v11.2.js:1882`, `:1890`, `:1898`).
+// A static copy has no relay, so both the absolute paths and the aliases have to be resolved here,
+// or a double-clicked index.html 404s on all thirteen and nothing but the inline bootstrap runs.
+const SCRIPT_ALIASES = {
+  'agent-radio-llm-bridge.js': 'agent-radio-llm-bridge-v11.2.js',
+  'agent-radio-narration-telemetry.js': 'agent-radio-narration-telemetry-v1.js',
+  'agent-radio-narration-output-guard.js': 'agent-radio-narration-output-guard-v1.js',
+};
+
+const scriptsShipped = [];
+const missingScripts = [];
+html = html.replace(/<script([^>]*?)\ssrc="\/([^"]+\.js)"([^>]*)>/g, (match, before, name, after) => {
+  const onDisk = SCRIPT_ALIASES[name] || name;
+  const source = path.join(APP_DIR, onDisk);
+  if (!fs.existsSync(source)) { missingScripts.push(name); return match; }
+  scriptsShipped.push({ from: name, file: onDisk });
+  copied.push({ rel: name, src: source });
+  // relative, not absolute: from file:// `/x.js` resolves to file:///x.js
+  return `<script${before} src="${name}"${after}>`;
+});
+if (missingScripts.length) {
+  console.error(`BUILD FAILED — page asks for scripts that are not in app/: ${missingScripts.join(', ')}`);
+  process.exit(1);
+}
+
 // ── Emit ─────────────────────────────────────────────────────────────────────────────────
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -187,6 +216,7 @@ const total = fs.readdirSync(OUT, { recursive: true })
   .filter((f) => fs.statSync(f).isFile())
   .reduce((n, f) => n + fs.statSync(f).size, 0);
 
+console.log(`scripts=${scriptsShipped.length} (aliased: ${scriptsShipped.filter((x) => x.from !== x.file).length})`);
 console.log(`stations=${stations.length}  art files=${copied.length}  art unavailable=${missingLocal.length + Object.entries(artMap).filter(([id, v]) => !v).length}`);
 console.log(`art resolved for ${Object.values(artMap).filter(Boolean).length} of ${stations.length} stations`);
 console.log(`transforms applied: ${applied.length}/${transforms.length}`);
