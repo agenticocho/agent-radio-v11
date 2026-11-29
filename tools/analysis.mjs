@@ -155,13 +155,19 @@ export function buildFrame({ pcm, sampleRate }) {
  */
 const SEQ_FFT = 8192;   // the engine validates 4096 bins
 
-export function buildFrameSequence({ pcm, sampleRate }, count = 40) {
-  const span = Math.floor(pcm.length / count);
-  if (span < SEQ_FFT) return null;
+export function buildFrameSequence({ pcm, sampleRate }, count = 220) {
+  // FRAMES MAY OVERLAP. They are not disjoint blocks of audio - that assumption was the
+  // mistake: 30s at 40 disjoint frames is a 750ms cadence, far too coarse for onset
+  // detection, and it yields only 40 points when the engine's autocorrelation path needs
+  // 160. Overlapping Hann windows (the standard STFT arrangement) give ~180ms resolution
+  // and 165 points from the same 30 seconds.
+  const maxStart = pcm.length - SEQ_FFT;
+  if (maxStart <= 0) return null;
+  const span = Math.max(1, Math.floor(maxStart / Math.max(1, count - 1)));
   const out = [];
   const hopMs = (span / sampleRate) * 1000;
   for (let k = 0; k < count; k++) {
-    const start = Math.min(pcm.length - SEQ_FFT, k * span);
+    const start = Math.min(maxStart, k * span);
     const frame = pcm.subarray(start, start + SEQ_FFT);
     let rms = 0;
     for (let i = 0; i < frame.length; i++) rms += frame[i] * frame[i];
@@ -220,7 +226,7 @@ export async function analyseStream(streamUrl, modules, opts = {}) {
   //    the ones the local app produces
   if (engine && engine.AnalysisEngine) {
     try {
-      const seq = buildFrameSequence(sampled, 40);
+      const seq = buildFrameSequence(sampled, 220);
       const ae = new engine.AnalysisEngine({ meta: {} });
       let state = null, fed = 0;
       if (seq) {

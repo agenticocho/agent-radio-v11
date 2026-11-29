@@ -37,6 +37,7 @@ const LIMIT = process.argv.includes('--limit')
   : 0;
 const CONCURRENCY = 24;
 const ANALYSE = process.argv.includes('--analyse');
+const ANALYSE_SECONDS = 30;   // 40 frames x 8192 samples needs >= 327680 samples
 const ANALYSE_LIMIT = process.argv.includes('--analyse-limit')
   ? parseInt(process.argv[process.argv.indexOf('--analyse-limit') + 1], 10) : 0;
 const TIMEOUT_MS = 9000;
@@ -169,7 +170,7 @@ async function main() {
   // ── optional second pass: musical analysis ────────────────────────────────
   // Computed here because a hosted page cannot obtain audio samples at all:
   // captureStream needs CORS, and CORS breaks playback even for stations that send it.
-  // These numbers measure ~12s at fetch time. They are NOT live, and "generated" says
+  // These numbers measure ANALYSE_SECONDS at fetch time. They are NOT live, and "generated" says
   // exactly when they were true.
   let analysed = 0;
   if (ANALYSE) {
@@ -177,14 +178,14 @@ async function main() {
     let targets = Object.keys(out);
     if (ANALYSE_LIMIT) targets = targets.slice(0, ANALYSE_LIMIT);
     const CONC = Math.max(4, Math.floor(CONCURRENCY / 3));
-    console.log(`\n  analysing ${targets.length} stations (12s each, concurrency ${CONC})`);
+    console.log(`\n  analysing ${targets.length} stations (${ANALYSE_SECONDS}s each, concurrency ${CONC})`);
     console.log(`  maths: pureMath=${!!mods.pureMath} engine=${!!mods.engine} vocab=${!!mods.vocab}`);
     for (let i = 0; i < targets.length; i += CONC) {
       const batch = targets.slice(i, i + CONC);
       const results = await Promise.all(batch.map(async (id) => {
         const rec = records.find(r => (r.id || r.station_uuid) === id);
         if (!rec) return { id, a: null };
-        const a = await analyseStream(rec.stream_url || rec.streamUrl, mods, { seconds: 12 });
+        const a = await analyseStream(rec.stream_url || rec.streamUrl, mods, { seconds: ANALYSE_SECONDS });
         return { id, a };
       }));
       for (const { id, a } of results) {
@@ -209,7 +210,7 @@ async function main() {
     withTrack: hits,
     analysed,
     analysisNote: ANALYSE
-      ? 'Computed server-side from 12s of audio at generated-time. A snapshot, not a live read.'
+      ? `Computed server-side from ${ANALYSE_SECONDS}s of audio at generated-time. A snapshot, not a live read.`
       : 'No analysis in this build.',
     track: out,
   };
