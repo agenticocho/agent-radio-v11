@@ -3,6 +3,11 @@
 The reference deployment on the MacBook runs six launchd user units. This directory carries their
 Linux counterparts, so "run it as a service" does not require inventing a shape from scratch.
 
+This is the **run it** half of two products, not a better version of the other one. The **try it**
+half is the static bundle (`node tools/build-static.mjs --zip` → `dist.zip`): unzip, double-click,
+no Node, no server, no permissions. A box that double-clicks a bundle needs no unit; a box that
+must stay current needs one. Neither is a fallback for the other.
+
 ```
 linux/systemd/                       user units (never system-wide)
 linux/install-units.sh               copies them to ~/.config/systemd/user/, starts nothing

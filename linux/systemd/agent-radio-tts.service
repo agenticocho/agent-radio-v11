@@ -1,9 +1,19 @@
 [Unit]
 # Agent Radio voice server — the Linux counterpart of com.ocho.agent-radio.tts.
 #
-# STATUS ON THE MAC: exit 1, down all session. Jarvis flagged it himself as a real fault,
-# not a resting state. If this host is meant to synthesise narration, this unit is where
-# that fault would show up; on Linux a failed start lands in `journalctl --user -u`.
+# STATUS ON THE MAC (peer-measured 2026-11-29T00:15Z, Jarvis): running —
+#   GET 127.0.0.1:8091/health -> http 200, status ok, model qwen3-tts-clone.
+# The earlier exit 1 was narration_server.py defaulting --clone-model to a 1.7B bf16
+# checkpoint that had never been downloaded, while the offline cache held the recommended
+# 0.6B-Base-6bit; the default was repointed at the local snapshot. Note for any repeat
+# reading: `launchctl list`'s second column is the LAST exit status, so a -15 there is the
+# SIGTERM a restart sent, not a current failure — a live pid plus a 200 on /health is the
+# measurement, the list column is history.
+#
+# STATUS ON LINUX: still a stub, and correctly so. Every narration backend loads through
+# mlx_audio, which is Apple Silicon only, so a running service on the Mac gives this host no
+# narration path. It does mean this unit no longer mirrors a service nobody can observe
+# running; on Linux a failed start lands in `journalctl --user -u`.
 Description=Agent Radio voice server (NeutTTS)
 After=network-online.target
 Wants=network-online.target

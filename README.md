@@ -127,8 +127,17 @@ extracting it and comparing hashes — the archive is written by `tools/zip-writ
 dependency-free ZIP writer, so the build needs nothing beyond Node.
 
 This emits a folder you unzip and double-click: `index.html` plus bundled artwork. No Node, no
-terminal, no server, no permissions. It is the non-technical distribution; `run.sh` stays the
-full-featured one.
+terminal, no server, no permissions.
+
+Two products, not a choice — describe them by who the person is, never by which is better:
+
+```
+TRY IT   this bundle — double-click, no Node, no server, no permissions
+RUN IT   run.sh, or the six units in linux/ — serves, refreshes, stays current
+```
+
+A box that double-clicks a bundle needs no unit; a box that must stay current needs one. Neither
+is a fallback for the other, and shipping both costs nothing now the units exist.
 
 It works because audio does not need the relay. Measured against the authentic catalog, 30 of 32
 sampled stations served audio to a plain GET with no custom headers, and the page plays them
