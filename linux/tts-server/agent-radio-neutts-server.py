@@ -136,6 +136,11 @@ EMOTION_ALIASES = ("emotion", "tone")
 # same text with `emotion: "neutral"` -> 200 and 6.28 s of audio. The contract field is free text,
 # so the server maps it rather than rejecting it, and says which emotion it chose.
 RTF_WINDOW = 5   # how many recent syntheses /health summarises alongside rtf_last
+LOCK_WAIT_SECONDS = 120  # how long a request waits for a busy engine before answering 503
+
+
+class EngineBusy(RuntimeError):
+    """Raised when the engine is still busy after LOCK_WAIT_SECONDS."""
 
 _TONE_WORDS = (
     ("happy", ("happy", "upbeat", "cheerful", "bright", "fun", "energetic", "excited", "warm", "friendly", "engaging", "playful")),
@@ -239,8 +244,16 @@ class Engine:
 
     def synthesize(self, text: str, voice: str, emotion: str):
         started = time.time()
-        with self.lock:
+        # A hung inference must not wedge the server. With a plain `with self.lock` one stuck
+        # generation blocks every later request forever, while /health - which takes no lock -
+        # keeps answering ok. Measured: a 180 s client timeout with health still green.
+        if not self.lock.acquire(timeout=LOCK_WAIT_SECONDS):
+            raise EngineBusy(
+                f"engine busy for more than {LOCK_WAIT_SECONDS}s; another synthesis is still running")
+        try:
             audio = self.tts.infer(text, speaker=voice or self.voice, emotion=emotion or self.emotion)
+        finally:
+            self.lock.release()
         import numpy as np
         samples = np.asarray(audio, dtype="float32").reshape(-1)
         seconds = len(samples) / SAMPLE_RATE
@@ -331,6 +344,12 @@ def make_handler(state: dict):
                 "rtf_last": engine.rtf_last if engine else None,
                 "rtf_p50": engine.rtf_p50() if engine else None,
                 "rtf_samples": len(engine.rtf_recent) if engine else 0,
+                # `ok` above means "the engine is loaded", not "the engine can answer right now".
+                # These two say what an operator actually needs: is a synthesis in flight, and can
+                # a new request get the engine. A green /health on a wedged engine is the exact
+                # failure this field exists to prevent.
+                "busy": bool(engine and engine.lock.locked()),
+                "lock_wait_seconds": LOCK_WAIT_SECONDS,
             }
 
         def do_GET(self):
@@ -401,6 +420,11 @@ def make_handler(state: dict):
                 return
             try:
                 samples, rate, seconds, rtf = engine.synthesize(text, voice, emotion)
+            except EngineBusy as err:
+                log(f"refusing: {err}")
+                self._json(503, {"error": "engine_busy", "detail": str(err),
+                                 "retryAfterSeconds": 5})
+                return
             except Exception as err:
                 log("synthesis failed: " + "".join(traceback.format_exception_only(type(err), err)).strip())
                 self._json(500, {"error": "synthesis_failed", "detail": str(err)[:200]})
