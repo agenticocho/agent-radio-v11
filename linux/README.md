@@ -153,7 +153,7 @@ deployment would need an access request first, exactly like the GGUF backbone di
 
 ### Fixed speakers, and a cloning path that is deliberately unused
 
-**Mike's decision, relayed by the Chair on 2026-11-29: fixed speakers only. No cloning layer is built, on either platform.** The reasoning outlives the answer and belongs beside the code it constrains:
+**The operator's decision, confirmed to the Local Chair on 2026-11-29: fixed speakers only. No cloning layer is built, on either platform.** (It reached this tree as a relay from the peer Chair, which is why the chain is written out rather than compressed — an attributed decision is worth the extra clause.) The reasoning outlives the answer and belongs beside the code it constrains:
 
 - **Cloning was tried and abandoned for a cause that has not changed** — none of the four cloning engines could hold an accent while changing delivery. NeuTTS-2E separates identity (a pre-encoded speech-code prefix) from delivery (one emotion token) by construction, and that separation *is* the capability this satellite uses.
 - **A cloning layer buys a consent regime.** No clone of a named person ships without recorded consent; fixed speakers are synthetic by construction, so that obligation never arises. A cloning layer would convert a solved problem into a permanent compliance obligation in exchange for a feature nothing here calls.
