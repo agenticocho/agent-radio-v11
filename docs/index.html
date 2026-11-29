@@ -2493,28 +2493,74 @@ function prewarmAudio(){
   }catch(e){}
 }
 function startEQ(){
-  // DELIBERATELY NO WEBAUDIO ROUTING (2026-11-29).
-  // createMediaElementSource() detaches the <audio> element from the speakers and
-  // sends its output ONLY through the AudioContext graph. If that context is suspended,
-  // was created outside a user gesture, or the analyser stalls, the element's
-  // currentTime keeps advancing while the room stays silent - indistinguishable from
-  // "nothing plays", which is exactly what was reported on a real browser for every
-  // station including the https ones.
+  // REAL SPECTRUM VIA captureStream() (2026-11-29).
   //
-  // Sound is not negotiable; the equaliser is decorative. The element drives the
-  // speakers directly and the EQ animates synthetically below. To restore a real
-  // spectrum later, use audio.captureStream() -> AudioContext -> AnalyserNode, which
-  // reads the audio without owning the output path.
+  // createMediaElementSource() is not used: it takes the audio element's output away
+  // from the speakers, so any problem in the AudioContext graph means a running clock
+  // and total silence. That was the bug that made every station look broken.
+  //
+  // captureStream() instead hands back a COPY of the element's audio. The element keeps
+  // driving the speakers; we tap the copy into an AnalyserNode that is deliberately NOT
+  // connected to ctx.destination, so there is no second audio path and nothing can mute
+  // playback.
+  //
+  // It only works for same-origin media. Third-party streams raise
+  // "SecurityError: Cannot capture from element with cross-origin data" - for those we
+  // fall back to the synthetic animation rather than pretend.
   if(raf)cancelAnimationFrame(raf);
   const reduce=_prefersReduce();
-  let idle=0;
-  function fake(){
+  let idle=0, usingReal=false;
+
+  function synthetic(){
+    if(usingReal) return;
     idle+=0.05;
     [...eq.children].forEach((b,i)=>b.style.height=
       (reduce?5:(playing?8+Math.abs(Math.sin(idle+i*0.4))*54:8+Math.sin(idle+i*0.5)*4))+'px');
-    raf=requestAnimationFrame(fake);
+    raf=requestAnimationFrame(synthetic);
   }
-  fake();
+
+  try{
+    if(typeof audio.captureStream !== 'function') throw new Error('no captureStream');
+    const stream = audio.captureStream();
+    if(!stream || !stream.getAudioTracks().length) throw new Error('no audio track');
+    audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(!analyser){
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.75;
+    }
+    if(!sourceNode){
+      sourceNode = audioCtx.createMediaStreamSource(stream);
+      sourceNode.connect(analyser);          // read-only tap: NOT connected to destination
+    }
+    audioCtx.resume().catch(()=>{});
+    const bins = new Uint8Array(analyser.frequencyBinCount);
+    const bars = eq.children;
+    usingReal = true;
+
+    function draw(){
+      analyser.getByteFrequencyData(bins);
+      // spread the low-mid bins across the bars: a linear map wastes the top half on
+      // near-silent treble for speech-and-music streams
+      const n = bars.length;
+      let sum = 0;
+      for(let k=0;k<n;k++){
+        const lo = Math.floor(Math.pow(k/n, 1.7) * 180);
+        const hi = Math.max(lo+1, Math.floor(Math.pow((k+1)/n, 1.7) * 180));
+        let v = 0;
+        for(let m=lo;m<hi && m<bins.length;m++) v = Math.max(v, bins[m]);
+        sum += v;
+        const h = reduce ? 5 : 4 + (v/255)*72;
+        bars[k].style.height = (playing ? h : 4) + 'px';
+      }
+      if(sum <= 0 && !playing) return;        // paused and silent: stop redrawing
+      raf = requestAnimationFrame(draw);
+    }
+    draw();
+  }catch(e){
+    usingReal = false;
+    synthetic();                             // third-party stream: animate, don't lie
+  }
 }
 function stopEQ(){if(raf){cancelAnimationFrame(raf);raf=null}analysisWasPaused=true;resetRadioAnalysis('stopped');[...eq.children].forEach(b=>b.style.height='5px')}
 $('#cards').onclick=e=>{let f=e.target.closest('[data-fav]');if(f){e.stopPropagation();toggleFav(f.dataset.fav);return}let c=e.target.closest('[data-id]');if(c){prewarmAudio();select(c.dataset.id)}};
