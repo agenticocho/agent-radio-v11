@@ -2478,8 +2478,33 @@ async function playCurrent(){
   } else {
   audio.src=`${RELAY}/stream/${current.id}`;
   }
-  try{ await audio.play(); playing=true; setPlayState(); startEQ(); toast(`Playing ${current.name}`) }
-  catch(e){ playing=false; setPlayState(); toast('Stream could not start — try another station') }
+  try{
+    await audio.play();
+    playing=true; setPlayState(); startEQ(); toast(`Playing ${current.name}`);
+    // Watchdog: requesting CORS to enable the spectrum can stop a station that sends
+    // none from loading at all - play() may even resolve before that shows up. If the
+    // clock is not moving shortly after, drop CORS, reload once, and keep the sound.
+    if(audio.crossOrigin === 'anonymous'){
+      const startedAt = audio.currentTime, urlAt = audio.src;
+      setTimeout(()=>{
+        if(audio.src === urlAt && audio.currentTime <= startedAt + 0.05){
+          audio.crossOrigin = null;
+          audio.src = urlAt;
+          audio.play().catch(()=>{});
+          toast(`${current.name}: no CORS from this station — playing without the live spectrum`);
+        }
+      }, 3500);
+    }
+  }
+  catch(e){
+    // play() rejected outright: retry once without CORS before giving up.
+    if(audio.crossOrigin === 'anonymous'){
+      audio.crossOrigin = null;
+      const u = audio.src; audio.src = u;
+      try{ await audio.play(); playing=true; setPlayState(); startEQ(); toast(`Playing ${current.name}`); return; }catch(e2){}
+    }
+    playing=false; setPlayState(); toast('Stream could not start — try another station');
+  }
 }
 function setPlayState(){const t=playing?'❚❚':'▶';$('#play').textContent=$('#heroPlay').textContent=t}
 function togglePlay(){if(!current)return;prewarmAudio();if(playing){audio.pause();playing=false;setPlayState()}else playCurrent()}
