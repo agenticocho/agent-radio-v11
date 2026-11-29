@@ -2517,7 +2517,13 @@ async function playCurrent(){
   }
   catch(e){ playing=false; setPlayState(); toast('Stream could not start — try another station') }
 }
-function setPlayState(){const t=playing?'❚❚':'▶';$('#play').textContent=$('#heroPlay').textContent=t}
+function setPlayState(){
+  const t=playing?'\u275a\u275a':'\u25b6';
+  $('#play').textContent=$('#heroPlay').textContent=t;
+  // The OS media card must agree with the player. Setting playbackState inside
+  // applyMetadata put it one step behind, because metadata arrives before play resolves.
+  try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; }catch(e){}
+}
 function togglePlay(){if(!current)return;prewarmAudio();if(playing){audio.pause();playing=false;setPlayState()}else playCurrent()}
 function _prefersReduce(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
 // STATIC BUILD FIX (2026-11-29): the AudioContext used to be created inside startEQ(),
@@ -3319,8 +3325,6 @@ function updateMediaSession(s, np){
   act('nexttrack',     () => { try{ cycleFav(1); }catch(e){} });
   act('previoustrack', () => { try{ cycleFav(-1); }catch(e){} });
 
-  // the OS also mirrors position; a live stream has none, so report playbackState only
-  try{ ms.playbackState = playing ? 'playing' : 'paused'; }catch(e){}
 }
 // Track art resolution happens after applyMetadata; re-announce when it lands so the
 // OS card gets the sleeve rather than the station logo.
