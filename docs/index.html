@@ -2098,7 +2098,15 @@ function relayOptIn(){ try{ return localStorage.getItem(RELAY_OPT_IN_KEY)==='1';
 async function enableRelay(){
   try{ localStorage.setItem(RELAY_OPT_IN_KEY, '1'); }catch(e){}
   const ok = await probeLocalRelay();
-  toast(ok ? 'Local relay connected' : 'No relay found on port 18183');
+  // A blocked local-network permission surfaces as "Failed to fetch", identical to the
+  // relay simply not running. Do not claim it is absent when the cause may be a denied
+  // permission - say both possibilities.
+  toast(ok ? 'Local relay connected'
+           : 'Could not reach the relay: either it is not running on port 18183, or access to local services was not allowed.');
+  if(!ok){
+    try{ localStorage.setItem(RELAY_OPT_IN_KEY, '0'); }catch(e){}
+    relayAvailable = false;
+  }
   syncRelayButton(); renderVisible();
   return ok;
 }
