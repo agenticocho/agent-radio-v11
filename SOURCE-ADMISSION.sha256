@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
 f16e455b98c05d98da822dfe65d55ab6cf04fe0e60756d7800dc82d8cc254f5e  ./README.md
-a7fb83039b70bc939086943bda9bd78b1d42dc27ee53ec88613d226e164fafb2  ./SOURCE-ADMISSION.md
+cb667ef6d264e0894143a72331c7bbd85188b1bb9a690a32680e57ac78fc4df9  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -31,7 +31,7 @@ db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a  ./app/leaflet.
 9248fb1aa6d9da374e78b2c62722df398cccbc683ff517693a649415ea7dffc2  ./assets/agent-radio.svg
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
-54fea4e5dbb8e137a01c0b89a1b09e81e6d4609a244aafa6cddd0c4c1e9f2663  ./linux/README.md
+fe2e71245b14238d15bc15983837b58ac8f15c203aae2c54f1f6a8dc81f2c167  ./linux/README.md
 74d74ce0eee3144779f6bbf761a1cb89eb2b1552f1aec1fb50c119bdd3738f71  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
 bfdec713487892ea6cf27b1cb601aaac80a13f623ef20e087bfa12cf14f85647  ./linux/install-units.sh
 5d92136b3e3298a0efdbde8267b390b3c3598894e8ba9567ac64a68652792c0f  ./linux/narration/narrate-station.py
@@ -48,7 +48,7 @@ aa242be260e5e682e002d81ee92943735b86fe82e13ea7f7836ae0b5bbf9abbf  ./linux/system
 823276ce3a37ce609d6bb1647789746e0d59f400a8c028c7808f6b8a25c04ae3  ./linux/systemd/agent-radio-tts.service
 92a472f9c2e224d3be578cde689a19c670a0bd9d55b9226bf7376b1430bbd391  ./linux/tts-server/README.md
 71e8f37a5d75109f3c464f031d6e9999bd907fa32855636ea71472fb537dcb79  ./linux/tts-server/agent-radio-neutts-server
-841641eeb4a50507095b212c71d2e23581c4fc2c7c7ed9026dde5f6e99f9ad74  ./linux/tts-server/agent-radio-neutts-server.py
+3582b35ef839256d7a1c128dfc68dc1f40eab0396f6fcc234c0ad9f68383149e  ./linux/tts-server/agent-radio-neutts-server.py
 cc74a36faafa20a7335991b6be7ddb96dc3e812346eae1ac60aa3a8eb1dbe0b1  ./linux/tts-server/agent-radio-tts-server
 38db74dff1b519f0346403dc3dd8701e65698070d9337dfa780b18103bbb90fe  ./linux/tts-server/agent-radio-tts-server.py
 1eeb71d365d199753d0e120a2122162bcdf5a76e50c747197ed8ee0aafe43699  ./linux/tts-server/check-pronunciation.py

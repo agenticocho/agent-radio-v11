@@ -121,6 +121,14 @@ ALLOW_ORIGIN = os.environ.get("AGENT_RADIO_NEUTTS_ALLOW_ORIGIN", "*")
 EXPOSED = ("X-Agent-Radio-Chunks, X-Agent-Radio-Audio-Seconds, "
            "X-Agent-Radio-RTF, X-Agent-Radio-Voice")
 
+# ONE canonical shape, aliases accepted. The Mac's layer says `speakers`/`persona`/`tone`; this server
+# answers `voices`/`emotion`. Renaming the vocabulary is cheap; renaming it in a way that breaks a
+# caller is how two dialects start, so the wire keeps one shape and the request side tolerates both
+# spellings. Nothing here changes the response.
+# `persona` is WHO is speaking, so it belongs with voice; `tone` is how, so it belongs with emotion.
+VOICE_ALIASES = ("voice", "speaker", "persona")
+EMOTION_ALIASES = ("emotion", "tone")
+
 EMOTION_RE = re.compile(r"^[a-z]+$")
 
 
@@ -295,10 +303,12 @@ def make_handler(state: dict):
                 return
             if parsed.path == "/synthesize":
                 query = parse_qs(parsed.query)
+                field = lambda names, fallback: next(          # noqa: E731 — first alias present wins
+                    (query[name][0] for name in names if query.get(name)), fallback)
                 self._synthesize(
                     (query.get("text") or [""])[0],
-                    (query.get("voice") or [DEFAULT_VOICE])[0],
-                    (query.get("emotion") or [DEFAULT_EMOTION])[0],
+                    field(VOICE_ALIASES, DEFAULT_VOICE),
+                    field(EMOTION_ALIASES, DEFAULT_EMOTION),
                 )
                 return
             self._json(404, {"error": "not_found", "routes": ["/", "/health", "/synthesize"]})
@@ -317,8 +327,10 @@ def make_handler(state: dict):
             except Exception:
                 self._json(400, {"error": "bad_json"})
                 return
-            self._synthesize(str(body.get("text") or ""), str(body.get("voice") or DEFAULT_VOICE),
-                             str(body.get("emotion") or DEFAULT_EMOTION))
+            pick = lambda names, fallback: next(          # noqa: E731
+                (body[name] for name in names if body.get(name)), fallback)
+            self._synthesize(str(body.get("text") or ""), str(pick(VOICE_ALIASES, DEFAULT_VOICE)),
+                             str(pick(EMOTION_ALIASES, DEFAULT_EMOTION)))
 
         def _synthesize(self, text: str, voice: str, emotion: str) -> None:
             text = (text or "").strip()

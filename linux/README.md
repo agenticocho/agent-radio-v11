@@ -114,6 +114,26 @@ choice here rests on latency, not on a measured quality difference.
    `chat_template_kwargs: {"enable_thinking": false}`. `reasoning_effort` accepts only `high` or
    `low`; `none` is rejected by the template with a 400.
 
+### One shape on the wire, both vocabularies accepted on the way in
+
+The Mac's layer calls the voice a `speaker` and the seven values `tone`; this server answers `voices`
+and `emotion`. A rename is cheap, but a rename that breaks a caller is how two dialects start, so:
+
+| | canonical (answered) | also accepted on request |
+| --- | --- | --- |
+| who speaks | `voice` | `speaker`, `persona` |
+| how | `emotion` | `tone` |
+
+`GET /health` answers `{status, model, voices, emotions, rtf_last}` and nothing else. `rtf_last` is
+optional for a caller — it is published because it is the field that showed Q8 was 3.2x faster than
+the torch release, and that a cold start sits at 0.29 against a 1.0 RTF ceiling while a warm one sits
+near 0.22. If a caller sends both spellings, the canonical one wins; `persona` maps to **voice**
+because a persona is who speaks, not how.
+
+Measured after the change: `{text, tone:"happy", persona:"paul"}` returned
+`X-Agent-Radio-Voice: paul`, 2.84 s of audio, RTF 0.785; `{voice:"sophie", emotion:"sad", tone, persona}`
+returned `sophie`. An unknown voice still answers `400 unknown_voice` with the canonical list.
+
 ### Two engine properties worth knowing before building on them
 
 **NeuTTS-2E is non-deterministic per request.** The library constructs the engine with `seed=None`,
