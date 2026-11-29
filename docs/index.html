@@ -1926,7 +1926,7 @@ const STATIC_STREAMS = true;
 // Probed once at boot. Relay present -> every station plays and the http-only badges
 // disappear. Absent -> degrade to the 514 direct https streams and say which are
 // scheme-limited.
-const AR_BUILD = '2026-11-29T18:40Z';
+/* build stamp removed: the tab says Agent Radio, not Agent Radio <date> */
 // Live analysis needs readable audio samples, which needs CORS. Asking for CORS stops
 // stations that do not answer it from playing - measured 3 of 6 failing - so this is a
 // preference, persisted, defaulting OFF: sound first.
@@ -3903,7 +3903,7 @@ async function loadCatalogInternal(){
       if(s) select(s.id, false);
     }
   }catch(e){}
-  try{ if(!document.title.includes(String.fromCharCode(9834))) document.title = 'Agent Radio ' + AR_BUILD; }catch(e){}
+  try{ if(!document.title.includes(String.fromCharCode(9834))) document.title = 'Agent Radio'; }catch(e){}
   startMetadataPoll();
 }
 
