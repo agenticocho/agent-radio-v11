@@ -24,6 +24,7 @@ import http from 'node:http';
 import { URL } from 'node:url';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { uaFor } from './station-source.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
@@ -55,7 +56,7 @@ function probe(url, { followRedirects = true, maxHops = 3 } = {}) {
         port: target.port || (isHttps ? 443 : 80),
         path: target.pathname + target.search,
         method: 'GET',
-        headers: { 'User-Agent': UA, 'Icy-MetaData': '1', 'Accept': '*/*' },
+        headers: { 'User-Agent': uaFor(url, UA), 'Icy-MetaData': '1', 'Accept': '*/*' },
         rejectUnauthorized: false,   // many stations have expired certs; we only want audio
         timeout: TIMEOUT,
       }, res => {

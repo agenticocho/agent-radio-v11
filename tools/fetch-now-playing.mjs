@@ -23,6 +23,7 @@ import tls from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import { loadMath, analyseStream } from './analysis.mjs';
 import { buildNativeCard } from './native-card.mjs';
+import { uaFor, isSomaFm, somafmTrack } from './station-source.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
@@ -74,7 +75,7 @@ function fetchIcy(streamUrl) {
       socket.write(
         `GET ${p} HTTP/1.1\r\n` +
         `Host: ${u.hostname}${u.port ? ':' + u.port : ''}\r\n` +
-        `User-Agent: AgentRadioMetadata/1.0 (+https://agenticocho.github.io/agent-radio-v11/)\r\n` +
+        `User-Agent: ${uaFor(streamUrl, 'AgentRadioMetadata/1.0 (+https://agenticocho.github.io/agent-radio-v11/)')}\r\n` +
         `Accept: */*\r\n` +
         `Icy-MetaData: 1\r\n` +
         `Connection: close\r\n\r\n`
@@ -179,7 +180,11 @@ async function main() {
     const batch = records.slice(i, i + CONCURRENCY);
     const results = await Promise.all(batch.map(async (r) => {
       const url = r.stream_url || r.streamUrl;
-      const np = await fetchIcy(url);
+      // SomaFM 403s any UA it does not permit, and publishes its own song API - use it
+      // rather than asking their Icecast for ICY it would refuse anyway.
+      let np = null;
+      if (isSomaFm(url)) np = await somafmTrack(url);
+      if (!np || (!np.artist && !np.title)) np = await fetchIcy(url);
       return { id: r.id || r.station_uuid, np };
     }));
     for (const { id, np } of results) {

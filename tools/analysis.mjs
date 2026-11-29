@@ -22,6 +22,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { uaFor } from './station-source.mjs';
 
 const execFileAsync = promisify(execFile);
 const require = createRequire(import.meta.url);
@@ -62,7 +63,7 @@ export async function samplePcm(streamUrl, seconds = 12, sampleRate = 22050) {
   try {
     await execFileAsync('ffmpeg', [
       '-hide_banner', '-loglevel', 'error',
-      '-user_agent', 'AgentRadioAnalysis/1.0 (+https://agenticocho.github.io/agent-radio-v11/)',
+      '-user_agent', uaFor(streamUrl, 'AgentRadioAnalysis/1.0 (+https://agenticocho.github.io/agent-radio-v11/)'),
       '-icy', '1',
       '-i', streamUrl,
       '-t', String(seconds),
