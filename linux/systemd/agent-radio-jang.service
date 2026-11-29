@@ -1,18 +1,43 @@
 [Unit]
 # Agent Radio narration engine — the Linux counterpart of com.ocho.agent-radio.jang19081.
-# JANG is a local model runner; it is not part of this repository and is not admitted here.
-Description=Agent Radio narration engine (JANG)
+#
+# The Mac runs a JANG runner. JANG is not in this repository and the launchd unit never said which
+# build, which model, or which port — so for a while this unit was a marked placeholder. It is not a
+# placeholder now: the three unknown facts are answered, and answered in the wrapper rather than here
+# so there is one place to change them. The installer's skip marker is deliberately absent from this
+# file, comments included: it is grepped, not parsed.
+#
+#   engine  Spark-X2.6-4B, Q4_K_M GGUF, served by llama.cpp with the OpenAI-compatible API
+#   port    19081 — the port the shipped page's LLM bridge already expects
+#   why Q4  measured on this box 93.3 tok/s against Q8_0's 10.7: Q8 is nine times slower and puts
+#           the narration behind the music. No quality evaluation was run, so this is a latency call.
+#
+# Spark-X2.6 needs llama.cpp build >= b10828 for native `spark2_5` support. An older binary refuses
+# with "unknown model architecture", which is the honest failure and not something to paper over.
+Description=Agent Radio narration engine (Spark-X2.6-4B Q4_K_M via llama.cpp)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-# TODO_UNRESOLVED: the launchd unit does not say which JANG build, which model file, or
-# which port it serves. Those three facts are all Mac-specific on the reference host
-# (model paths under the user's home, a model that may not be present on Linux at all).
-ExecStart=/home/REPLACE_ME/jang-runner
+WorkingDirectory=%h/workspace/dj/agent-radio
+# The wrapper resolves the llama-server binary and the model file, prints the exact fetch command
+# when the model is absent, and execs the server. Options it owns: -c 4096, -t 10, --jinja.
+# --jinja is load-bearing: the chat template carries enable_thinking, and without it the model spends
+# its whole budget reasoning and returns empty content.
+ExecStart=%h/workspace/dj/agent-radio/linux/narration/spark-server.sh
+Environment=AGENT_RADIO_JANG_PORT=19081
+# The other six cores: the voice engine holds 0-5, and a 4B model competing with a TTS model for the
+# same cores degrades both. Measured consequence on this box: a narration at 93 tok/s plus RTF 0.85
+# holds realtime with both running.
+CPUAffinity=6-11
 Restart=on-failure
 RestartSec=5
+# Loading a 3.4 GB Q4_K_M and priming the KV cache measured ~11-20 s here; the bound fails a hung
+# start rather than hurrying a slow one. The controller's start confirmation allows 60 s.
+TimeoutStartSec=120
+# SIGTERM closes the port. The killswitch confirms a stop by the port, not by systemctl's exit status.
+TimeoutStopSec=20
 
 [Install]
 WantedBy=default.target

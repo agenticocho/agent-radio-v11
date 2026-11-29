@@ -46,11 +46,25 @@ const TMP_GRACE_MS = 10_000;             // the relay writes req-*.json.tmp then
 const WRITER_WAIT_MS = 1_000;            // bounded wait for a writer's rename to land
 const LOCK_NAME = '.controller.lock';
 
-// The one runtime target on Linux, and the whole of it. A second unit named in this file would be
-// a second thing the contract may stop. There is no satellite process beside the voice server:
-// the Kokoro engine loads inside the server process, so the Mac's warm-up job has nothing of its
-// own to supervise here.
-const VOICE_UNIT = 'agent-radio-tts.service';
+// THE RUNTIME IS TWO UNITS, AND THE SET IS CLOSED (contract §8). Narration needs a text engine and a
+// voice engine, so "the shared local AI runtime" is the pair below and nothing else:
+//
+//   agent-radio-jang.service   text   llama-server + Spark-X2.6-4B Q4_K_M   127.0.0.1:19081
+//   agent-radio-tts.service    voice  NeuTTS-2E Q8_0 GGUF                   127.0.0.1:8091
+//
+// Order is carried here because it is a property of the pair, not of a caller: text first on the way
+// up (so a voice server that answers always has a consumer), voice first on the way down (so speech
+// stops before the engine that generates it disappears). The list is not configurable and a verb
+// never names a unit — the request schema has exactly two fields (contract §4), and the whole point
+// of refusing a third is that no caller gets to widen this set.
+const RUNTIME_UNITS = Object.freeze([
+  Object.freeze({ role: 'text', unit: 'agent-radio-jang.service', port: 19081, portEnv: 'AGENT_RADIO_JANG_PORT' }),
+  Object.freeze({ role: 'voice', unit: 'agent-radio-tts.service', port: 8091, portEnv: 'AGENT_RADIO_TTS_PORT' }),
+]);
+const START_ORDER = RUNTIME_UNITS;                                        // text, then voice
+const STOP_ORDER = Object.freeze([...RUNTIME_UNITS].reverse());           // voice, then text
+const VOICE_UNIT = 'agent-radio-tts.service';   // the browser half and the relay key on this name
+const TEXT_UNIT = 'agent-radio-jang.service';
 const DEFAULT_TTS_PORT = 8091;
 const HEALTH_TIMEOUT_MS = 1_000;          // a loopback /health that takes longer is not answering
 const STOP_CONFIRM_MS = 20_000;           // > the unit's TimeoutStopSec=15, so a hung stop is reported as failed
@@ -118,28 +132,66 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function performRuntimeVerb(verb, ctx) {
   const context = ctx || {};
   const log = context.log || (() => {});
-  const target = context.voiceTarget || createSystemdVoiceTarget({ log });
+  // Tests inject either one legacy target or a whole set; the unit injects nothing.
+  const targets = context.targets
+    || (context.voiceTarget ? [context.voiceTarget] : createSystemdRuntimeTargets({ log }));
 
-  if (!(await target.installed())) {
-    log(`verb=${verb} refusing: ${VOICE_UNIT} is not installed on this host`);
+  const installed = [];
+  for (const target of targets) {
+    if (await target.installed()) installed.push(target);
+  }
+  if (!installed.length) {
+    log(`verb=${verb} refusing: no runtime unit installed (looked for ${targets.map((t) => t.unit).join(', ')})`);
     return { ok: false, reason_category: REASON.NO_VOICE_UNIT };
   }
 
   if (verb === 'status') {
-    const running = await target.running();
-    log(`verb=status runtime=${running ? 'running' : 'stopped'} unit=${VOICE_UNIT}`);
-    return { ok: true, runtime: running ? 'running' : 'stopped' };
+    // Probed across the whole set, installed or not: a hand-started engine on a target port is still
+    // a running runtime, and "stopped" is the one answer that must never be optimistic.
+    const up = [];
+    for (const target of targets) {
+      if (await target.running()) up.push(target.role || target.unit);
+    }
+    const runtime = up.length ? 'running' : 'stopped';
+    log(`verb=status runtime=${runtime} up=${up.length ? up.join('+') : 'none'} of ${targets.length}`
+      + ` installed=${installed.map((t) => t.unit).join(',')}`);
+    return { ok: true, runtime };
   }
 
+  const startOrder = [...targets];              // as given: text, then voice
+  const stopOrder = [...targets].reverse();     // voice, then text
+
   if (verb === 'requestStop') {
-    await target.stop();                       // resolves only once the port is closed
-    log(`verb=requestStop stop confirmed: ${VOICE_UNIT} is down and the port is closed`);
+    for (const target of stopOrder) {
+      if (!installed.includes(target)) continue;      // not installed: nothing there to stop
+      await target.stop();                            // resolves only once its port is closed
+    }
+    // A start requires the whole set, a stop does not: stopping is the safety direction, so stopping
+    // what exists is correct. But the answer is `ok` only when the WHOLE set is down — a port that
+    // answers after the stops is a runtime that is still running, whatever systemd said.
+    const still = [];
+    for (const target of targets) {
+      if (await target.running()) still.push(target.role || target.unit);
+    }
+    if (still.length) {
+      throw new Error(`stopped the units but ${still.join(',')} still answers /health`);
+    }
+    log(`verb=requestStop stop confirmed: all ${targets.length} target ports closed`);
     return { ok: true };
   }
 
   if (verb === 'requestStart') {
-    await target.start();                      // resolves only once /health answers
-    log(`verb=requestStart start confirmed: ${VOICE_UNIT} is up and answering /health`);
+    // A start on half a runtime is the "begins nothing and reports success" defect in a new dress:
+    // the contract defines the set, so a host missing part of it has no runtime to start.
+    const missing = targets.filter((target) => !installed.includes(target));
+    if (missing.length) {
+      log(`verb=requestStart refusing: not installed (${missing.map((t) => t.unit).join(', ')})`);
+      return { ok: false, reason_category: REASON.NO_VOICE_UNIT };
+    }
+    for (const target of startOrder) {
+      await target.start();                           // resolves only once its /health answers
+    }
+    log(`verb=requestStart start confirmed: all ${targets.length} targets answer /health`);
     return { ok: true };
   }
 
@@ -153,9 +205,11 @@ async function performRuntimeVerb(verb, ctx) {
  * tested in-process without a service, and so a test can prove the ordering rule — the promise
  * resolves after the port closes, not before — without racing a real daemon.
  */
-function createSystemdVoiceTarget(options = {}) {
+function createSystemdRuntimeTarget(spec, options = {}) {
   const log = options.log || (() => {});
-  const port = Number(options.port || process.env.AGENT_RADIO_TTS_PORT || DEFAULT_TTS_PORT);
+  const unit = spec.unit;
+  const role = spec.role;
+  const port = Number(options.port || process.env[spec.portEnv] || spec.port);
   const run = options.run || ((args) => new Promise((resolve, reject) => {
     execFile('systemctl', ['--user', ...args], { timeout: 30_000 }, (err, stdout, stderr) => {
       if (err) {
@@ -180,15 +234,16 @@ function createSystemdVoiceTarget(options = {}) {
   }
 
   return {
-    unit: VOICE_UNIT,
+    unit,
+    role,
     port,
     // `systemctl --user show` answers `LoadState=loaded` only for a unit the manager knows about.
     async installed() {
       try {
-        const { stdout } = await run(['show', '-p', 'LoadState', '--value', VOICE_UNIT]);
+        const { stdout } = await run(['show', '-p', 'LoadState', '--value', unit]);
         return stdout.trim() === 'loaded';
       } catch (err) {
-        log(`voice unit lookup failed: ${err && err.message}`);   // not installed is not an error
+        log(`unit lookup failed for ${unit}: ${err && err.message}`);   // not installed is not an error
         return false;
       }
     },
@@ -199,19 +254,34 @@ function createSystemdVoiceTarget(options = {}) {
     // process is gone, and the port being shut is the fact the caller needs before it may write
     // "stopped" (contract §5).
     async stop() {
-      await run(['stop', VOICE_UNIT]);
+      await run(['stop', unit]);
       await waitUntil(async () => !(await probe(port)), STOP_CONFIRM_MS,
-        `stopped ${VOICE_UNIT} but 127.0.0.1:${port} is still answering /health`);
-      log(`${VOICE_UNIT} stopped; 127.0.0.1:${port} is closed`);
+        `stopped ${unit} but 127.0.0.1:${port} is still answering /health`);
+      log(`${unit} stopped; 127.0.0.1:${port} is closed`);
     },
     async start() {
-      await run(['start', VOICE_UNIT]);
+      await run(['start', unit]);
       await waitUntil(() => probe(port), START_CONFIRM_MS,
-        `started ${VOICE_UNIT} but 127.0.0.1:${port}/health never answered`);
-      log(`${VOICE_UNIT} started; 127.0.0.1:${port}/health answers`);
+        `started ${unit} but 127.0.0.1:${port}/health never answered`);
+      log(`${unit} started; 127.0.0.1:${port}/health answers`);
     },
   };
 }
+
+function createSystemdRuntimeTargets(options = {}) {
+  return RUNTIME_UNITS.map((spec) => createSystemdRuntimeTarget(spec, options));
+}
+
+// The single-target factory kept for the tests that predate the pair, and for anything that wants
+// the voice half alone. It is the same implementation, not a second one.
+function createSystemdVoiceTarget(options = {}) {
+  return createSystemdRuntimeTarget(RUNTIME_UNITS.find((spec) => spec.role === 'voice'), options);
+}
+
+/**
+ * Ask a runtime server's /health. Resolves true only for a 200 whose body says `status: "ok"` — a
+ * port that accepts a connection and answers nothing is not a running engine.
+ */
 
 /**
  * Ask the voice server's /health. Resolves true only for a 200 whose body says `status: "ok"` — a
@@ -291,7 +361,8 @@ function createRuntimeController(options = {}) {
   const dirs = options.dirs || resolveDirs(process.env);
   const runVerb = options.runVerb || performRuntimeVerb;
   const log = options.log || (() => {});
-  const voiceTarget = options.voiceTarget || null;      // tests inject one; the unit does not
+  const voiceTarget = options.voiceTarget || null;      // tests inject one target…
+  const runtimeTargets = options.targets || null;       // …or the whole ordered set
   const lockPath = path.join(path.dirname(dirs.requests), LOCK_NAME);
 
   function ensureDirs() {
@@ -419,7 +490,10 @@ function createRuntimeController(options = {}) {
     verb = body.verb;
     let result;
     try {
-      result = normalizeResult(await runVerb(verb, voiceTarget ? { nonce, dirs, log, voiceTarget } : { nonce, dirs, log }));
+      const seamCtx = { nonce, dirs, log };
+      if (runtimeTargets) seamCtx.targets = runtimeTargets;
+      else if (voiceTarget) seamCtx.voiceTarget = voiceTarget;
+      result = normalizeResult(await runVerb(verb, seamCtx));
       if (!result) throw new Error('the verb returned nothing the wire may carry');
     } catch (err) {
       log(`nonce=${nonce} verb=${verb} outcome=verb_failed detail=${err && err.message}`);
@@ -488,8 +562,9 @@ function createRuntimeController(options = {}) {
 }
 
 module.exports = {
-  createRuntimeController, performRuntimeVerb, createSystemdVoiceTarget, probeHealth,
-  resolveDirs, normalizeResult, REASON, VERBS, VOICE_UNIT, MAX_CLAIMS_PER_ACTIVATION,
+  createRuntimeController, performRuntimeVerb, createSystemdRuntimeTarget, createSystemdRuntimeTargets,
+  createSystemdVoiceTarget, probeHealth, resolveDirs, normalizeResult, REASON, VERBS, VOICE_UNIT,
+  TEXT_UNIT, RUNTIME_UNITS, START_ORDER, STOP_ORDER, MAX_CLAIMS_PER_ACTIVATION,
 };
 
 if (require.main === module) {

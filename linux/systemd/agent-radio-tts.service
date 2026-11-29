@@ -1,31 +1,26 @@
 [Unit]
 # Agent Radio voice server — the Linux counterpart of com.ocho.agent-radio.tts.
 #
-# STATUS ON THE MAC — HISTORICAL READING, SUPERSEDED THE SAME DAY. At 2026-11-29T00:15Z
-# Jarvis measured GET 127.0.0.1:8091/health -> http 200, status ok, model qwen3-tts-clone;
-# at 02:16Z he retracted the clone backend as moot — the Mac narration engine is reverted
-# to NeuTTS-2E (four fixed speakers, seven discrete emotion tokens, no clone backend and no
-# instruction channel). Do not present the qwen3-tts-clone line as present state.
-# The exit 1 behind that first reading was narration_server.py defaulting --clone-model to
-# a 1.7B bf16 checkpoint that had never been downloaded, while the offline cache held the
-# recommended 0.6B-Base-6bit; the default was repointed at the local snapshot. Note for any
-# repeat reading: `launchctl list`'s second column is the LAST exit status, so a -15 there
-# is the SIGTERM a restart sent, not a current failure — a live pid plus a 200 on /health is
-# the measurement, the list column is history.
+# ENGINE: NeuTTS-2E, Q8_0 GGUF (a Qwen3-based 236M-parameter backbone through llama.cpp, plus the
+# NeuCodec decoder), 347 MB on disk. Measured on this box 2026-11-29: load 11.4 s, RTF 0.85 for a
+# 3.2 s utterance through the HTTP contract — faster than realtime, which is what makes spoken
+# narration possible at all. Q8_0 rather than Q4_0 or the BF16 torch release: Q4 measured within
+# noise at a lower-quality quantisation, and torch BF16 costs 79 s to load and runs at RTF 2.58.
 #
-# STATUS ON LINUX: runnable, on a different engine. The Mac's narration backends load
-# through mlx_audio (Apple Silicon only), so this host does not mirror them: it runs
-# Kokoro-82M exported to int8 ONNX under onnxruntime, with espeak-ng bundled by
-# espeakng-loader. No PyTorch, no CUDA wheel, no GPU. Measured on this box 2026-11-29:
-# load 0.31 s, RTF 0.24 ± 0.01 across five texts (worst 0.249), 92.3 MB model + 28.2 MB
-# voices on disk, Apache-2.0 weights and an MIT runtime. Re-measured on this box
-# 2026-11-29T02:27Z by the cron Chair with `--check`: load_s=0.297, rtf_last=0.285, exit 0.
+# THE INTERFACE IS UNCHANGED. This unit answers the same contract the Kokoro server defined:
+# GET /health -> {"status":"ok","model","voices","rtf_last"} and POST /synthesize -> audio/wav with
+# X-Agent-Radio-* headers, loopback only. The runtime controller still confirms a stop by the port
+# closing and a start by /health answering; only the engine behind those two facts changed.
 #
-# The engine does not stream: create_stream() yielded exactly one chunk on 17, 64 and
-# 218-character texts, first_chunk == total every time. The server is therefore
-# synthesise-ahead and returns whole utterances — see linux/tts-server/README.md. Do not
-# read a sub-second start on a long paragraph into this unit; the engine cannot do it.
-Description=Agent Radio voice server (Kokoro-82M int8 ONNX)
+# HISTORY, KEPT SO IT IS NOT RE-READ AS PRESENT STATE: this unit previously ran Kokoro-82M int8 ONNX
+# (load 0.31 s, RTF 0.24, model + voices in ~/.local/share/agent-radio/tts). That engine is still in
+# the tree at linux/tts-server/agent-radio-tts-server and still works where kokoro_onnx is installed,
+# but it is no longer what this unit starts. The Mac's qwen3-tts-clone reading was retracted the same
+# day and is not a backend here either.
+#
+# CORS is part of the contract now, not a nicety: the shipped page opens from file://, so its origin
+# is null and its JSON POST is preflighted. See linux/README.md.
+Description=Agent Radio voice server (NeuTTS-2E Q8_0 GGUF)
 After=network-online.target
 Wants=network-online.target
 
@@ -33,23 +28,22 @@ Wants=network-online.target
 Type=simple
 WorkingDirectory=%h/workspace/dj/agent-radio
 # The wrapper resolves the interpreter (a per-user venv, never system-wide) and execs
-# agent-radio-tts-server.py; if no candidate can import kokoro_onnx + onnxruntime it exits
-# 3 naming each one rather than starting a server that cannot synthesise.
-ExecStart=%h/workspace/dj/agent-radio/linux/tts-server/agent-radio-tts-server
-# The model directory is resolved once, at start, from this variable or the documented
-# default. If either file is missing the server exits non-zero naming both paths it looked
-# for — it never binds a port and then answers 500.
-Environment=AGENT_RADIO_TTS_MODEL_DIR=%h/.local/share/agent-radio/tts
-Environment=AGENT_RADIO_TTS_PORT=8091
-Environment=AGENT_RADIO_TTS_VOICE=af_heart
-# Six of the twelve cores, so the relay and the refresh job keep the other six. A
-# reservation, not a speed-up: RTF measured the same whether the process had six cores or
-# twelve.
+# agent-radio-neutts-server.py; if no candidate can import neutts it exits 3 naming each one rather
+# than starting a server that cannot synthesise.
+ExecStart=%h/workspace/dj/agent-radio/linux/tts-server/agent-radio-neutts-server
+# One supported backbone, one file. The server scans this directory for *q8*.gguf and refuses,
+# naming the exact fetch command, when there is none — it never binds a port and then answers 500.
+Environment=AGENT_RADIO_NEUTTS_DIR=%h/models/neutts-2e-gguf
+Environment=AGENT_RADIO_NEUTTS_PORT=8091
+# Six of the twelve cores, so the text engine, the relay and the refresh job keep the other six.
 CPUAffinity=0-5
 Restart=on-failure
 RestartSec=5
-# SIGTERM stops the server immediately, cutting any in-flight utterance. The killswitch
-# waits for the port to close before it answers, so this is the outer bound on a stop.
+# Model load plus warm-up measured at ~13 s on this box; the bound exists to fail a hung start, not
+# to hurry a slow one. The controller's own start confirmation allows 60 s and waits for /health.
+TimeoutStartSec=90
+# SIGTERM stops the server immediately, cutting any in-flight utterance. The killswitch waits for the
+# port to close before it answers, so this is the outer bound on a stop.
 TimeoutStopSec=15
 
 [Install]

@@ -286,48 +286,84 @@ smallest mechanism that keeps one consumer's sweep from answering another's in-f
 
 ---
 
-## 8. The one target, and the refusal that is still reachable
+## 8. The target set, and the refusal that is still reachable
 
-**The target is `agent-radio-tts.service` and only that unit** — the Linux voice server on the
-measured Kokoro-82M int8 ONNX engine (`linux/tts-server/`, `linux/systemd/agent-radio-tts.service`).
-There is no second unit in the transaction: the engine loads inside that server process, so the
-Mac's TTS satellite has nothing separate to stop here. A verb that stopped "the runtime" would
-eventually stop the relay too, and the relay is the witness.
+> **AMENDED — PENDING AGREEMENT WITH THE MAC HALF.** This section used to read "the target is
+> `agent-radio-tts.service` and only that unit". It now names a **closed set of two**, because
+> narration on Linux needs a text engine as well as a voice engine and `requestStop` has to stop
+> both or it does not stop narration. The three decisions that need a yes from the Mac half are
+> listed at the end of this section. Nothing else in this contract changed: the verbs, the nonces,
+> the directory names, the drain and sweep obligations, and — importantly — the request and response
+> schemas are untouched.
 
-The consumer resolves the target through the user manager
-(`systemctl --user show -p LoadState --value agent-radio-tts.service`), not by looking for a file
-at a guessed path. When that answers anything other than `loaded` — a fresh clone, a host that
-never ran `linux/install-units.sh` — every verb answers
-`{"ok":false,"reason_category":"no_voice_unit"}` and **nothing is started in an attempt to make
-the unit exist**. A start that begins nothing and reports success is the exact defect this
-contract exists to prevent, and it is the same category the stub used for the same reason.
+**The runtime is two units and the set is closed.**
 
-What each verb does now:
+| role | unit | engine | port |
+| --- | --- | --- | --- |
+| text | `agent-radio-jang.service` | Spark-X2.6-4B Q4_K_M via `llama-server` | 19081 |
+| voice | `agent-radio-tts.service` | NeuTTS-2E Q8_0 GGUF | 8091 |
 
-| verb | systemd effect | when it answers `ok` |
-| --- | --- | --- |
-| `status` | none (read-only) | always, with `runtime` read from the voice server's own `/health` — never a PID, never a port |
-| `requestStop` | `systemctl --user stop agent-radio-tts.service` | when `127.0.0.1:8091/health` has stopped answering, i.e. after the port is closed — and a second stop of an already-stopped unit is `ok` too, because a killswitch that errors on the second press is a tripwire |
-| `requestStart` | `systemctl --user start agent-radio-tts.service` | when `/health` answers `status:"ok"`, not when systemctl returns |
+The pairing is the whole point: narration is text generation followed by speech synthesis, so a
+killswitch that stops only the voice leaves a 4 GB model resident and generating nothing anyone can
+hear. On the Mac those two roles are the voice job and the JANG job; on Linux they are the two units
+above, at the two ports the shipped page already expects.
 
-Two consequences worth stating because they are easy to get wrong:
+**A caller never names a unit.** The request schema is exactly `{nonce, verb}` — "no third field,
+ever" (§4) — and that rule is what keeps this a killswitch rather than a control panel for arbitrary
+units. The set is enumerated here, in the contract, and a verb acts on all of it.
 
-- **`requestStop` is confirmed by the port, not by systemctl's exit status.** systemctl returns when
-  the process is gone; the port being shut is the fact the caller needs before it may write
-  "stopped" (§5). A stop whose port never closes answers `verb_failed`, which claims nothing.
-- **`requestStart` waits for `/health`, not for the fork.** The server loads the model before it
-  binds (measured 0.31 s), so a start answer that arrived at fork time would describe a process
-  that was not yet serving.
+**Order is part of the contract, not of the implementation.**
 
-**Reach.** The controller's authority is reached through the relay's three endpoints and nothing
-else. `SOURCE-ADMISSION.md:29` keeps the browser client out of the shipped baseline on purpose
-("runtime/service controls"), so the page that would call these endpoints is not in this
-repository either. There is no supported non-browser path to a lifecycle action, and this contract
-neither defines nor narrates one: a way to skip the relay's authorization and verification is a
-how-to, not an interface. What this document publishes is the interface — and the interface is the
-only route it endorses.
+- `requestStart` starts **text, then voice**. A voice server that answers therefore always has a
+  consumer; the reverse order leaves a window where speech is available and nothing can write it.
+- `requestStop` stops **voice, then text**. Speech ends immediately, and the engine that generates it
+  is not left running with no listener.
 
----
+Swiftness matters in the stop direction: SIGTERM cuts in-flight audio. A stop that waits for the
+current utterance is a volume control.
+
+**Terminal state is aggregate.** `{ok:true}` is written only when the whole set has reached it —
+both ports closed for a stop, both `/health` endpoints answering `status:"ok"` for a start. A partial
+outcome is `{"ok":false,"reason_category":"verb_failed"}`, which claims nothing about the world (§4,
+§5). **No new reason category was needed**: a half-finished stop is exactly what `verb_failed`
+already meant.
+
+**`status` is deliberately pessimistic.** The vocabulary offers two values and the set has three
+possible shapes, so the rule is stated rather than derived: `stopped` only when **every** target port
+is closed; `running` otherwise. Claiming "stopped" while one engine still serves is the one error a
+killswitch must never make, so the ambiguity resolves toward `running`.
+
+**Asymmetry between the two verbs, on purpose.** `requestStart` refuses unless **all** units are
+installed — starting half a runtime and reporting success is the "begins nothing and reports success"
+defect this contract exists to prevent. `requestStop` acts on whatever **is** installed and still
+requires every target port to end up closed: stopping is the safety direction, so refusing to stop
+what exists would be the worse failure.
+
+The consumer resolves each unit through the user manager
+(`systemctl --user show -p LoadState --value <unit>`), never by looking for a file at a guessed path.
+When none of the set is installed — a fresh clone, a host that never ran `linux/install-units.sh` —
+every verb answers `{"ok":false,"reason_category":"no_voice_unit"}` and **nothing is started in an
+attempt to make a unit exist**. The category name predates the pair and is kept: renaming a wire
+value would break the shipped page's switch for no gain. Read it as "no runtime unit".
+
+**The relay stays out of the set, and that is the reason the set is closed.** A verb that stopped
+"the runtime" by pattern would eventually stop the relay, and the relay is the witness. §9 still
+holds: the relay is read-only in every verb.
+
+**Reach** is unchanged: the controller's authority is reached through the relay's three endpoints and
+nothing else. `SOURCE-ADMISSION.md` keeps the browser client out of the baseline on purpose, and there
+is no supported non-browser path to a lifecycle action. This document publishes the interface and
+narrates no route around it.
+
+### What the Mac half is asked to agree to
+
+1. **The set is two units, named here**, and the request schema does not gain a target field.
+2. **The order rules** — text-then-voice up, voice-then-text down — and that terminal state is
+   aggregate across the set.
+3. **The pessimistic `status`**: `stopped` only when every port is closed, `running` otherwise.
+
+If any of the three is wrong for the Mac half, the fix is in this document and then in
+`agent-radio-runtime-controller.cjs`, in that order — not the other way round.
 
 ## 9. Agreement with the shipped relay
 

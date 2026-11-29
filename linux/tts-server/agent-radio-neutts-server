@@ -1,0 +1,57 @@
+#!/bin/sh
+# Agent Radio voice server — the command the voice unit runs (NeuTTS-2E, Q8_0 GGUF).
+#
+# Same job as agent-radio-tts-server (the Kokoro wrapper): resolve ONE thing the unit must not
+# hardcode, the interpreter that can import the engine, and refuse loudly rather than start a
+# server that cannot synthesise. The engine differs, so the probe differs: `neutts` pulls torch and
+# llama-cpp-python, which live only in a per-user virtualenv on this host.
+#
+# Order, and the whole of it:
+#   1. $AGENT_RADIO_NEUTTS_PYTHON, if set — used only if it can import neutts
+#   2. $HOME/.venvs/neutts/bin/python, if it exists and can import neutts
+#   3. python3 on PATH, if it can import neutts
+# If none works this exits 3 printing each candidate and the reason.
+#
+# The port and the model directory are the server's own env (AGENT_RADIO_NEUTTS_DIR,
+# AGENT_RADIO_NEUTTS_PORT is not a thing — the port is passed here so the unit names it once).
+set -eu
+
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SERVER="$HERE/agent-radio-neutts-server.py"
+
+if [ ! -f "$SERVER" ]; then
+  echo "agent-radio-neutts-server: cannot start: $SERVER is missing" >&2
+  exit 3
+fi
+
+PROBE='import neutts'
+CANDIDATES="${AGENT_RADIO_NEUTTS_PYTHON:-}
+$HOME/.venvs/neutts/bin/python
+$(command -v python3 2>/dev/null || true)"
+
+CHOSEN=""
+TRIED=""
+for candidate in $CANDIDATES; do
+  [ -n "$candidate" ] || continue
+  if [ ! -x "$candidate" ]; then
+    TRIED="${TRIED}  ${candidate} (not executable)
+"
+    continue
+  fi
+  if "$candidate" -c "$PROBE" >/dev/null 2>&1; then
+    CHOSEN="$candidate"
+    break
+  fi
+  TRIED="${TRIED}  ${candidate} (cannot import neutts)
+"
+done
+
+if [ -z "$CHOSEN" ]; then
+  echo "agent-radio-neutts-server: cannot start: no interpreter can import neutts. Tried:" >&2
+  printf '%s' "$TRIED" >&2
+  echo "pip install 'neutts[llama,onnx]' into a per-user venv and point AGENT_RADIO_NEUTTS_PYTHON at it." >&2
+  exit 3
+fi
+
+PORT="${AGENT_RADIO_NEUTTS_PORT:-8091}"
+exec "$CHOSEN" "$SERVER" --port "$PORT"

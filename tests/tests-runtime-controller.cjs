@@ -91,6 +91,35 @@ function fakeVoiceTarget({ installed = true, running = true } = {}) {
   };
 }
 
+// The pair, as the controller defines it: text first, voice second, each with its own port.
+function fakeRuntimeSet(overrides = {}, journal = []) {
+  const specs = [
+    { role: 'text', unit: 'agent-radio-jang.service', port: 19081 },
+    { role: 'voice', unit: 'agent-radio-tts.service', port: 8091 },
+  ];
+  return specs.map((spec) => {
+    const opts = overrides[spec.role] || {};
+    const state = { installed: opts.installed !== false, running: opts.running !== false, calls: [], fail: opts.fail || null };
+    return {
+      ...spec,
+      state,
+      async installed() { state.calls.push('installed'); return state.installed; },
+      async running() { state.calls.push('running'); return state.running; },
+      async stop() {
+        state.calls.push('stop');
+        journal.push(`${spec.role}:stop`);
+        if (state.fail) throw new Error(state.fail);
+        state.running = false;
+      },
+      async start() { state.calls.push('start'); journal.push(`${spec.role}:start`); state.running = true; },
+    };
+  });
+}
+
+const runRealVerbSet = (dirs, targets) => consumer
+  .createRuntimeController({ dirs, targets, log: () => {} })
+  .runOnce();
+
 // Run the consumer's REAL verb (no injected runVerb) against an injected target.
 const runRealVerb = (dirs, target) => consumer
   .createRuntimeController({ dirs, voiceTarget: target, log: () => {} })
@@ -463,10 +492,11 @@ async function optimisticConsumer(dirs, opts) {
     }
   });
 
-  await check('consumer: process control is confined to the one seam and names exactly one unit', async () => {
+  await check('consumer: process control is confined to the one seam and the set is closed', async () => {
     const src = fs.readFileSync(CONSUMER_PATH, 'utf8');
     assert.match(src, /function performRuntimeVerb/, 'the one seam every runtime action passes through');
-    assert.match(src, /const VOICE_UNIT = 'agent-radio-tts\.service'/, 'the target is a single frozen name');
+    assert.match(src, /const RUNTIME_UNITS = Object\.freeze\(\[/, 'the targets are one frozen list');
+    assert.match(src, /const VOICE_UNIT = 'agent-radio-tts\.service'/, 'the voice half keeps its name');
     assert.match(src, /require\(['"](?:node:)?child_process['"]\)/, 'the verb spawns systemctl now that there is a voice to stop');
     assert.match(src, /execFile\('systemctl', \['--user', \.\.\.args\]/, 'systemctl is invoked in exactly one place');
     assert.match(src, /AGENT_RADIO_RUNTIME_REQUEST_DIR/, 'the consumer must read the relay\'s own directory names');
@@ -475,10 +505,81 @@ async function optimisticConsumer(dirs, opts) {
     // a second thing this contract may stop, and the relay in particular is the witness.
     const code = src.split('\n').filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line)).join('\n');
     const units = new Set([...code.matchAll(/'(agent-radio-[a-z-]+\.service)'/g)].map((m) => m[1]));
-    assert.deepEqual([...units], ['agent-radio-tts.service'],
-      `the verb may name the voice and nothing else, found ${[...units].join(', ') || 'nothing'}`);
+    assert.deepEqual([...units].sort(), ['agent-radio-jang.service', 'agent-radio-tts.service'],
+      `the verb may name the text and voice engines and nothing else, found ${[...units].join(', ') || 'nothing'}`);
     assert.doesNotMatch(code, /agent-radio-relay/, 'the relay is read-only in every verb: it is the witness');
     for (const leak of LEAK_TOKENS) assert.doesNotMatch(code, leak, `no recipe in the consumer (${leak})`);
+  });
+
+  await check('pair: requestStop stops the voice before the text engine', async () => {
+    const dirs = stateDirs();
+    const journal = [];
+    const targets = fakeRuntimeSet({}, journal);
+    const nonce = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+    writeRequest(dirs, nonce, 'requestStop');
+    await runRealVerbSet(dirs, targets);
+    const order = targets.map((t) => ({ role: t.role, stopped: t.state.calls.includes('stop') }));
+    assert.deepEqual(order.find((o) => o.role === 'voice').stopped, true);
+    assert.equal(readResponse(dirs, nonce).result.ok, true, 'both ports closed is an ok stop');
+    assert.deepEqual(journal.filter((e) => e.endsWith(':stop')), ['voice:stop', 'text:stop'],
+      'stop order is voice then text: speech ends before the engine that generates it disappears');
+  });
+
+  await check('pair: requestStart starts the text engine before the voice', async () => {
+    const dirs = stateDirs();
+    const journal = [];
+    const targets = fakeRuntimeSet({ text: { running: false }, voice: { running: false } }, journal);
+    const nonce = 'b1b2c3d4e5f60718293a4b5c6d7e8f90';
+    writeRequest(dirs, nonce, 'requestStart');
+    await runRealVerbSet(dirs, targets);
+    assert.deepEqual(journal.filter((e) => e.endsWith(':start')), ['text:start', 'voice:start'],
+      'start order is text then voice: a voice server that answers always has a consumer');
+    assert.equal(readResponse(dirs, nonce).result.ok, true);
+  });
+
+  await check('pair: a stop that leaves one engine answering is verb_failed, not ok', async () => {
+    const dirs = stateDirs();
+    // the voice target lies: it "stops" but its port keeps answering
+    const targets = fakeRuntimeSet({ voice: { fail: 'stopped but 127.0.0.1:8091 still answers' } });
+    const nonce = 'c1b2c3d4e5f60718293a4b5c6d7e8f90';
+    writeRequest(dirs, nonce, 'requestStop');
+    await runRealVerbSet(dirs, targets);
+    assert.deepEqual(readResponse(dirs, nonce).result,
+      { ok: false, reason_category: 'verb_failed' }, 'a partial stop claims nothing about the world');
+  });
+
+  await check('pair: status says running while either engine serves, stopped only when both are down', async () => {
+    const dirs = stateDirs();
+    const nonce = 'd1b2c3d4e5f60718293a4b5c6d7e8f90';
+    const mixed = fakeRuntimeSet({ text: { running: true }, voice: { running: false } });
+    writeRequest(dirs, nonce, 'status');
+    await runRealVerbSet(dirs, mixed);
+    assert.deepEqual(readResponse(dirs, nonce).result, { ok: true, runtime: 'running' },
+      'one engine up is running: "stopped" is the answer that must never be optimistic');
+
+    const down = stateDirs();
+    writeRequest(down, nonce, 'status');
+    await runRealVerbSet(down, fakeRuntimeSet({ text: { running: false }, voice: { running: false } }));
+    assert.deepEqual(readResponse(down, nonce).result, { ok: true, runtime: 'stopped' });
+  });
+
+  await check('pair: a start on half the set refuses rather than starting half a runtime', async () => {
+    const dirs = stateDirs();
+    const targets = fakeRuntimeSet({ text: { installed: false, running: false }, voice: { running: false } });
+    const nonce = 'e1b2c3d4e5f60718293a4b5c6d7e8f90';
+    writeRequest(dirs, nonce, 'requestStart');
+    await runRealVerbSet(dirs, targets);
+    assert.deepEqual(readResponse(dirs, nonce).result,
+      { ok: false, reason_category: 'no_voice_unit' }, 'half a runtime is not a runtime to start');
+  });
+
+  await check('pair: a stop of half the set is allowed and stops what exists', async () => {
+    const dirs = stateDirs();
+    const targets = fakeRuntimeSet({ text: { installed: false, running: false } });
+    const nonce = 'f1b2c3d4e5f60718293a4b5c6d7e8f90';
+    writeRequest(dirs, nonce, 'requestStop');
+    await runRealVerbSet(dirs, targets);
+    assert.equal(readResponse(dirs, nonce).result.ok, true, 'stopping what exists is the safety direction');
   });
 
   // The relay's half is frozen. These line numbers are the ones the contract quotes.

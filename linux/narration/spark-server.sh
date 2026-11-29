@@ -1,0 +1,59 @@
+#!/bin/sh
+# Agent Radio narration engine — the command the text unit runs (Spark-X2.6-4B, Q4_K_M GGUF).
+#
+# The Mac's counterpart is a JANG runner, which is not in this repository and whose build, model and
+# port the launchd unit never stated. This is the Linux answer to those three facts, and it answers
+# them here rather than in the unit so there is one place to change:
+#
+#   binary  $AGENT_RADIO_LLAMA_SERVER, else llama-server on PATH, else ~/llama.cpp/build/bin/
+#   model   $AGENT_RADIO_SPARK_MODEL, else ~/models/spark-x2.6/Spark-X2.6-4B-Q4_K_M.gguf
+#   port    $AGENT_RADIO_JANG_PORT, else 19081  (the port the shipped page's bridge expects)
+#
+# Q4_K_M and not Q8_0: measured on this box at 93.3 vs 10.7 tok/s, so Q8 is nine times slower and
+# would put the narration behind the music. See linux/README.md.
+#
+# Native `spark2_5` support needs llama.cpp build >= b10828. An older binary exits with "unknown
+# model architecture" and that is the honest failure — this wrapper does not try to work around it.
+#
+# Nothing here starts, stops or reconfigures anything else; the runtime controller is the only thing
+# that may touch this unit.
+set -eu
+
+PORT="${AGENT_RADIO_JANG_PORT:-19081}"
+MODEL="${AGENT_RADIO_SPARK_MODEL:-$HOME/models/spark-x2.6/Spark-X2.6-4B-Q4_K_M.gguf}"
+CTX="${AGENT_RADIO_SPARK_CTX:-4096}"
+THREADS="${AGENT_RADIO_SPARK_THREADS:-10}"
+
+find_binary() {
+  if [ -n "${AGENT_RADIO_LLAMA_SERVER:-}" ]; then
+    printf '%s' "$AGENT_RADIO_LLAMA_SERVER"
+    return 0
+  fi
+  if command -v llama-server >/dev/null 2>&1; then
+    command -v llama-server
+    return 0
+  fi
+  for candidate in "$HOME/llama.cpp/build/bin/llama-server" /usr/local/bin/llama-server; do
+    if [ -x "$candidate" ]; then
+      printf '%s' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+if ! BINARY=$(find_binary); then
+  echo "agent-radio-jang: cannot start: no llama-server found (set AGENT_RADIO_LLAMA_SERVER)" >&2
+  exit 3
+fi
+
+if [ ! -f "$MODEL" ]; then
+  echo "agent-radio-jang: cannot start: model not found: $MODEL" >&2
+  echo "fetch it once: huggingface-cli download XHToken/Spark-X2.6-4B-GGUF \\" >&2
+  echo "  Spark-X2.6-4B-Q4_K_M.gguf --local-dir $(dirname "$MODEL")" >&2
+  exit 2
+fi
+
+# --jinja is required, not cosmetic: the chat template is what carries `enable_thinking`, and without
+# a template the model spends its whole budget reasoning and returns empty content.
+exec "$BINARY" -m "$MODEL" --host 127.0.0.1 --port "$PORT" -c "$CTX" -t "$THREADS" --jinja
