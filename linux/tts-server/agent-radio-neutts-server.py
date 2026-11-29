@@ -117,6 +117,10 @@ $('go').onclick = async () => {
 };
 </script></body></html>"""
 
+ALLOW_ORIGIN = os.environ.get("AGENT_RADIO_NEUTTS_ALLOW_ORIGIN", "*")
+EXPOSED = ("X-Agent-Radio-Chunks, X-Agent-Radio-Audio-Seconds, "
+           "X-Agent-Radio-RTF, X-Agent-Radio-Voice")
+
 EMOTION_RE = re.compile(r"^[a-z]+$")
 
 
@@ -233,12 +237,34 @@ def make_handler(state: dict):
         def log_message(self, format, *args):     # noqa: A002 — base class names it `format`
             log("%s - %s" % (self.address_string(), format % args))
 
+        def _cors(self) -> None:
+            """Loopback only, but the caller is often a page on file:// whose origin is "null".
+
+            Without these headers a browser refuses to read even a 200: the shipped Agent Radio page
+            opens from file:// and POSTs JSON, which means a preflight, which means an OPTIONS
+            handler that answers 2xx. The bind is 127.0.0.1, so exposure is limited to this machine's
+            browser; AGENT_RADIO_NEUTTS_ALLOW_ORIGIN narrows it if a caller ever needs that.
+            """
+            self.send_header("Access-Control-Allow-Origin", ALLOW_ORIGIN)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Expose-Headers", EXPOSED)
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Vary", "Origin")
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self._cors()
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
         def _json(self, status: int, body: dict) -> None:
             payload = json.dumps(body).encode()
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
             self.send_header("Cache-Control", "no-store")
+            self._cors()
             self.end_headers()
             self.wfile.write(payload)
 
@@ -260,6 +286,7 @@ def make_handler(state: dict):
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("Cache-Control", "no-store")
+                self._cors()
                 self.end_headers()
                 self.wfile.write(body)
                 return
@@ -326,6 +353,7 @@ def make_handler(state: dict):
             self.send_header("X-Agent-Radio-Audio-Seconds", f"{seconds:.3f}")
             self.send_header("X-Agent-Radio-RTF", "null" if rtf is None else f"{rtf:.3f}")
             self.send_header("X-Agent-Radio-Voice", voice)
+            self._cors()
             self.end_headers()
             self.wfile.write(audio)
 

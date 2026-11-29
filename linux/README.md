@@ -104,6 +104,19 @@ message name exactly one file to fetch instead of describing a matrix. The serve
 directory for `*q8*.gguf`; `AGENT_RADIO_NEUTTS_GGUF` overrides the search; `/health` names the file
 it actually loaded.
 
+**CORS is required, not optional.** The shipped page is opened from `file://`, where its origin is
+`null`, and its synthesis call is a JSON `POST`, which the browser preflights with `OPTIONS`. A server
+with no `Access-Control-Allow-*` and no `OPTIONS` handler is invisible to it: the preflight got `501`
+before this was added, and every call failed with a bare "Failed to fetch" that names neither cause.
+The server now sends the CORS headers on every response, exposes the `X-Agent-Radio-*` headers so the
+caller can read RTF, and answers preflight with `204`. The bind is still loopback, so the exposure is
+this machine's browser; `AGENT_RADIO_NEUTTS_ALLOW_ORIGIN` narrows it.
+
+**The client hardcodes port 8091** (`NEUTTS_BASE = 'http://127.0.0.1:8091'` in
+`app/agent-radio-v11.2.html`) and the bundle's CSP `connect-src` allows 8091 but not 8092. To serve
+the shipped page, run this server with `--port 8091`; the default stays 8092 so the two engines do
+not fight over one number without a decision.
+
 Provisioning is one command, once, with an account that has requested access to the gated repo:
 
 ```sh
