@@ -151,9 +151,16 @@ still answers `403 — not in the authorized list` for files, while `neuphonic/n
 server actually loads) resolves `206`. So the torch/GGUF codec path is the available one; an ONNX-only
 deployment would need an access request first, exactly like the GGUF backbone did.
 
+### Fixed speakers, and a cloning path that is deliberately unused
+
+**Mike's decision, relayed by the Chair on 2026-11-29: fixed speakers only. No cloning layer is built, on either platform.** The reasoning outlives the answer and belongs beside the code it constrains:
+
+- **Cloning was tried and abandoned for a cause that has not changed** — none of the four cloning engines could hold an accent while changing delivery. NeuTTS-2E separates identity (a pre-encoded speech-code prefix) from delivery (one emotion token) by construction, and that separation *is* the capability this satellite uses.
+- **A cloning layer buys a consent regime.** No clone of a named person ships without recorded consent; fixed speakers are synthetic by construction, so that obligation never arises. A cloning layer would convert a solved problem into a permanent compliance obligation in exchange for a feature nothing here calls.
+
+**The artifact we build on is the same family in fixed-speaker mode.** NeuTTS-Air Q4 GGUF is the candidate because Q4 for 2E is unreachable; Air's cloning path **exists in the weights and is not exercised, tested or supported here**. Do not document it as a feature and do not quietly remove it: a later reader who finds the cloning path must find this paragraph beside it.
+
 ## Voice servers
-
-
 
 Two implementations of the same contract, so an engine can be swapped without touching the
 controller, the units or the probe:
