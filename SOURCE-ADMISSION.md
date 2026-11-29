@@ -1,7 +1,7 @@
 # Source admission record
 
 Generated: 20260921T044300Z
-Manifest regenerated: 20261129T004949Z (see Manifest)
+Manifest regenerated: 20261129T010711Z (see Manifest)
 
 ## Manifest
 
@@ -81,6 +81,7 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - `tools/zip-writer.mjs` — dependency-free ZIP writer used by `--zip`
 - `run.sh` — one-command launcher for a fresh download: checks Node, builds the catalog if missing, starts the relay, optionally installs a per-user desktop entry (`--install-desktop`)
 - `linux/systemd/*.service`, `linux/systemd/*.timer` — user units mapping the reference host's six launchd jobs
+- `linux/systemd/agent-radio-runtime-controller.timer` — re-trigger for the bounded drain
 - `linux/install-units.sh` — installs the units that are ready; never enables or starts anything
 - `linux/README.md` — the launchd→systemd mapping and the three non-obvious cases
 - `assets/agent-radio.svg` — the launcher icon, authored here; no third-party image and no external reference

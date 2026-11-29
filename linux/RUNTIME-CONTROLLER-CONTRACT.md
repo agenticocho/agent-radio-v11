@@ -223,6 +223,20 @@ repeat, re-scan, stop when a scan finds no `req-<32 hex>.json`. A consumer that 
 request per invocation silently strands every concurrent request for as long as the directory stays
 unemptied — the relay answers `504` for each one and the operator concludes the controller is dead.
 
+**The drain is bounded: at most 32 claims per activation.** A loop with no ceiling is the same
+defect as servicing one request, arriving from the other side — under a writer that never stops it
+starves everything behind it, and the run never returns. The bound is a safety valve for a
+pathological burst, not the normal path; the unclaimed requests stay in `requests/`, unanswered, for
+the next activation. Reported by Jarvis (`7b5b7dc6eee4`, §2) and sharper than the original
+instruction, which said "drain in a loop" and did not bound it.
+
+**A bounded drain must be paired with a re-trigger, or it strands work.** `DirectoryNotEmpty=` fires
+on the empty → non-empty transition only, so a directory left non-empty after the bound does not
+raise a second event on its own. The companion is
+`agent-radio-runtime-controller.timer` (`OnUnitInactiveSec`), which re-activates the service while
+work remains. Two properties hold either way: the consumer never answers a request it did not claim,
+and it never leaves a claim un-answered.
+
 Because the unit is `Type=oneshot`: **no `Restart=`, and no `[Install] WantedBy=`** — a
 path-activated oneshot is enabled through its `.path` unit, and `Restart=` is refused by systemd on
 oneshot units. Presence in a *directory* is what a background consumer is; this is per-request

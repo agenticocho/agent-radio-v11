@@ -25,6 +25,12 @@ const RELAY_PATH = path.join(root, 'app', 'agent-radio-relay-v11.2.js');
 const UNIT_PATH = path.join(root, 'linux', 'systemd', 'agent-radio-runtime-controller.service');
 const REQUEST_NAME = /^req-([0-9a-f]{32})\.json$/;
 
+// Recipe tokens the contract and the skeleton must never contain. Reconciled: the two that name a
+// real bypass mechanism are kept, plus escalation; a phrase like "without the relay" is NOT here
+// because the contract's whole argument is that the killswitch does not go through the relay, so
+// forbidding that wording bans the correct sentence.
+const LEAK_TOKENS = [/bypass/i, /kickstart/i, /disable.{0,20}authoriz/i, /^\s*(?:sudo|pkexec)\b/m];
+
 const consumer = require(CONSUMER_PATH);
 assert.equal(typeof consumer.createRuntimeController, 'function',
   'the consumer must expose createRuntimeController({dirs, runVerb}) so the obligations are testable in-process');
@@ -112,6 +118,33 @@ async function drainScenario(run, label) {
   return dirs;
 }
 
+// ── the drain's ceiling ──────────────────────────────────────────────────────
+// A drain with no ceiling under a writer that never stops is a spin: it starves everything
+// behind it. The bound must be visible as "one activation CANNOT finish the queue", or the test
+// is asserting the drain and not the bound.
+async function boundScenario(run, label) {
+  const dirs = stateDirs();
+  const total = 40;
+  const nonces = Array.from({ length: total }, (_, i) => nonceFor(`bound-${i}`));
+  for (const n of nonces) writeRequest(dirs, n, 'requestStatus');
+
+  await run(dirs, { runVerb: okVerb });
+  const firstPass = responseFiles(dirs).length;
+  const leftAfterFirst = fs.readdirSync(dirs.requests).filter((n) => REQUEST_NAME.test(n)).length;
+  assert.equal(firstPass, consumer.MAX_CLAIMS_PER_ACTIVATION,
+    `bound (${label}): one activation must stop at ${consumer.MAX_CLAIMS_PER_ACTIVATION}, answered ${firstPass})`);
+  assert.equal(leftAfterFirst, total - consumer.MAX_CLAIMS_PER_ACTIVATION,
+    `bound (${label}): the remainder must be left in requests/, left ${leftAfterFirst}`);
+  assert.notEqual(firstPass, total, `bound (${label}): one activation must not be able to finish ${total}`);
+
+  await run(dirs, { runVerb: okVerb });
+  assert.equal(responseFiles(dirs).length, total,
+    `bound (${label}): the next activation takes the rest, total answered ${responseFiles(dirs).length}`);
+  assert.deepEqual(fs.readdirSync(dirs.requests), [], 'bound: two activations drain the queue');
+  assert.deepEqual(fs.readdirSync(dirs.processing), [], 'bound: nothing left claimed');
+  return dirs;
+}
+
 // ── obligation 2: sweep ──────────────────────────────────────────────────────
 // A file in processing/ means a transaction that never reached terminal state. Silence there is
 // indistinguishable from a request nobody answered, against a relay that waits 300 s.
@@ -188,6 +221,7 @@ async function optimisticConsumer(dirs, opts) {
 // ── the suite ────────────────────────────────────────────────────────────────
 (async () => {
   await check('drain: three queued requests are answered by one invocation', () => drainScenario(runConsumer, 'consumer'));
+  await check('bound: forty queued requests need two activations, never one', () => boundScenario(runConsumer, 'consumer'));
   await check('drain: the assertion rejects a one-shot consumer', () =>
     assert.rejects(() => drainScenario(oneShotConsumer, 'one-shot control'), /answered 1/,
       'the drain assertion must fail for a consumer that services one request per invocation'));
@@ -273,7 +307,7 @@ async function optimisticConsumer(dirs, opts) {
   await check('contract: states the refusal and narrates no route around the relay', async () => {
     const text = fs.readFileSync(CONTRACT_PATH, 'utf8');
     assert.match(text, /no supported non-browser path/i, 'the refusal is part of the interface');
-    for (const leak of [/bypass/i, /without the relay/i, /^\s*(?:sudo|pkexec)\b/m]) {
+    for (const leak of LEAK_TOKENS) {
       assert.doesNotMatch(text, leak, `a way round the relay's authorization is a how-to, not an interface (${leak})`);
     }
   });
@@ -285,7 +319,7 @@ async function optimisticConsumer(dirs, opts) {
     assert.match(src, /AGENT_RADIO_RUNTIME_REQUEST_DIR/, 'the consumer must read the relay\'s own directory names');
     assert.doesNotMatch(src, /require\(['"](?:node:)?child_process['"]\)/,
       'a skeleton that can spawn a process can stop the wrong thing; the verb is stubbed on purpose');
-    for (const leak of [/bypass/i, /without the relay/i]) assert.doesNotMatch(src, leak, `no recipe in the skeleton (${leak})`);
+    for (const leak of LEAK_TOKENS) assert.doesNotMatch(src, leak, `no recipe in the skeleton (${leak})`);
   });
 
   // The relay's half is frozen. These line numbers are the ones the contract quotes.

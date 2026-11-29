@@ -26,6 +26,12 @@ const path = require('node:path');
 const VERBS = Object.freeze(['status', 'requestStop', 'requestStart']);
 const REQUEST_NAME = /^req-([0-9a-f]{32})\.json$/;
 const MAX_REQUEST_BYTES = 4096;          // the relay's own body cap (:86)
+// A drain with no ceiling under a writer that never stops is a spin, not a queue: it starves
+// everything behind it, which is the same defect as servicing one request, arriving from the
+// other side. The bound is a safety valve, not the normal path — 32 requests landing in one
+// edge-trigger is already pathological. The remainder is left in requests/ for the next
+// activation, which is why the .path unit is paired with a timer (contract §7.1).
+const MAX_CLAIMS_PER_ACTIVATION = 32;
 const TMP_GRACE_MS = 10_000;             // the relay writes req-*.json.tmp then renames
 const WRITER_WAIT_MS = 1_000;            // bounded wait for a writer's rename to land
 const LOCK_NAME = '.controller.lock';
@@ -289,6 +295,11 @@ function createRuntimeController(options = {}) {
       const names = entries.filter((n) => REQUEST_NAME.test(n) && !attempted.has(n)).sort();
       if (names.length) {
         for (const name of names) {
+          if (attempted.size >= MAX_CLAIMS_PER_ACTIVATION) {
+            const left = fs.readdirSync(dirs.requests).filter((n) => REQUEST_NAME.test(n)).length;
+            log(`claim-bound reached: ${MAX_CLAIMS_PER_ACTIVATION} claimed this activation, ${left} left for the next`);
+            return handled;                        // the unclaimed files stay put, unanswered
+          }
           attempted.add(name);
           const out = await serviceOne(name);
           if (out) handled.push(out);
@@ -317,7 +328,7 @@ function createRuntimeController(options = {}) {
   return { dirs, lockPath, ensureDirs, writeResponse, sweep, serviceOne, drain, runOnce };
 }
 
-module.exports = { createRuntimeController, performRuntimeVerb, resolveDirs, normalizeResult, REASON, VERBS };
+module.exports = { createRuntimeController, performRuntimeVerb, resolveDirs, normalizeResult, REASON, VERBS, MAX_CLAIMS_PER_ACTIVATION };
 
 if (require.main === module) {
   const log = (line) => process.stdout.write(`runtime-controller ${line}\n`);

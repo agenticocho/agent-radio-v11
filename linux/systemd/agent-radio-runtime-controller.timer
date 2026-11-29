@@ -1,0 +1,25 @@
+[Unit]
+# Re-trigger for the bounded drain, the companion to
+# agent-radio-runtime-controller.service (contract §7.1).
+#
+# No Mac counterpart, deliberately: com.ocho.agent-radio.runtime-controller is activated by
+# launchd's QueueDirectories, which re-fires while the queue is non-empty. systemd's
+# DirectoryNotEmpty= fires once, on the empty -> non-empty transition, so the Linux half of that
+# difference has to be an explicit timer.
+#
+# DirectoryNotEmpty= on the .path unit fires on the empty -> non-empty transition only. The
+# consumer stops at 32 claims per activation and leaves the rest in requests/, so a burst larger
+# than the bound would otherwise sit there with no second event to collect it. This timer
+# re-activates the service while work remains; with an empty queue it acquires the lock, finds
+# nothing, and exits.
+Description=Agent Radio runtime controller re-trigger (bounded drain companion)
+
+[Timer]
+# After the service finishes, not on a wall clock: no firing while a run is still going.
+OnUnitInactiveSec=30s
+# A boot does not need to wait 30 s to notice work left over from before it.
+OnBootSec=1min
+Unit=agent-radio-runtime-controller.service
+
+[Install]
+WantedBy=timers.target
