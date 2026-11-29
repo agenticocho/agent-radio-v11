@@ -699,6 +699,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .grid-title{display:flex;justify-content:space-between;align-items:end;margin:6px 24px 12px}.grid-title h2{margin:0;font-size:17px}
 /* Virtualized grid: fixed row height so we can mount only the visible window. */
 .cards{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));grid-auto-rows:212px;gap:14px;padding:0 24px 40px;min-height:220px}.card{height:212px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;position:relative;transition:transform .12s,border-color .12s}.card:hover{transform:translateY(-3px);border-color:#3a4148}.card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px #0008}.card .card-cover{height:128px;background:linear-gradient(145deg,var(--c1),var(--c2));display:grid;place-items:center;font-size:34px;color:#fff;position:relative;overflow:hidden}.card .card-cover img{width:100%;height:100%;object-fit:contain;background:#0b0d0f70}.card .card-cover .mono{font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 6px #0008}.card.unavailable{opacity:.5;cursor:not-allowed}.card.unavailable:hover{transform:none}.card .unavail-tag{position:absolute;top:8px;left:8px;background:#0009;color:#ff8a8a;font-size:10px;padding:3px 7px;border-radius:6px;letter-spacing:.04em;z-index:3}
+.track-tag{position:absolute;top:8px;right:8px;background:rgba(45,212,191,.14);color:#2dd4bf;border:1px solid rgba(45,212,191,.35);font-size:10px;padding:2px 6px;border-radius:6px;letter-spacing:.03em;z-index:3;pointer-events:none}
 .http-tag{color:#fbbf24;border:1px solid rgba(251,191,36,.4);background:rgba(0,0,0,.72)}
 .card.http-only .card-cover{filter:saturate(.75)}
 .card.http-only h3{color:#d9d4c8}.card .heart{position:absolute;top:8px;right:8px;background:#0006;width:30px;height:30px;border-radius:50%;z-index:3}.card h3{margin:8px 12px 2px;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card p{margin:0 12px 12px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.empty{padding:40px;text-align:center;color:var(--muted)}.fileinput{display:none}.loader{padding:40px;text-align:center;color:var(--muted)}
@@ -2370,9 +2371,18 @@ function cardEl(s){
   // scheme-limited". Reuses the same mechanism as `unavailable`.
   const httpOnly = !relayAvailable && !!(s.streamUrl && s.streamUrl.indexOf('https://') !== 0);
   const unavail = (s.available===false ? ` unavailable` : '') + (httpOnly ? ' http-only' : '');
-  const tag = s.available===false
+  // A station with published track data gets a small mark, so it is possible to SEE
+  // which ones will name the song. 229 of 514 have data and it is not evenly spread -
+  // the Exclusive stations are at 93%, radio-browser at 36% - so without a mark the
+  // only way to find them is to click at random and be disappointed.
+  const hasTrack = !!(_nowPlaying && _nowPlaying[s.id]);
+  const trackMark = hasTrack
+    ? `<span class="track-tag" title="Shows the current artist and track">♪ track</span>`
+    : '';
+  const tag = (s.available===false
     ? `<span class="unavail-tag">${(s.unavailableReason||'unavailable').slice(0,18)}</span>`
-    : (httpOnly ? `<span class="unavail-tag http-tag" title="Streams over plain http. An https page cannot play it - open it on the station's own site.">http only</span>` : '');
+    : (httpOnly ? `<span class="unavail-tag http-tag" title="Streams over plain http. An https page cannot play it - open it on the station's own site.">http only</span>` : ''))
+    + trackMark;
   const fav = favorites.has(s.id) ? '♥' : '♡';
   return `<article class="card${s.id===current?.id?' active':''}${unavail}" data-id="${s.id}" style="--c1:${c1};--c2:${c2}">${tag}<button class="heart ${favorites.has(s.id)?'on':''}" data-fav="${s.id}">${fav}</button>${triageCardButton(s)}<div class="card-cover">${inner}</div><h3>${s.name}</h3><p>${s.genre||'—'} · ${locText(s).split(',').pop().trim()}</p></article>`;
 }
@@ -2381,6 +2391,10 @@ function renderVisible(){
   const list = filtered();
   {const _n = list.length;
    const _http = relayAvailable ? 0 : list.filter(s => !(s.streamUrl||'').startsWith('https://')).length;
+   const _tr = list.filter(s => _nowPlaying && _nowPlaying[s.id]).length;
+   if (_tr && !_http) $('#resultCount').textContent = `${_n} station${_n===1?'':'s'} — ${_tr} show the current track`;
+   $('#resultCount').textContent = $('#resultCount').textContent || `${_n} stations`;
+   if (_tr && !_http) { /* already set */ } else
    $('#resultCount').textContent = _http
      ? `${_n} station${_n===1?'':'s'} — ${_n-_http} playable here, ${_http} stream over plain http. Start the relay on this Mac (port 18183) to play all of them.`
      : `${_n} station${_n===1?'':'s'}`;}
