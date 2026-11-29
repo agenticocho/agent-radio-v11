@@ -1,39 +1,166 @@
 # Agent Radio
 
-Sanitized source baseline derived from the local Agent Radio v11.2 JANG narration canary.
+A radio player that runs in your browser: **1,320 live stations**, a map, a search box and a
+favourites list. No account, no sign-up, no ads, nothing installed system-wide, and nothing leaves
+your machine except the audio you choose to play.
 
-## Scope
+There are two ways to use it, and they are different products for different people — not a
+better and a worse one:
 
-This repository is a source-control baseline for reviewable application changes. It does not contain production service controls, model files, credentials, runtime state, telemetry, rehearsal artifacts, or the production station catalog.
+```
+TRY IT    unzip a folder, double-click index.html.           No Node, no terminal, no server.
+RUN IT    ./run.sh                                           Serves, refreshes, stays current.
+```
 
-## Quick start
+**You do not need a terminal for the first one.** Download `dist.zip`, unzip it, double-click
+`index.html`. That is the whole installation.
+
+---
+
+# Part 1 — using it
+
+## Start listening
+
+### The no-install way
+
+1. Get `dist.zip` (23 MB) and unzip it anywhere — Desktop is fine.
+2. Double-click `index.html`. It opens in your browser.
+3. Pick a station. Press play.
+
+The station list and the artwork are inside the file, so it works offline and from a USB stick. The
+audio itself comes from each station's own server, so you need internet to hear anything.
+
+### If you are comfortable with a terminal
 
 Requires **Node 18 or newer** (`node --version`) and internet access on the first run. Optional:
 **`ffmpeg`**, which only improves artwork coverage by about 4%. Nothing else is installed — there
 are no npm dependencies.
 
-**Download the folder, then run one command:**
-
 ```sh
 ./run.sh
 ```
 
-That checks Node, builds the station catalog if this is a fresh download (about two seconds),
-starts the relay and opens `http://127.0.0.1:4211/`. Leave the window open while you listen;
+That checks Node, builds the station list if this is a fresh download (about two seconds), starts a
+small local server and opens `http://127.0.0.1:4211/`. Leave the window open while you listen;
 Ctrl-C stops it.
 
 ```sh
-./run.sh --install-desktop     # add "Agent Radio" to the app menu / desktop launcher
-./run.sh --stations 300        # smaller catalog (default 1320)
-./run.sh --rebuild             # rebuild the catalog even if one exists
+./run.sh --install-desktop     # add "Agent Radio" to your app menu
+./run.sh --stations 300        # smaller station list (default 1320)
+./run.sh --rebuild             # rebuild the list even if one exists
 ./run.sh --help
 ```
 
-The desktop entry is a one-time, per-user install: it writes
-`~/.local/share/applications/agent-radio.desktop`, points `Exec` at this folder's `run.sh`, and
-uses `assets/agent-radio.svg` as its icon. No root, nothing outside your home directory.
+The app-menu entry is per-user and one-time: it writes
+`~/.local/share/applications/agent-radio.desktop`, points at this folder's `run.sh`, and uses the
+bundled icon. No root, nothing outside your home directory.
 
-If you prefer to drive it by hand, the two steps `run.sh` performs are:
+## What you should see
+
+A dark page with a list of stations on the left, a player at the bottom, and a search box at the
+top. Click any station to play it. The map button shows where stations are in the world. The heart
+saves a station to favourites.
+
+Some stations show a coloured square with a letter instead of a logo. That is deliberate: the
+station has no usable artwork, so the page draws a monogram rather than inventing a logo.
+
+## If something looks wrong
+
+Five things actually happen. Check here before assuming the install is broken.
+
+**"No stations loaded yet."**
+The station list is missing. It is not shipped (it is third-party data that goes stale), so it has
+to be built once: run `./run.sh` and let it build, or
+`node tools/build-catalog.mjs --limit 1320`. The page prints this same hint, so an empty list is a
+missing file, never a broken download.
+
+**One station will not play.**
+Almost always that station's own server, not Agent Radio — they go down, move, or refuse outside
+their own country. Try three or four others before deciding anything is wrong. A station that
+answers `link-out-only` (SomaFM, for example) deliberately sends you to the provider's own player.
+
+**Some stations have no artwork.**
+Expected. Artwork is fetched at build time and about 925 of the 1,320 resolve; the rest fall back to
+the monogram by design. Nothing is broken and nothing is worth re-installing over.
+
+**The AI badge says `offline`.**
+Spoken intros are an optional second tier and are not installed. Playback, metadata, favourites and
+the catalogue all work without them. If you want them, see *Spoken intros* below.
+
+**The ⏻ dialog says "unknown" or "unavailable".**
+That control stops the narration engines, and there are none running to stop.
+It refuses rather than claiming it stopped something. See Part 2 if you want it wired.
+
+## Spoken intros (optional)
+
+`./run.sh` is the whole product for most people: a playing station, and the AI badge reading
+`offline` because no narration engine is running. Narration — a script engine that writes a spoken
+intro, and a voice that reads it — is a second tier, and it is opt-in:
+
+```sh
+./install-agent.sh            # provision, start, verify, open the page
+./install-agent.sh --dry-run  # preflight and say what would be done
+```
+
+It provisions only what is missing, and it states the cost before it downloads anything:
+
+| piece | where | size |
+| --- | --- | --- |
+| virtualenv (CPU torch, llama-cpp-python, neutts) | `~/.local/share/agent-radio/venv` | ~6.5 GB |
+| Spark-X2.6-4B Q4_K_M (script engine) | `~/models/spark-x2.6/` | 3.3 GB |
+| NeuTTS-2E Q8_0 (voice) | `~/models/neutts-2e-gguf/` | 346 MB |
+| llama.cpp `llama-server` (text engine) | `~/.local/share/agent-radio/llama/` | 22 MB |
+
+13 GB free and 8 GB RAM are checked first, with the exact `apt` line for whatever is missing; a
+failed preflight changes nothing at all. Then the catalog, the user units **started now and never
+enabled at boot**, a health check on `:4211`, `:8091` and `:19081`, and only then the page. The last
+step narrates one station end to end and prints the split — script seconds, voice seconds, audio
+seconds — because three servers answering `/health` is not a narration.
+
+**The one step that cannot be mindless.** `neuphonic/neutts-2e-q8-gguf` is gated: click *Agree* on
+the repo page, create a read token, `huggingface-cli login`, re-run. The installer prints exactly
+that with the URL, and exits — it does not pretend to automate the gate, and it does not fall back
+to a mirror, because an unaffiliated mirror trades a documented condition for an undocumented
+provenance.
+
+Re-running is safe: a verified file is never fetched twice, an interrupted one resumes (`curl -C -`),
+and a file whose sha256 does not match the pinned digest is **refused by name** — a server started
+on a corrupt model answers nothing, which looks like a network fault and wastes an afternoon.
+
+`./uninstall-agent.sh` removes the venv, the two models and the six units, and lists what it left
+alone (the checkout, the catalog, album art, the relay's state directory). `./run.sh` still works
+afterwards.
+
+## Run it as a service (Linux)
+
+```sh
+./linux/install-units.sh --dry-run     # what is ready, what is not, and why
+./linux/install-units.sh               # copy the ready ones to ~/.config/systemd/user/
+systemctl --user enable --now agent-radio-relay.service
+```
+
+User units only, no root, and the installer starts nothing — enable and start are printed for you to
+run, because that is the operator's decision and not a script's. See
+[`linux/README.md`](linux/README.md) for the launchd→systemd mapping, including the three places the
+mapping is not one-to-one.
+
+---
+
+# Part 2 — for maintainers
+
+Everything below is about how the thing is built, measured and kept honest. Nothing here is needed
+to listen to the radio.
+
+## Scope
+
+Sanitized source baseline derived from the local Agent Radio v11.2 JANG narration canary. This
+repository is a source-control baseline for reviewable application changes. It does not contain
+production service controls, model files, credentials, runtime state, telemetry, rehearsal
+artifacts, or the production station catalog.
+
+## Drive it by hand
+
+The two steps `run.sh` performs:
 
 ```sh
 node tools/build-catalog.mjs --limit 1320          # station list → app/agent-radio-stations.json
@@ -52,6 +179,27 @@ Two things worth knowing before the first run:
   fixes it, and prints the same thing in the terminal, instead of showing an empty list that
   looks like a broken install.
 
+### Why the text engine is a native binary, not the Python binding
+
+One venv serving both engines is the obvious simplification, and it was measured rather than
+assumed:
+
+| engine | Spark-X2.6 loads | decode |
+| --- | --- | --- |
+| `llama_cpp.server`, llama-cpp-python 0.3.38 built from source | yes | **0.16 tok/s** |
+| llama-cpp-python 0.3.19, the project's prebuilt Linux wheel | *cannot import* — every cp3xx Linux wheel it publishes is musl-linked (`libc.musl-x86_64.so.1`), which glibc cannot load | — |
+| llama.cpp b12846 prebuilt release binary | yes | 10–13 tok/s |
+| llama.cpp b10931 built on this box (`-march=native`) | yes | **94 tok/s** |
+
+The binding can load the model and cannot generate with it at any usable rate; the wheel that would
+avoid a build does not even import. So the installer downloads the prebuilt `llama-server` — no
+compiler, no build step — and prefers a local build when one is already there, because it is nine
+times faster. The voice engine is the opposite case: its backbone is 236M parameters, llama.cpp
+serves that at RTF 0.85–0.95 (faster than realtime) even from the slow source build, so the venv
+keeps the binding and the text engine gets the binary. `install-agent.sh` still tries the wheel
+first and builds from source only when the import proves it necessary, so a machine where the
+wheel works never compiles anything.
+
 ## Catalog
 
 The relay reads `app/agent-radio-stations-v11.2-projected.json` first (the favicon-backfilled
@@ -65,69 +213,79 @@ node tools/build-catalog.mjs --limit 300 --country US         # or scope it
 node tools/build-catalog.mjs --out /tmp/agent-radio-stations.json
 ```
 
-Source: [radio-browser.info](https://www.radio-browser.info/) — public-domain station metadata. The generated file is git-ignored.
+Source: [radio-browser.info](https://www.radio-browser.info/) — public-domain station metadata. The
+generated file is git-ignored.
 
-Without a catalog the relay still starts; `/catalog.json` is empty and `/stream/:id` answers `400`. With one, `/stream/:id` proxies audio, and a host with an explicit link-out policy (SomaFM) answers `403 link-out-only` naming the provider's own player. That rule lives in the relay, not in the catalog, so the two cannot desync.
+Without a catalog the relay still starts; `/catalog.json` is empty and `/stream/:id` answers `400`.
+With one, `/stream/:id` proxies audio, and a host with an explicit link-out policy (SomaFM) answers
+`403 link-out-only` naming the provider's own player. That rule lives in the relay, not in the
+catalog, so the two cannot desync.
 
 ## The runtime killswitch
 
-The runtime-release dialog is now wired on Linux, end to end:
+The runtime-release dialog is wired on Linux, end to end, and it acts on **two** units — narration
+is a script engine plus a voice engine, so stopping only the voice leaves a 4 GB model generating
+text nobody can hear:
 
 ```
 dialog → app/agent-radio-runtime-controller-browser-v1.js
        → POST /runtime-controller/nonce            (24-byte, 30 s, single use)
        → POST /runtime-controller/request-stop     with x-agent-radio-runtime-nonce
        → requests/req-<16-hex>.json → controller (Type=oneshot, .path activated)
-       → systemctl --user stop agent-radio-tts.service
-       → waits for 127.0.0.1:<voice port> to stop answering /health
+       → systemctl --user stop agent-radio-tts.service   (voice first)
+       → systemctl --user stop agent-radio-jang.service  (then text)
+       → waits for BOTH 8091 and 19081 to stop answering /health
        → responses/resp-<nonce>.json → relay → dialog
 ```
 
 The browser half performs no process, port, PID, unit or credential operation — it asks the relay,
-and the relay asks the controller, which is the only thing that may act. A stop is reported
-`stopped` only after the port has closed, so the dialog cannot say "stopped" while audio is still
-playing; a stop whose effect never lands is reported `unknown`, never `stopped`. The relay is
-read-only in that transaction and is never stopped or restarted.
+and the relay asks the controller, which is the only thing that may act. The relay is read-only in
+that transaction and is never stopped or restarted: it is the witness.
 
-Measured on this box with the units installed: `status()` → `{state:'stopped'}`,
-`requestStop()` → `{ok:true, state:'stopped'}`, and replaying the same nonce → `403`. With no voice
-unit installed the honest answer is `unavailable — no voice unit is installed on this host`, which
-is a refusal, not a failure.
+Rules that are deliberate rather than incidental:
 
-Two halves are still per-host: the voice unit (its `ExecStart` is the host's own server) and the
-`.path`/`.timer` activation. Nothing here stops anything that is not named `agent-radio-tts`.
+- **A stop is reported only after every port has closed**, so the dialog cannot say "stopped" while
+  audio is still playing. A stop whose effect never lands is `verb_failed` — which claims nothing
+  about the world — never `ok`.
+- **`status` is pessimistic**: `stopped` only when *every* target port is closed, `running`
+  otherwise. Claiming stopped while one engine still serves is the one lie this control cannot tell.
+- **A start requires the whole set**; starting half a runtime and reporting success is the defect
+  this contract exists to prevent. A stop acts on whatever is installed, because stopping is the
+  safety direction.
+- **The set is closed and ordered in the contract, never chosen by the caller.** The request schema
+  is two fields with "no third field, ever", so a caller cannot name a unit — a caller who could
+  name one could name the relay.
 
-## Run it as a service (Linux)
+Measured on this box with both units installed: `requestStop` → `{ok:true}` in 537 ms with both
+ports closed; `status` → `{ok:true, runtime:"stopped"}` in 34 ms; `requestStart` → `{ok:true}` in
+24.8 s waiting on both `/health` endpoints. Replaying the same nonce answers `403`.
 
+**If the engines are running outside systemd — hand-started in a terminal — the release answers
+`verb_failed`.** That is correct: the controller stops units, then requires the ports to be closed,
+and it will not claim a stop that did not happen. Start them as units and the same press works.
 
-```sh
-./linux/install-units.sh --dry-run     # what is ready, what is not, and why
-./linux/install-units.sh               # copy the ready ones to ~/.config/systemd/user/
-systemctl --user enable --now agent-radio-relay.service
-```
-
-User units only, no root, and the installer starts nothing — enable and start are printed for you
-to run, because that is the operator's decision and not a script's. The relay unit is ready today;
-the voice server, narration engine, runtime controller and refresh job carry a `TODO_UNRESOLVED`
-block naming the fact their launchd summary does not contain, so they are skipped rather than
-installed half-guessed. See [`linux/README.md`](linux/README.md) for the launchd→systemd mapping,
-including the three places the mapping is not one-to-one.
-
-The runtime controller is specified separately, because its shape is a contract rather than a
-command line: [`linux/RUNTIME-CONTROLLER-CONTRACT.md`](linux/RUNTIME-CONTROLLER-CONTRACT.md) fixes
-the three verbs, the two nonce regimes, the request/response schemas, the terminal-state rule and
-the two consumer obligations (drain `requests/`, sweep `processing/`). The consumer skeleton beside
-it refuses every verb on Linux today, because there is no voice to stop yet — and
-`tests/tests-runtime-controller.cjs` fails if it stops refusing honestly, answers one request per
-invocation, or writes a response before the verb returns.
+The shape is fixed in
+[`linux/RUNTIME-CONTROLLER-CONTRACT.md`](linux/RUNTIME-CONTROLLER-CONTRACT.md): three verbs, two
+nonce regimes, the request/response schemas, the terminal-state rule, and the two consumer
+obligations (drain `requests/`, sweep `processing/`, both lock-governed).
+`tests/tests-runtime-controller.cjs` fails if the consumer stops refusing honestly, answers one
+request per invocation, writes a response before the verb returns, or orders the pair wrongly.
 
 ## Album art
 
-**Licensing, in one line:** no third-party image ships — neither the station favicons nor the Exclusive Radio artist photos; what ships is the two builders further down. The decision is filed as `2026-11-28-shipped-is-not-deployed-and-derived-art-ships-as-its-fetch`, and this section is where it is recorded: the heading says *album art* because that is the word it was filed under, and **licensing** is the alias, so a search for either lands here.
+**Licensing, in one line:** no third-party image ships — neither the station favicons nor the
+Exclusive Radio artist photos; what ships is the two builders further down. The decision is filed as
+`2026-11-28-shipped-is-not-deployed-and-derived-art-ships-as-its-fetch`, and this section is where
+it is recorded: the heading says *album art* because that is the word it was filed under, and
+**licensing** is the alias, so a search for either lands here.
 
-Artwork is absent from this baseline for the same reason the catalog is: station favicons and the Exclusive Radio artist photos are third-party images, and they are **decided not to be published** — the art is derived, so publishing the bytes buys a stranger nothing while buying the project licensing exposure.
+Artwork is absent from this baseline for the same reason the catalog is: station favicons and the
+Exclusive Radio artist photos are third-party images, and they are **decided not to be published** —
+the art is derived, so publishing the bytes buys a stranger nothing while buying the project
+licensing exposure.
 
-The station page never loads a catalog favicon URL directly. Every image goes through `/favicon/:id` on the relay, which resolves three ways (`ART_ROOTS`, relay `agent-radio-relay-v11.2.js:1520`):
+The station page never loads a catalog favicon URL directly. Every image goes through `/favicon/:id`
+on the relay, which resolves three ways (`ART_ROOTS`, relay `agent-radio-relay-v11.2.js:1520`):
 
 | Catalog `favicon` | Served from | On a fresh clone |
 | --- | --- | --- |
@@ -135,22 +293,44 @@ The station page never loads a catalog favicon URL directly. Every image goes th
 | `art/stations/<file>`, `art/exclusive/<file>` | `app/art/…` beside the relay | file absent → generated SVG |
 | absent | — | generated SVG |
 
-The reference deployment holds 324 files in `art/stations/` and 86 in `art/exclusive/`; the live catalog references 278 and 86 of them, so 46 station files are orphans on that tree. A clone without `app/art/` is not a broken install, exactly as a clone without a catalog is not: every affected station gets the relay's generated initial-and-hue SVG, returned as **HTTP 200** with `X-Agent-Radio-Fallback: local-art-missing`. Because the fallback is a 200, the page cannot distinguish generated art from real art, so measure art coverage from the catalog against the files on disk — never from what the page renders.
+The reference deployment holds 324 files in `art/stations/` and 86 in `art/exclusive/`; the live
+catalog references 278 and 86 of them, so 46 station files are orphans on that tree. A clone without
+`app/art/` is not a broken install, exactly as a clone without a catalog is not: every affected
+station gets the relay's generated initial-and-hue SVG, returned as **HTTP 200** with
+`X-Agent-Radio-Fallback: local-art-missing`. Because the fallback is a 200, the page cannot
+distinguish generated art from real art, so measure art coverage from the catalog against the files
+on disk — never from what the page renders.
 
-Two catalog defects reach this path and are not repaired here: some records carry the **string** `"null"` in `favicon` rather than a null value, and the relay's normalisation at `:1201` (`typeof s.favicon === 'string' ? s.favicon : null`) passes that string through. The fix belongs in the builder that wrote it.
+Two catalog defects reach this path and are not repaired here: some records carry the **string**
+`"null"` in `favicon` rather than a null value, and the relay's normalisation at `:1201`
+(`typeof s.favicon === 'string' ? s.favicon : null`) passes that string through. The fix belongs in
+the builder that wrote it.
 
-Rebuilding `app/art/` needs neither the Mac nor the images being published — both artwork families are reproducible from public sources on any machine:
+Rebuilding `app/art/` needs neither the Mac nor the images being published — both artwork families
+are reproducible from public sources on any machine:
 
 ```sh
 node tools/build-art-exclusive.mjs    # art/exclusive/ — the broadcaster's own station directory
 node tools/build-art-stations.mjs     # art/stations/  — each station's own homepage
 ```
 
-`build-art-exclusive.mjs` matches each Exclusive record by its stream path (`/er/<artist>/`) and writes the logo the catalog expects, converting to JPEG when the source is PNG. `build-art-stations.mjs` reads each station's homepage, takes the best icon it declares (`<link rel="icon">`, apple-touch-icon, og:image, then `/favicon.ico`) and wraps a PNG into a real ICO container when the target name needs one. Both write to git-ignored paths, so a rebuild cannot enter the admission record, and both are safe to re-run: a file already on disk is skipped.
+`build-art-exclusive.mjs` matches each Exclusive record by its stream path (`/er/<artist>/`) and
+writes the logo the catalog expects, converting to JPEG when the source is PNG.
+`build-art-stations.mjs` reads each station's homepage, takes the best icon it declares
+(`<link rel="icon">`, apple-touch-icon, og:image, then `/favicon.ico`) and wraps a PNG into a real
+ICO container when the target name needs one. Both write to git-ignored paths, so a rebuild cannot
+enter the admission record, and both are safe to re-run: a file already on disk is skipped.
 
-Measured on the authentic 1,320-record catalog: **359 of the 364 local-art references rebuild from public sources.** The 5 that do not are dead or blocked on their own side (no icon at the origin, 404/403/500 at `/favicon.ico`, or a public lookup with nothing cached) — they keep the generated tile, which is the honest outcome. Separately, **219 records carry no artwork reference at all** in the catalog (213 absent, 6 the string `"null"`), so no builder can be told what to fetch for them; that is a catalog-data gap on the reference side, not a hole in this repository.
+Measured on the authentic 1,320-record catalog: **359 of the 364 local-art references rebuild from
+public sources.** The 5 that do not are dead or blocked on their own side (no icon at the origin,
+404/403/500 at `/favicon.ico`, or a public lookup with nothing cached) — they keep the generated
+tile, which is the honest outcome. Separately, **219 records carry no artwork reference at all** in
+the catalog (213 absent, 6 the string `"null"`), so no builder can be told what to fetch for them;
+that is a catalog-data gap on the reference side, not a hole in this repository.
 
-Without `ffmpeg` the same two commands produce **340 of 364**: 11 icons cannot be re-encoded (a PNG that must become `.ico` or `.jpg`) and the other 13 are the same unreachable sites as above. Install `ffmpeg` if you want the last 4%.
+Without `ffmpeg` the same two commands produce **340 of 364**: 11 icons cannot be re-encoded (a PNG
+that must become `.ico` or `.jpg`) and the other 13 are the same unreachable sites as above. Install
+`ffmpeg` if you want the last 4%.
 
 ## Static bundle (no runtime at all)
 
@@ -167,30 +347,14 @@ narration telemetry and output-guard scripts — so the alias is resolved at bui
 table. A missing script fails the build by name rather than producing a bundle that silently 404s
 thirteen tags.
 
-```sh
-```
-
 `--zip` writes a single file beside the folder (`dist.zip`), which is what you actually send
-someone: one download, unzip, double-click `index.html`. Verified with `unzip -t` and by
-extracting it and comparing hashes — the archive is written by `tools/zip-writer.mjs`, a small
-dependency-free ZIP writer, so the build needs nothing beyond Node.
-
-This emits a folder you unzip and double-click: `index.html` plus bundled artwork. No Node, no
-terminal, no server, no permissions.
-
-Two products, not a choice — describe them by who the person is, never by which is better:
-
-```
-TRY IT   this bundle — double-click, no Node, no server, no permissions
-RUN IT   run.sh, or the six units in linux/ — serves, refreshes, stays current
-```
-
-A box that double-clicks a bundle needs no unit; a box that must stay current needs one. Neither
-is a fallback for the other, and shipping both costs nothing now the units exist.
+someone: one download, unzip, double-click `index.html`. Verified with `unzip -t` and by extracting
+it and comparing hashes — the archive is written by `tools/zip-writer.mjs`, a small dependency-free
+ZIP writer, so the build needs nothing beyond Node.
 
 It works because audio does not need the relay. Measured against the authentic catalog, 30 of 32
 sampled stations served audio to a plain GET with no custom headers, and the page plays them
-directly once three things are rewritten for it:
+directly once five things are rewritten for it:
 
 | what the relay did | what the bundle does instead |
 | --- | --- |
@@ -209,14 +373,12 @@ retries and playlist resolution, and a station list that refreshes itself. Artwo
 about 925 of 1,320 stations; the rest show the generated monogram. Opening it over `file://` needs
 no server.
 
-Verified on a desktop browser: every station tried played, with artwork, straight from
-`file://` and no relay running. The first build did not — the page's own CSP (`media-src 'self'
-blob:`) blocked every direct stream with `MEDIA_ERR_SRC_NOT_SUPPORTED`, which looks identical to
-a dead station. If you change the page, run `node tests/tests-static-build.cjs` before shipping a
-bundle.
+Verified on a desktop browser: every station tried played, with artwork, straight from `file://`
+and no relay running. The first build did not — the page's own CSP (`media-src 'self' blob:`)
+blocked every direct stream with `MEDIA_ERR_SRC_NOT_SUPPORTED`, which looks identical to a dead
+station. If you change the page, run `node tests/tests-static-build.cjs` before shipping a bundle.
 
 ## Admission manifest
-
 
 `SOURCE-ADMISSION.sha256` lists every admitted file with its SHA-256.
 
@@ -226,12 +388,21 @@ shasum -a 256 -c SOURCE-ADMISSION.sha256                      # macOS
 sha256sum -c SOURCE-ADMISSION.sha256                          # GNU/Linux
 ```
 
-Regenerate it as the last step before committing — `node tools/admission-manifest.mjs`. Editing any admitted file afterwards, including `SOURCE-ADMISSION.md`, invalidates the record; `tests/tests-admission-manifest.cjs` fails when the manifest and the tree disagree.
+Regenerate it as the last step before committing — `node tools/admission-manifest.mjs`. Editing any
+admitted file afterwards, including `SOURCE-ADMISSION.md`, invalidates the record;
+`tests/tests-admission-manifest.cjs` fails when the manifest and the tree disagree.
+
+**The manifest lists untracked files too.** With another writer's unfinished work in the same tree,
+a regeneration admits files that are not in your commit, and a fresh clone of that commit then
+fails its own check. Commit by explicit path, and regenerate once the tree holds nothing you are
+not committing.
 
 ## Safety
 
-No automated process may merge, deploy, start, stop, reconfigure, or probe Agent Radio, JANG, Ornith, NeuTTS, or other local services from this repository.
+No automated process may merge, deploy, start, stop, reconfigure, or probe Agent Radio, JANG,
+Ornith, NeuTTS, or other local services from this repository.
 
 ## Bootstrap provenance
 
-See `SOURCE-ADMISSION.md` and `SOURCE-ADMISSION.sha256` for the selected source paths and content hashes.
+See `SOURCE-ADMISSION.md` and `SOURCE-ADMISSION.sha256` for the selected source paths and content
+hashes.
