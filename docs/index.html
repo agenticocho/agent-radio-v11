@@ -4,6 +4,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://127.0.0.1:18183 http://localhost:18183 http://127.0.0.1:8081 http://127.0.0.1:8090 http://127.0.0.1:8091 http://127.0.0.1:19081 https://musicbrainz.org https://coverartarchive.org https://www.wikidata.org https://*.wikipedia.org https://archive.org https://*.archive.org; img-src 'self' data: https: https://upload.wikimedia.org https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob: https: http://127.0.0.1:18183 http://localhost:18183; object-src 'none'; frame-src 'none';">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent Radio</title>
+  <!-- installable: on iOS this becomes a home-screen app, and the OS media card is
+       already wired via the Media Session API -->
+  <link rel="manifest" href="/agent-radio-v11/manifest.webmanifest">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Agent Radio">
+  <link rel="apple-touch-icon" href="/agent-radio-v11/icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23050708' stroke='%2356e39f' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2356e39f'/%3E%3C/svg%3E">
 <style>
 /* required styles */
@@ -699,6 +707,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .grid-title{display:flex;justify-content:space-between;align-items:end;margin:6px 24px 12px}.grid-title h2{margin:0;font-size:17px}
 /* Virtualized grid: fixed row height so we can mount only the visible window. */
 .cards{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));grid-auto-rows:212px;gap:14px;padding:0 24px 40px;min-height:220px}.card{height:212px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;position:relative;transition:transform .12s,border-color .12s}.card:hover{transform:translateY(-3px);border-color:#3a4148}.card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px #0008}.card .card-cover{height:128px;background:linear-gradient(145deg,var(--c1),var(--c2));display:grid;place-items:center;font-size:34px;color:#fff;position:relative;overflow:hidden}.card .card-cover img{width:100%;height:100%;object-fit:contain;background:#0b0d0f70}.card .card-cover .mono{font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 6px #0008}.card.unavailable{opacity:.5;cursor:not-allowed}.card.unavailable:hover{transform:none}.card .unavail-tag{position:absolute;top:8px;left:8px;background:#0009;color:#ff8a8a;font-size:10px;padding:3px 7px;border-radius:6px;letter-spacing:.04em;z-index:3}
+.dead-tag{color:#f87171;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.12)}
 .track-tag{position:absolute;top:8px;right:8px;background:rgba(45,212,191,.14);color:#2dd4bf;border:1px solid rgba(45,212,191,.35);font-size:10px;padding:2px 6px;border-radius:6px;letter-spacing:.03em;z-index:3;pointer-events:none}
 .http-tag{color:#fbbf24;border:1px solid rgba(251,191,36,.4);background:rgba(0,0,0,.72)}
 .card.http-only .card-cover{filter:saturate(.75)}
@@ -1776,7 +1785,7 @@ function viewModel(state) {
  <section class="hero">
   <a class="cover" id="heroCover"><span id="heroIcon" class="mono">◉</span></a>
   <div><span class="live"><span class="dot"></span>LIVE INTERNET RADIO</span><h1 id="heroName">Agent Radio</h1><div id="heroMeta">Loading the full catalog…</div><a class="small" id="trackText">Select a station to begin</a>
-  <div class="hero-actions"><button class="round" id="heroPlay" title="Play">▶</button><button class="pill" id="favHero">♡ Favorite</button></div></div>
+  <div class="hero-actions"><button class="round" id="heroPlay" title="Play">▶</button><button class="pill" id="favHero">♡ Favorite</button><button class="pill" id="arTimerBtn" title="Sleep timer and wake alarm">⏱ Timer</button></div></div>
  </section>
  <div class="grid-title"><div><h2 id="viewTitle">Free stations</h2><div class="small" id="resultCount"></div></div><span class="small">Relay-proxied streams · no account</span></div>
  <div class="cards" id="cards"><div class="loader" id="catalogLoader">Loading catalog…</div></div>
@@ -1876,6 +1885,75 @@ const LOCAL_RELAY = 'http://127.0.0.1:18183';
 let _nowPlaying = null;
 let _nowPlayingMeta = null;
 let _nowPlayingIdle = false;
+// ── stream overrides ────────────────────────────────────────────────────────
+// produced by tools/probe-streams.mjs:
+//   recovered  the station serves the same stream over https -> playable here
+//   dead       it did not answer -> say so instead of letting someone click a dud
+let _streamOverrides = null;
+async function loadStreamOverrides(){
+  try{
+    const r = await fetch('streams.json?v=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    const j = await r.json();
+    _streamOverrides = (j && j.stations) || null;
+  }catch(e){ _streamOverrides = null; }
+}
+function applyStreamOverrides(){
+  if(!_streamOverrides) return;
+  let recovered = 0, dead = 0;
+  for(const s of STATIONS){
+    const o = _streamOverrides[s.id];
+    if(!o) continue;
+    if(o.status === 'recovered' && o.url){
+      s.streamUrl = o.url;            // now https: playable on this page
+      s._recoveredHttps = true;
+      recovered++;
+    } else if(o.status === 'dead'){
+      s._dead = o.reason || 'did not respond';
+      dead++;
+    }
+  }
+  // header honesty: the playable count changed, so the count must change with it
+  try{
+    if(recovered || dead){
+      const https = STATIONS.filter(x=>x.streamUrl && x.streamUrl.indexOf('https://')===0 && !x._dead).length;
+      const http  = STATIONS.length - STATIONS.filter(x=>x.streamUrl && x.streamUrl.indexOf('https://')===0).length;
+      _httpBlocked = http; _playableHere = https;
+      console.info('[streams] recovered', recovered, 'dead', dead, '-> playable', https);
+    }
+  }catch(e){}
+}
+// Musical character, in the same words the cards and panels use, appended to each
+// station's search text. This is a form of browsing nobody else can offer: filter radio
+// by what it is doing right now rather than by genre label.
+function characterWords(s){
+  const e = _nowPlaying && _nowPlaying[s.id];
+  const a = e && e.analysis;
+  const st = (a && a.state) || null;
+  if(!st) return '';
+  const w = [];
+  if(st.key){ w.push('key ' + st.key, String(st.key)); }
+  if(st.mode){ w.push(st.mode); }
+  const bpm = st.bpm;
+  if(bpm != null && Number.isFinite(bpm)){
+    w.push(bpm < 75 ? 'slow downtempo ballad' : bpm < 110 ? 'midtempo' : bpm < 140 ? 'upbeat' : 'fast uptempo energetic');
+  }
+  const c = a.centroidHz;
+  if(c){ w.push(c < 1900 ? 'dark low' : c < 2400 ? 'warm' : c < 3100 ? 'bright' : 'very bright glassy'); }
+  const cons = st.consonance;
+  if(cons != null){ w.push(cons < 0.57 ? 'tense dissonant' : cons < 0.65 ? 'restless' : cons < 0.72 ? 'settled' : 'consonant easy'); }
+  const ent = st.harmonicEntropy;
+  if(ent != null){ w.push(ent < 2.0 ? 'tonal clear' : ent < 2.6 ? 'hazy' : ent < 3.0 ? 'ambiguous' : 'atonal'); }
+  return w.join(' ');
+}
+function augmentSearchWithCharacter(){
+  let n = 0;
+  for(const x of searchIndex){
+    const extra = characterWords({ id: x.id });
+    if(extra){ x.hay += ' ' + extra; n++; }
+  }
+  return n;
+}
 async function loadNowPlaying(){
   try{
     const r = await fetch('now-playing.json?v=' + Date.now(), {cache:'no-store'});
@@ -2393,6 +2471,11 @@ function cardEl(s){
   // which ones will name the song. 229 of 514 have data and it is not evenly spread -
   // the Exclusive stations are at 93%, radio-browser at 36% - so without a mark the
   // only way to find them is to click at random and be disappointed.
+  // A station the probe could not reach is marked, not hidden: hiding it would silently
+  // shrink the catalogue. Same honesty as the http tag.
+  const deadTag = s._dead
+    ? `<span class="unavail-tag dead-tag" title="Did not respond when probed: ${String(s._dead).slice(0,60)}">offline</span>`
+    : '';
   const hasTrack = !!(_nowPlaying && _nowPlaying[s.id]);
   const trackMark = hasTrack
     ? `<span class="track-tag" title="Shows the current artist and track">♪ track</span>`
@@ -2400,7 +2483,7 @@ function cardEl(s){
   const tag = (s.available===false
     ? `<span class="unavail-tag">${(s.unavailableReason||'unavailable').slice(0,18)}</span>`
     : (httpOnly ? `<span class="unavail-tag http-tag" title="Streams over plain http. An https page cannot play it - open it on the station's own site.">http only</span>` : ''))
-    + trackMark;
+    + trackMark + deadTag;
   const fav = favorites.has(s.id) ? '♥' : '♡';
   return `<article class="card${s.id===current?.id?' active':''}${unavail}" data-id="${s.id}" style="--c1:${c1};--c2:${c2}">${tag}<button class="heart ${favorites.has(s.id)?'on':''}" data-fav="${s.id}">${fav}</button>${triageCardButton(s)}<div class="card-cover">${inner}</div><h3>${s.name}</h3><p>${s.genre||'—'} · ${locText(s).split(',').pop().trim()}</p></article>`;
 }
@@ -2487,6 +2570,15 @@ function renderDiag(){
     <div><b>Detail link</b> <span class="src">${detailLabel(s)}</span></div>`;
 }
 function select(id, autoplay=true){
+  // Deep link: the URL always names the current station, so the address bar is
+  // shareable and a page loaded from a link opens on the right station.
+  try{
+    const u = new URL(location.href);
+    if(u.searchParams.get('station') !== id){
+      u.searchParams.set('station', id);
+      history.replaceState(null, '', u);
+    }
+  }catch(e){}
   const s = STATIONS.find(x=>x.id===id); if(!s) return;
   if(current&&current.narrativeTrackKey&&window.AgentRadioStoryPackets){const h=trackHistory.find(x=>x.key===current.narrativeTrackKey);window.AgentRadioStoryPackets.capture({trackKey:current.narrativeTrackKey,stationId:current.id,nextStationId:s.id,source:'station-switch',completion:'interrupted',startedAt:h&&h.startedAt,endedAt:new Date().toISOString(),artist:h&&h.artist,title:h&&h.title,line:h&&h.line,station:h&&h.station,genre:h&&h.genre,detailUrl:h&&h.detailUrl});}
 
@@ -3711,8 +3803,21 @@ async function loadCatalogInternal(){
   }
   await probeLocalRelay();
   await loadNowPlaying();
+  await loadStreamOverrides();     // https recoveries + dead marks
+  applyStreamOverrides();
+  augmentSearchWithCharacter();    // search by key/tempo/brightness, not just genre
   updateCurrent();
   renderVisible();
+  // restore ?station= from a shared link. No autoplay: browsers block audio without a
+  // gesture, so a page that silently fails to play looks broken. Selecting it ready to
+  // play is honest; the first tap starts it.
+  try{
+    const wanted = new URL(location.href).searchParams.get('station');
+    if(wanted){
+      const s = STATIONS.find(x => x.id === wanted);
+      if(s) select(s.id, false);
+    }
+  }catch(e){}
   try{ if(!document.title.includes(String.fromCharCode(9834))) document.title = 'Agent Radio ' + AR_BUILD; }catch(e){}
   startMetadataPoll();
 }
@@ -5680,6 +5785,130 @@ window.__agentRadioappleMusicUrlFor = appleMusicUrlFor;
 window.__agentRadioUpdateappleMusicButton = updateappleMusicButton;
 window.__agentRadioCmdPalette = { open: openCmdPalette, close: closeCmdPalette };
 window.__agentRadioToneFor = toneFor;
+
+// ── Sleep timer and wake alarm ────────────────────────────────────────────────
+// A radio page people leave running in a bedroom needs both. Nothing here depends on the
+// network or the analysis: it drives the transport that already exists.
+const AR_TIMER = (() => {
+  const KEY = 'arTimerState';
+  let sleepAt = 0, alarmAt = '', alarmArmed = false, alarmFiredOn = '', tick = null;
+  const load = () => { try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ return {}; } };
+  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify({ sleepAt, alarmAt, alarmArmed })); }catch(e){} };
+
+  function fmtLeft(ms){
+    if(ms <= 0) return '0:00';
+    const m = Math.floor(ms/60000), s = Math.floor((ms%60000)/1000);
+    return m + ':' + String(s).padStart(2,'0');
+  }
+
+  function render(){
+    const el = document.getElementById('arTimerPanel');
+    if(!el) return;
+    const now = Date.now();
+    const sleepTxt = sleepAt > now ? 'Sleeping in ' + fmtLeft(sleepAt - now) : 'Sleep off';
+    el.querySelector('#arSleepState').textContent = sleepTxt;
+    const al = el.querySelector('#arAlarmInput');
+    if(al && document.activeElement !== al) al.value = alarmAt || '';
+    el.querySelector('#arAlarmState').textContent =
+      alarmArmed && alarmAt ? 'Alarm ' + alarmAt + (alarmFiredOn === todayKey() ? ' (fired)' : '') : 'Alarm off';
+  }
+
+  const todayKey = () => new Date().toISOString().slice(0,10);
+
+  function startTicker(){
+    if(tick) return;
+    tick = setInterval(() => {
+      const now = Date.now();
+      if(sleepAt && now >= sleepAt){
+        sleepAt = 0; save();
+        try{ audio.pause(); playing = false; setPlayState(); toast('Sleep timer: paused'); }catch(e){}
+      }
+      // alarm: fire once per day when the clock matches, within the same minute
+      if(alarmArmed && alarmAt){
+        const d = new Date();
+        const hhmm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+        if(hhmm === alarmAt && alarmFiredOn !== todayKey()){
+          alarmFiredOn = todayKey(); save();
+          try{ if(current) select(current.id, true); else { const f = list()[0]; if(f) select(f.id, true); } toast('Alarm: playing ' + (current ? current.name : 'Agent Radio')); }catch(e){}
+        }
+      }
+      render();
+    }, 1000);
+  }
+
+  // the list of stations the page is showing, used when no station is selected
+  const list = () => (typeof filtered === 'function' ? filtered() : []);
+
+  function mount(){
+    const btn = document.getElementById('arTimerBtn');
+    if(!btn || document.getElementById('arTimerPanel')) return;
+    const panel = document.createElement('div');
+    panel.id = 'arTimerPanel';
+    panel.style.cssText = 'position:fixed;z-index:9999;right:16px;top:70px;width:246px;padding:14px;'
+      + 'border-radius:12px;background:#11161d;border:1px solid #26303b;color:#e6edf3;'
+      + 'font-size:12.5px;line-height:1.5;box-shadow:0 12px 34px rgba(0,0,0,.55);display:none';
+    panel.innerHTML = `
+      <div style="font-weight:600;margin-bottom:8px">Sleep timer</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+        ${[15,30,45,60,90].map(m=>`<button data-min="${m}" class="ar-sleep"
+          style="padding:4px 9px;border-radius:7px;border:1px solid #2b3642;background:#182029;color:#e6edf3;cursor:pointer">${m}m</button>`).join('')}
+        <button data-min="0" class="ar-sleep"
+          style="padding:4px 9px;border-radius:7px;border:1px solid #2b3642;background:#182029;color:#9aa3ad;cursor:pointer">off</button>
+      </div>
+      <div id="arSleepState" style="color:#2dd4bf;margin-bottom:12px">Sleep off</div>
+      <div style="font-weight:600;margin-bottom:6px">Wake alarm</div>
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+        <input id="arAlarmInput" type="time" style="flex:1;padding:4px 6px;border-radius:7px;
+          border:1px solid #2b3642;background:#0d1218;color:#e6edf3">
+        <button id="arAlarmSet" style="padding:4px 9px;border-radius:7px;border:1px solid #2b3642;background:#182029;color:#e6edf3;cursor:pointer">set</button>
+        <button id="arAlarmOff" style="padding:4px 9px;border-radius:7px;border:1px solid #2b3642;background:#182029;color:#9aa3ad;cursor:pointer">off</button>
+      </div>
+      <div id="arAlarmState" style="color:#2dd4bf">Alarm off</div>`;
+    document.body.appendChild(panel);
+
+    btn.addEventListener('click', () => {
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+      render();
+    });
+    panel.addEventListener('click', e => {
+      const b = e.target.closest('.ar-sleep');
+      if(b){
+        const m = +b.dataset.min;
+        sleepAt = m ? Date.now() + m*60000 : 0;
+        save(); render();
+        toast(m ? 'Sleep timer: ' + m + ' minutes' : 'Sleep timer off');
+      }
+      if(e.target.id === 'arAlarmSet'){
+        const v = panel.querySelector('#arAlarmInput').value;
+        if(v){ alarmAt = v; alarmArmed = true; alarmFiredOn=''; save(); render(); toast('Alarm set for ' + v); }
+      }
+      if(e.target.id === 'arAlarmOff'){
+        alarmArmed = false; alarmAt=''; save(); render(); toast('Alarm off');
+      }
+    });
+
+    const st = load();
+    sleepAt = st.sleepAt || 0;
+    alarmAt = st.alarmAt || '';
+    alarmArmed = !!st.alarmArmed;
+    startTicker();
+    render();
+  }
+  return { mount };
+})();
+// Service worker: offline shell + cached artwork. Deliberately network-first for HTML so
+// it can never serve a half-updated page - that trap cost an evening once already.
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/agent-radio-v11/sw.js', {scope:'/agent-radio-v11/'})
+      .catch(() => { /* offline shell is a bonus, never a requirement */ });
+  });
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', () => { try{ AR_TIMER.mount(); }catch(e){} });
+} else {
+  try{ AR_TIMER.mount(); }catch(e){}
+}
 // Live-analysis preference, toggled from the analysis deck.
 window.__arSetLiveAnalysis = function(on){
   AR_LIVE_ANALYSIS = !!on;
