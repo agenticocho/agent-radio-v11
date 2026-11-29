@@ -126,8 +126,33 @@ EXPOSED = ("X-Agent-Radio-Chunks, X-Agent-Radio-Audio-Seconds, "
 # caller is how two dialects start, so the wire keeps one shape and the request side tolerates both
 # spellings. Nothing here changes the response.
 # `persona` is WHO is speaking, so it belongs with voice; `tone` is how, so it belongs with emotion.
-VOICE_ALIASES = ("voice", "speaker", "persona")
+VOICE_ALIASES = ("voice", "speaker")   # `persona` is a style key ("classicfm"), not a speaker
 EMOTION_ALIASES = ("emotion", "tone")
+
+# The page sends `tone` as free text produced by the language model ("friendly and engaging"),
+# while the engine takes one of seven enumerated emotions. An alias alone therefore converts a
+# working call into a 400: measured, `tone: "friendly and engaging"` -> unknown_emotion, and the
+# same text with `emotion: "neutral"` -> 200 and 6.28 s of audio. The contract field is free text,
+# so the server maps it rather than rejecting it, and says which emotion it chose.
+_TONE_WORDS = (
+    ("happy", ("happy", "upbeat", "cheerful", "bright", "fun", "energetic", "excited", "warm", "friendly", "engaging", "playful")),
+    ("sad", ("sad", "sombre", "somber", "melancholy", "wistful", "mournful", "gentle", "tender", "soft")),
+    ("angry", ("angry", "harsh", "aggressive", "furious", "intense", "driving", "brutal")),
+    ("disgusted", ("disgusted", "sleazy", "grimy", "nasty", "sordid")),
+    ("fearful", ("fearful", "scared", "anxious", "tense", "eerie", "unsettling", "dark", "haunting")),
+    ("surprised", ("surprised", "shocked", "startling", "sudden", "unexpected", "wild")),
+)
+
+
+def resolve_emotion(raw: str) -> str:
+    """Map a free-text tone onto the engine's enumerated emotions; unknown text is neutral."""
+    value = (raw or "").strip().lower()
+    if value in EMOTIONS:
+        return value
+    for emotion, words in _TONE_WORDS:
+        if any(w in value for w in words):
+            return emotion
+    return DEFAULT_EMOTION
 
 EMOTION_RE = re.compile(r"^[a-z]+$")
 
@@ -343,9 +368,11 @@ def make_handler(state: dict):
             if voice not in SPEAKERS:
                 self._json(400, {"error": "unknown_voice", "voices": list(SPEAKERS)})
                 return
-            if emotion not in EMOTIONS:
-                self._json(400, {"error": "unknown_emotion", "emotions": list(EMOTIONS)})
-                return
+            # Map, do not reject: the contract field is free-text `tone`, the engine takes an enum.
+            requested_emotion = emotion
+            emotion = resolve_emotion(emotion)
+            if emotion != requested_emotion:
+                log(f"tone {requested_emotion!r} -> emotion {emotion!r}")
             engine = state.get("engine")
             if engine is None:
                 self._json(503, {"error": "engine_not_loaded"})
