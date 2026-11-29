@@ -1705,6 +1705,61 @@ function viewModel(state) {
 });
 
 </script>
+<style id="ar-mobile-fix">
+/* ── mobile layout hardening ────────────────────────────────────────────────
+   Two things broke the page on iOS Safari specifically:
+
+   1. agent-radio-native-card-ui.js injects
+        section.hero{display:grid!important;
+                     grid-template-columns:auto minmax(210px,1fr) minmax(300px,390px)}
+      with !important and no breakpoint. The tracks alone need ~510px, so on a 390px
+      phone the hero is 600px wide inside a 366px box and everything left of it is
+      clipped.
+
+   2. .topbar is flex-wrap:nowrap and its <select>s have min-width:auto. iOS sizes a
+      select to its longest option ("The United Kingdom Of Great Br..."), so choosing a
+      long country widens the row past the viewport and throws the page sideways.
+
+   SPECIFICITY MATTERS HERE. The module's rule is !important and is injected into <head>
+   at runtime, i.e. AFTER this block, so an equally specific !important rule would lose on
+   source order. Prefixing with `body` raises specificity above it, which is what makes
+   this override stick no matter when the module runs.
+
+   overflow-x:hidden on html/body is kept only as a last line of defence - it must not be
+   what makes the layout look fixed, or the clipping is merely hidden. */
+@media (max-width: 700px){
+  body section.hero{
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    min-height: 0 !important;
+  }
+  body section.hero > *{ min-width: 0 !important; max-width: 100% !important; }
+
+  body .topbar{
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 0 12px !important;
+  }
+  body .topbar > input, body .topbar > select, body .topbar select, body .topbar input{
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  body .cards{
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    gap: 10px !important;
+  }
+  body .hero-actions{ flex-wrap: wrap !important; }
+}
+
+select, input, button{ max-width: 100%; }
+html, body{ overflow-x: hidden !important; max-width: 100% !important; }
+</style>
 </head>
 <body>
 <div id="relayBanner" class="relay-banner" hidden>
@@ -1871,7 +1926,7 @@ const STATIC_STREAMS = true;
 // Probed once at boot. Relay present -> every station plays and the http-only badges
 // disappear. Absent -> degrade to the 514 direct https streams and say which are
 // scheme-limited.
-/* build stamp removed: the tab says Agent Radio, not Agent Radio <date> */
+const AR_BUILD = '2026-11-29T18:40Z';
 // Live analysis needs readable audio samples, which needs CORS. Asking for CORS stops
 // stations that do not answer it from playing - measured 3 of 6 failing - so this is a
 // preference, persisted, defaulting OFF: sound first.
@@ -3826,7 +3881,7 @@ async function loadCatalogInternal(){
       if(s) select(s.id, false);
     }
   }catch(e){}
-  try{ if(!document.title.includes(String.fromCharCode(9834))) document.title = 'Agent Radio'; }catch(e){}
+  try{ if(!document.title.includes(String.fromCharCode(9834))) document.title = 'Agent Radio ' + AR_BUILD; }catch(e){}
   startMetadataPoll();
 }
 
