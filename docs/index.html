@@ -2578,6 +2578,17 @@ function startEQ(){
     if(!sourceNode){
       sourceNode = audioCtx.createMediaStreamSource(stream);
       sourceNode.connect(analyser);          // read-only tap: NOT connected to destination
+      // The analysis engine wants 8192-point float data (frequency + time domain), which
+      // is a different shape from the 1024-point byte data driving the bars. Tap the same
+      // source twice rather than compromising either.
+      try{
+        analyser.fftSize = 8192;
+        analyser.smoothingTimeConstant = 0.6;
+        analysisEngine ||= new window.AgentRadioAnalysis.AnalysisEngine({meta: analysisContext()});
+        analysisFreq = new Float32Array(analyser.frequencyBinCount);
+        analysisTime = new Float32Array(analyser.fftSize);
+        window.__arAnalysisLive = true;      // real samples, not the synthetic animation
+      }catch(e){ window.__arAnalysisLive = false; }
     }
     audioCtx.resume().catch(()=>{});
     const bins = new Uint8Array(analyser.frequencyBinCount);
@@ -2589,10 +2600,13 @@ function startEQ(){
       // spread the low-mid bins across the bars: a linear map wastes the top half on
       // near-silent treble for speech-and-music streams
       const n = bars.length;
+      // bins scale with fftSize; keep the low-mid emphasis proportional so a bigger
+      // analyser does not push everything into the first two bars
+      const topBin = Math.min(bins.length, 900);
       let sum = 0;
       for(let k=0;k<n;k++){
-        const lo = Math.floor(Math.pow(k/n, 1.7) * 180);
-        const hi = Math.max(lo+1, Math.floor(Math.pow((k+1)/n, 1.7) * 180));
+        const lo = Math.floor(Math.pow(k/n, 1.7) * topBin);
+        const hi = Math.max(lo+1, Math.floor(Math.pow((k+1)/n, 1.7) * topBin));
         let v = 0;
         for(let m=lo;m<hi && m<bins.length;m++) v = Math.max(v, bins[m]);
         sum += v;
