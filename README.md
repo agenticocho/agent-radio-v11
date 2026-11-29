@@ -1,156 +1,119 @@
 # Agent Radio
 
-A radio player that runs in your browser: **1,320 live stations**, a map, a search box and a
-favourites list. No account, no sign-up, no ads, nothing installed system-wide, and nothing leaves
-your machine except the audio you choose to play.
+A radio player that runs in your web browser. **1,320 live stations** from around the world, with a
+search box, a map, and a favourites list you can keep.
 
-There are two ways to use it, and they are different products for different people — not a
-better and a worse one:
-
-```
-TRY IT    unzip a folder, double-click index.html.           No Node, no terminal, no server.
-RUN IT    ./run.sh                                           Serves, refreshes, stays current.
-```
-
-**You do not need a terminal for the first one.** Download `dist.zip`, unzip it, double-click
-`index.html`. That is the whole installation.
+No account. No sign-up. No adverts. Nothing installed on your computer, and nothing sent anywhere
+except the audio you choose to hear.
 
 ---
 
-# Part 1 — using it
+# Part 1 — listening to the radio
 
-## Start listening
+## Two ways to start — pick the one that sounds like you
 
-### The no-install way
+```
+Just want to listen?        Unzip the folder, double-click index.html.    Nothing to install.
+Comfortable with a
+terminal?                   ./run.sh
+```
 
-1. Get `dist.zip` (23 MB) and unzip it anywhere — Desktop is fine.
-2. Double-click `index.html`. It opens in your browser.
-3. Pick a station. Press play.
+Neither one is better than the other. They are for different people.
 
-The station list and the artwork are inside the file, so it works offline and from a USB stick. The
-audio itself comes from each station's own server, so you need internet to hear anything.
+### The easy way: nothing to install
 
-### If you are comfortable with a terminal
+1. Get `dist.zip` and unzip it — your Desktop is fine.
+2. Double-click **index.html**. It opens like any web page.
+3. Click a station. Press play.
 
-Requires **Node 18 or newer** (`node --version`) and internet access on the first run. Optional:
-**`ffmpeg`**, which only improves artwork coverage by about 4%. Nothing else is installed — there
-are no npm dependencies.
+The station list and the pictures are inside the folder, so that part works offline and from a USB
+stick. The music itself comes from the stations' own servers over the internet.
+
+### The terminal way
+
+You need **Node 18 or newer** — type `node --version` to check — and internet the first time you run
+it. Nothing else gets installed; there are no packages to fetch.
 
 ```sh
 ./run.sh
 ```
 
-That checks Node, builds the station list if this is a fresh download (about two seconds), starts a
-small local server and opens `http://127.0.0.1:4211/`. Leave the window open while you listen;
-Ctrl-C stops it.
+It checks Node, spends about two seconds building the station list, starts a small local server and
+opens the player at `http://127.0.0.1:4211/`. Leave the window open while you listen. Ctrl-C stops
+it.
 
 ```sh
-./run.sh --install-desktop     # add "Agent Radio" to your app menu
-./run.sh --stations 300        # smaller station list (default 1320)
-./run.sh --rebuild             # rebuild the list even if one exists
+./run.sh --install-desktop     # put "Agent Radio" in your app menu
+./run.sh --stations 300        # a shorter list (default is all 1,320)
+./run.sh --rebuild             # rebuild the list even if you already have one
 ./run.sh --help
 ```
 
-The app-menu entry is per-user and one-time: it writes
-`~/.local/share/applications/agent-radio.desktop`, points at this folder's `run.sh`, and uses the
-bundled icon. No root, nothing outside your home directory.
+The app-menu entry is per-user and one-time: it writes a launcher inside your own home folder and
+uses the bundled icon. No administrator password, nothing changed outside your home folder.
 
 ## What you should see
 
-A dark page with a list of stations on the left, a player at the bottom, and a search box at the
-top. Click any station to play it. The map button shows where stations are in the world. The heart
-saves a station to favourites.
+A dark page. Stations down the left, a player along the bottom, a search box at the top. Click a
+station to play it. The map button shows where in the world stations come from. The heart keeps one
+in your favourites.
 
-Some stations show a coloured square with a letter instead of a logo. That is deliberate: the
-station has no usable artwork, so the page draws a monogram rather than inventing a logo.
+Some stations show a coloured square with a letter instead of a logo. That is on purpose — the
+station has no usable picture, so the page draws a letter rather than inventing a logo for it.
 
-## If something looks wrong
+## If something is not right
 
-Five things actually happen. Check here before assuming the install is broken.
+Five things actually happen. Here is what each one really means.
 
 **"No stations loaded yet."**
-The station list is missing. It is not shipped (it is third-party data that goes stale), so it has
-to be built once: run `./run.sh` and let it build, or
-`node tools/build-catalog.mjs --limit 1320`. The page prints this same hint, so an empty list is a
-missing file, never a broken download.
+The station list has not been built yet. It is not included in the download, because it goes out of
+date. Run the terminal way once and let it build — about two seconds. An empty list is a missing
+file, never a broken download.
 
-**One station will not play.**
-Almost always that station's own server, not Agent Radio — they go down, move, or refuse outside
-their own country. Try three or four others before deciding anything is wrong. A station that
-answers `link-out-only` (SomaFM, for example) deliberately sends you to the provider's own player.
+**A station will not play.**
+Almost always that station, not Agent Radio. Stations go offline, move address, or refuse to play
+outside their own country. Try three or four others before deciding anything is broken. A few
+(SomaFM is one) deliberately send you to their own player instead.
 
-**Some stations have no artwork.**
-Expected. Artwork is fetched at build time and about 925 of the 1,320 resolve; the rest fall back to
-the monogram by design. Nothing is broken and nothing is worth re-installing over.
+**Some stations have no picture.**
+Normal. Pictures are collected when the folder is built, and about 925 of the 1,320 have one. The
+rest show the letter tile. Nothing to fix.
 
-**The AI badge says `offline`.**
-Spoken intros are an optional second tier and are not installed. Playback, metadata, favourites and
-the catalogue all work without them. If you want them, see *Spoken intros* below.
+**The `A+` badge says `offline`.**
+The spoken DJ intros are an extra that is not installed. Everything else works without them. If you
+want them, see below.
 
-**The ⏻ dialog says "unknown" or "unavailable".**
-That control stops the narration engines, and there are none running to stop.
-It refuses rather than claiming it stopped something. See Part 2 if you want it wired.
+**The ⏻ button says "unknown" or "unavailable".**
+That button stops the spoken-intro engines, and there are none running to stop — so it refuses
+rather than pretending it did something. Once the intros are installed and running, the same button
+stops them; the details are in Part 2.
 
-## Spoken intros (optional)
+## Spoken DJ intros (optional)
 
-`./run.sh` is the whole product for most people: a playing station, and the AI badge reading
-`offline` because no narration engine is running. Narration — a script engine that writes a spoken
-intro, and a voice that reads it — is a second tier, and it is opt-in:
-
-```sh
-./install-agent.sh            # provision, start, verify, open the page
-./install-agent.sh --dry-run  # preflight and say what would be done
-```
-
-It provisions only what is missing, and it states the cost before it downloads anything:
-
-| piece | where | size |
-| --- | --- | --- |
-| virtualenv (CPU torch, llama-cpp-python, neutts) | `~/.local/share/agent-radio/venv` | 2.1 GB (measured; CUDA torch would make it 6.5) |
-| Spark-X2.6-4B Q4_K_M (script engine) | `~/models/spark-x2.6/` | 3.3 GB |
-| NeuTTS-2E Q8_0 (voice) | `~/models/neutts-2e-gguf/` | 346 MB |
-| llama.cpp `llama-server` (text engine) | `~/.local/share/agent-radio/llama/` | 22 MB |
-
-About 6 GB in total. The preflight wants 9 GB free (pip builds one wheel on the way) and 8 GB RAM,
-and prints the exact `apt` line for whatever is missing; a failed preflight changes nothing at all.
-Then the catalog, the user units **started now and never enabled at boot**, a health check on
-`:4211`, `:8091` and `:19081` — against the units, not only the ports, because another process can
-hold a port and answer `/health` — and only then the page. The last step narrates one station end to
-end and prints the split: script seconds, voice seconds, audio seconds.
-
-**The one step that cannot be mindless.** `neuphonic/neutts-2e-q8-gguf` is gated: click *Agree* on
-the repo page, create a read token, `huggingface-cli login`, re-run. The installer prints exactly
-that with the URL, and exits — it does not pretend to automate the gate, and it does not fall back
-to a mirror, because an unaffiliated mirror trades a documented condition for an undocumented
-provenance.
-
-Re-running is safe: a verified file is never fetched twice, an interrupted one resumes (`curl -C -`),
-and a file whose sha256 does not match the pinned digest is **refused by name** — a server started
-on a corrupt model answers nothing, which looks like a network fault and wastes an afternoon.
-
-`./uninstall-agent.sh` removes the venv, the two models and the six units, and lists what it left
-alone (the checkout, the catalog, album art, the relay's state directory). `./run.sh` still works
-afterwards.
-
-## Run it as a service (Linux)
+A voice that introduces the station you are about to hear. Off by default, and everything above
+works without it.
 
 ```sh
-./linux/install-units.sh --dry-run     # what is ready, what is not, and why
-./linux/install-units.sh               # copy the ready ones to ~/.config/systemd/user/
-systemctl --user enable --now agent-radio-relay.service
+./install-agent.sh            # set up, start, check, and open the player
+./install-agent.sh --dry-run  # say what it would do, without doing it
 ```
 
-User units only, no root, and the installer starts nothing — enable and start are printed for you to
-run, because that is the operator's decision and not a script's. See
-[`linux/README.md`](linux/README.md) for the launchd→systemd mapping, including the three places the
-mapping is not one-to-one.
+**It is a big download — about 6 GB — and it checks you have room before it starts.** If something
+it needs is missing it tells you the exact command to install that, and changes nothing else.
+
+**One step needs you.** The voice model is behind a free account wall: the installer prints a link,
+you click *Agree* on that page and log in once, then run it again. It will not fake its way around
+that, and it will not quietly swap in a copy from somewhere else — a copy from an unknown place is
+not the model anyone checked.
+
+Running it twice is safe, and `./uninstall-agent.sh` removes everything it added. Sizes, the
+technical reasons, and the measured speeds are in Part 2.
 
 ---
 
 # Part 2 — for maintainers
 
-Everything below is about how the thing is built, measured and kept honest. Nothing here is needed
-to listen to the radio.
+Nothing below is needed to listen to the radio.
 
 ## Scope
 
@@ -180,6 +143,38 @@ Two things worth knowing before the first run:
   fixes it, and prints the same thing in the terminal, instead of showing an empty list that
   looks like a broken install.
 
+## Spoken intros: the technical detail
+
+What `install-agent.sh` provisions, and what it costs:
+
+| piece | where | size |
+| --- | --- | --- |
+| virtualenv (CPU torch, llama-cpp-python, neutts) | `~/.local/share/agent-radio/venv` | 2.1 GB (measured; CUDA torch would make it 6.5) |
+| Spark-X2.6-4B Q4_K_M (script engine) | `~/models/spark-x2.6/` | 3.3 GB |
+| NeuTTS-2E Q8_0 (voice) | `~/models/neutts-2e-gguf/` | 346 MB |
+| llama.cpp `llama-server` (text engine) | `~/.local/share/agent-radio/llama/` | 22 MB |
+
+About 6 GB in total. The preflight wants 9 GB free (pip builds one wheel on the way) and 8 GB RAM,
+and prints the exact `apt` line for whatever is missing; a failed preflight changes nothing at all.
+Then the catalog, the user units **started now and never enabled at boot**, a health check on
+`:4211`, `:8091` and `:19081` — against the units, not only the ports, because another process can
+hold a port and answer `/health` — and only then the page. The last step narrates one station end to
+end and prints the split: script seconds, voice seconds, audio seconds.
+
+**The one step that cannot be mindless.** `neuphonic/neutts-2e-q8-gguf` is gated: click *Agree* on
+the repo page, create a read token, `huggingface-cli login`, re-run. The installer prints exactly
+that with the URL, and exits — it does not pretend to automate the gate, and it does not fall back
+to a mirror, because an unaffiliated mirror trades a documented condition for an undocumented
+provenance.
+
+Re-running is safe: a verified file is never fetched twice, an interrupted one resumes (`curl -C -`),
+and a file whose sha256 does not match the pinned digest is **refused by name** — a server started
+on a corrupt model answers nothing, which looks like a network fault and wastes an afternoon.
+
+`./uninstall-agent.sh` removes the venv, the two models and the six units, and lists what it left
+alone (the checkout, the catalog, album art, the relay's state directory). `./run.sh` still works
+afterwards.
+
 ### Why the text engine is a native binary, not the Python binding
 
 One venv serving both engines is the obvious simplification, and it was measured rather than
@@ -200,6 +195,19 @@ serves that at RTF 0.85–0.95 (faster than realtime) even from the slow source 
 keeps the binding and the text engine gets the binary. `install-agent.sh` still tries the wheel
 first and builds from source only when the import proves it necessary, so a machine where the
 wheel works never compiles anything.
+
+## Run it as a service (Linux)
+
+```sh
+./linux/install-units.sh --dry-run     # what is ready, what is not, and why
+./linux/install-units.sh               # copy the ready ones to ~/.config/systemd/user/
+systemctl --user enable --now agent-radio-relay.service
+```
+
+User units only, no root, and the installer starts nothing — enable and start are printed for you to
+run, because that is the operator's decision and not a script's. See
+[`linux/README.md`](linux/README.md) for the launchd→systemd mapping, including the three places the
+mapping is not one-to-one.
 
 ## Catalog
 
