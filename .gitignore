@@ -47,3 +47,6 @@ art-exclusive-report.json
 models/
 venv/
 .venv/
+
+# derived per-station ICY census data: third-party station metadata, kept locally only
+measurements/artist_census_*.jsonl
