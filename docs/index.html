@@ -3246,10 +3246,30 @@ async function startMetadataPoll(){
     if(gen!==_pollGen||!current||s.id!==current.id)return;
     // Relay path when present (handles 1320 stations server-side); otherwise read
     // ICY straight from the stream, which works for roughly a third of them.
-    if(typeof relayAvailable!=='undefined' && relayAvailable){
-      try{const r=await fetch(`${RELAY}/radio/now-playing?stationId=${encodeURIComponent(s.id)}`);if(r.ok){const j=await r.json();if(gen===_pollGen&&j&&j.ok){applyMetadata(s,j);}}}
-      catch(e){}
-    } else if(_nowPlayingIdle){
+    // ORDER MATTERS, and getting it wrong cost a day.
+    // The published JSON is tried FIRST because it is same-origin and always works.
+    // The relay is only a fallback: on a hosted page the browser blocks
+    // https -> http://127.0.0.1 outright, so if the relay branch ran first it would
+    // throw into an empty catch and the JSON branch would never be reached. That is
+    // exactly what happened on the one machine where the relay happened to be running.
+    let served = false;
+    if(_nowPlayingIdle){
+      const e = _nowPlaying ? _nowPlaying[s.id] : null;
+      if(gen===_pollGen && e && (e.artist||e.title)){
+        applyMetadata(s,{artist:e.artist||null,title:e.title||null,strategy:'icy'});
+        served = true;
+      } else if(gen===_pollGen){
+        applyMetadata(s,{error:'no track published'});
+        served = true;
+      }
+    }
+    if(!served && typeof relayAvailable!=='undefined' && relayAvailable){
+      try{
+        const r=await fetch(`${RELAY}/radio/now-playing?stationId=${encodeURIComponent(s.id)}`);
+        if(r.ok){const j=await r.json();if(gen===_pollGen&&j&&j.ok){applyMetadata(s,j);served=true;}}
+      }catch(e){ /* blocked cross-origin: fall through to in-browser ICY */ }
+    }
+    if(!served) {
       // The published build ships now-playing.json, refreshed by a scheduled GitHub
       // Action that fetches ICY server-side where CORS does not apply. Reading it is
       // same-origin, so it works for every visitor - no proxy, no key, no server.
@@ -3257,10 +3277,11 @@ async function startMetadataPoll(){
       const e = _nowPlaying ? _nowPlaying[s.id] : null;
       if(gen===_pollGen && e && (e.artist||e.title)) applyMetadata(s,{artist:e.artist||null,title:e.title||null,strategy:'icy'});
       else if(gen===_pollGen) applyMetadata(s,{error:'no track published'});
-    } else if((s.streamUrl||'').startsWith('https://')){
-      const np = await readIcyCached(s);
-      if(gen===_pollGen && np && (np.artist||np.title)) applyMetadata(s,np);
-      else if(gen===_pollGen) applyMetadata(s,{error:(np&&np.error)||'unavailable'});
+      if((s.streamUrl||'').startsWith('https://')){
+        const np = await readIcyCached(s);
+        if(gen===_pollGen && np && (np.artist||np.title)) applyMetadata(s,np);
+        else if(gen===_pollGen) applyMetadata(s,{error:(np&&np.error)||'unavailable'});
+      }
     }
     if(gen!==_pollGen)return;
     const secs=(s.metadata&&s.metadata.pollSeconds)||20;
