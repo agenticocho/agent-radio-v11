@@ -3447,12 +3447,17 @@ function applyMetadataInner(s,np){
     const card = entry && entry.card;
     let el = document.getElementById('ar-card-line');
     if(!el){
-      const host = document.querySelector('section.hero');
-      if(host){
+      // Insert into the hero's TEXT COLUMN, after the track line. Appending to
+      // section.hero made it a stray grid item that rendered outside the layout, so the
+      // card had text and was invisible - the same class of bug as a working feature
+      // nobody can see.
+      const trackEl = document.getElementById('trackText');
+      if(trackEl && trackEl.parentNode){
         el = document.createElement('p');
         el.id = 'ar-card-line';
-        el.style.cssText = 'margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted,#9aa3ad);max-width:62ch';
-        host.appendChild(el);
+        el.style.cssText = 'margin:8px 0 0;font-size:13px;line-height:1.55;'
+          + 'color:var(--muted,#9aa3ad);max-width:64ch;font-style:italic';
+        trackEl.parentNode.insertBefore(el, trackEl.nextSibling);
       }
     }
     if(el){
