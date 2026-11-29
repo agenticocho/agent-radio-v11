@@ -1,0 +1,1073 @@
+{
+ "regions": {
+  "rheinland-pfalz|germany": [
+   49.9532,
+   7.3106
+  ],
+  "prague|czechia": [
+   50.0875,
+   14.4213
+  ],
+  "california|the united states of america": [
+   36.7015,
+   -118.756
+  ],
+  "tunis|tunisia": [
+   36.8179,
+   10.2127
+  ],
+  "pennsylvania|the united states of america": [
+   40.97,
+   -77.7279
+  ],
+  "kiev|ukraine": [
+   50.1786,
+   30.4925
+  ],
+  "moscow|the russian federation": [
+   55.6256,
+   37.6064
+  ],
+  "île-de-france|france": [
+   48.6443,
+   2.7538
+  ],
+  "london|the united kingdom of great britain and northern ireland": [
+   51.5074,
+   -0.1278
+  ],
+  "minnesota|the united states of america": [
+   45.9897,
+   -94.6113
+  ],
+  "virginia|the united states of america": [
+   37.1232,
+   -78.4928
+  ],
+  "saint-petersburg|the russian federation": [
+   59.9607,
+   30.1587
+  ],
+  "florida|the united states of america": [
+   27.7568,
+   -81.464
+  ],
+  "krakow|poland": [
+   50.0619,
+   19.9369
+  ],
+  "ohio|the united states of america": [
+   40.2254,
+   -82.6881
+  ],
+  "new york|the united states of america": [
+   40.7127,
+   -74.006
+  ],
+  "tehran|islamic republic of iran": [
+   35.6893,
+   51.3896
+  ],
+  "kyiv|ukraine": [
+   50.1786,
+   30.4925
+  ],
+  "lazio|italy": [
+   41.9802,
+   12.7668
+  ],
+  "washington|the united states of america": [
+   47.2868,
+   -120.2126
+  ],
+  "lombardia|italy": [
+   45.5704,
+   9.7733
+  ],
+  "ibiza|spain": [
+   38.9101,
+   1.4305
+  ],
+  "sousse|tunisia": [
+   35.894,
+   10.3978
+  ],
+  "alger|algeria": [
+   36.7002,
+   3.0292
+  ],
+  "kansas|the united states of america": [
+   38.2731,
+   -98.5822
+  ],
+  "minsk|belarus": [
+   53.9025,
+   27.5618
+  ],
+  "bavaria|germany": [
+   48.9468,
+   11.4039
+  ],
+  "são paulo|brazil": [
+   -23.5507,
+   -46.6334
+  ],
+  "north rhine-westphalia|germany": [
+   51.4789,
+   7.5544
+  ],
+  "kolkata|india": [
+   22.5726,
+   88.3639
+  ],
+  "málaga|spain": [
+   36.7648,
+   -4.4422
+  ],
+  "schleswig-holstein|germany": [
+   54.1854,
+   9.822
+  ],
+  "texas|the united states of america": [
+   31.2639,
+   -98.5456
+  ],
+  "west bengal|india": [
+   22.9965,
+   87.6856
+  ],
+  "veneto|italy": [
+   45.6477,
+   11.8665
+  ],
+  "bern|switzerland": [
+   46.9485,
+   7.4522
+  ],
+  "madrid|spain": [
+   40.4168,
+   -3.7035
+  ],
+  "nottinghamshire|the united kingdom of great britain and northern ireland": [
+   53.1459,
+   -1.0215
+  ],
+  "baden-württemberg|germany": [
+   48.5378,
+   9.0412
+  ],
+  "москва|the russian federation": [
+   55.6256,
+   37.6064
+  ],
+  "cairo|egypt": [
+   30.0333,
+   31.5622
+  ],
+  "pernambuco|brazil": [
+   -8.4116,
+   -37.592
+  ],
+  "tizi-ouzou|algeria": [
+   36.7138,
+   4.0494
+  ],
+  "camden|the united kingdom of great britain and northern ireland": [
+   51.5428,
+   -0.1625
+  ],
+  "barcelona|spain": [
+   41.3826,
+   2.1771
+  ],
+  "bogotá|colombia": [
+   4.6534,
+   -74.0836
+  ],
+  "gujarat|india": [
+   22.385,
+   71.7453
+  ],
+  "grad zagreb|croatia": [
+   45.8131,
+   15.9773
+  ],
+  "lisbon|portugal": [
+   38.7078,
+   -9.1366
+  ],
+  "rio de janeiro|brazil": [
+   -22.9382,
+   -43.4638
+  ],
+  "jakarta|indonesia": [
+   -6.1754,
+   106.8272
+  ],
+  "sisačko-moslavačka županija|croatia": [
+   45.3982,
+   16.4955
+  ],
+  "ciudad de méxico|mexico": [
+   19.3208,
+   -99.1515
+  ],
+  "sofia|bulgaria": [
+   42.6977,
+   23.3217
+  ],
+  "wieliczka|poland": [
+   49.9824,
+   20.0602
+  ],
+  "milano|italy": [
+   45.4642,
+   9.1896
+  ],
+  "semey|kazakhstan": [
+   50.4044,
+   80.2497
+  ],
+  "belgrade|serbia": [
+   44.8153,
+   20.4457
+  ],
+  "berlin|germany": [
+   52.5174,
+   13.3951
+  ],
+  "dhaka|bangladesh": [
+   23.9456,
+   90.2526
+  ],
+  "casablanca|morocco": [
+   33.5945,
+   -7.62
+  ],
+  "england|the united kingdom of great britain and northern ireland": [
+   52.531,
+   -1.2649
+  ],
+  "sfax|tunisia": [
+   34.7232,
+   10.3358
+  ],
+  "jawa timur|indonesia": [
+   -7.6977,
+   112.4914
+  ],
+  "budapest|hungary": [
+   47.4818,
+   19.1449
+  ],
+  "menorca|spain": [
+   39.9493,
+   4.05
+  ],
+  "riyadh|saudi arabia": [
+   23.3333,
+   45.3333
+  ],
+  "montana|the united states of america": [
+   47.3753,
+   -109.6388
+  ],
+  "mexico city|mexico": [
+   19.3208,
+   -99.1515
+  ],
+  "quebec|canada": [
+   52.4761,
+   -71.8259
+  ],
+  "rivne|ukraine": [
+   51.2074,
+   26.5208
+  ],
+  "surrey|the united kingdom of great britain and northern ireland": [
+   51.2715,
+   -0.3415
+  ],
+  "yogyakarta|indonesia": [
+   -7.7953,
+   110.3673
+  ],
+  "warszawa|poland": [
+   52.2334,
+   21.0711
+  ],
+  "campania|italy": [
+   40.8607,
+   14.844
+  ],
+  "lviv|ukraine": [
+   49.842,
+   24.0316
+  ],
+  "medellin|colombia": [
+   6.2697,
+   -75.6026
+  ],
+  "punjab|pakistan": [
+   31,
+   72
+  ],
+  "victoria|australia": [
+   -36.5986,
+   144.678
+  ],
+  "la habana|cuba": [
+   23.1598,
+   -82.3479
+  ],
+  "zagreb|croatia": [
+   45.8131,
+   15.9773
+  ],
+  "distrito federal|mexico": [
+   19.3208,
+   -99.1515
+  ],
+  "bogota d.c.|colombia": [
+   4.2835,
+   -74.1754
+  ],
+  "antioquia|colombia": [
+   7,
+   -75.5
+  ],
+  "hessen|germany": [
+   50.6081,
+   9.0285
+  ],
+  "buenos aires|argentina": [
+   -34.6096,
+   -58.3888
+  ],
+  "szczecin|poland": [
+   53.4298,
+   14.5929
+  ],
+  "tegucigalpa|honduras": [
+   14.1058,
+   -87.2047
+  ],
+  "tamil nadu|india": [
+   11.3324,
+   78.6099
+  ],
+  "bagmati|nepal": [
+   27.7183,
+   85.5378
+  ],
+  "ca|the united states of america": [
+   36.7015,
+   -118.756
+  ],
+  "ontario|canada": [
+   50.0007,
+   -86.001
+  ],
+  "wallonia|belgium": [
+   50.3155,
+   5.0098
+  ],
+  "haifa|israel": [
+   32.8191,
+   34.9984
+  ],
+  "mazowieckie|poland": [
+   52.5462,
+   21.2073
+  ],
+  "kigali|rwanda": [
+   -1.9534,
+   30.114
+  ],
+  "małopolska|poland": [
+   49.791,
+   20.3794
+  ],
+  "delhi|india": [
+   28.6665,
+   77.217
+  ],
+  "missouri|the united states of america": [
+   38.7605,
+   -92.5618
+  ],
+  "provence-alpes-côte d'azur|france": [
+   44.0581,
+   6.0639
+  ],
+  "solo|indonesia": [
+   -7.5692,
+   110.8284
+  ],
+  "michigan|the united states of america": [
+   43.6212,
+   -84.6824
+  ],
+  "nuevo león|mexico": [
+   26.2384,
+   -99.8873
+  ],
+  "kingston|jamaica": [
+   17.9693,
+   -76.7652
+  ],
+  "niedersachsen|germany": [
+   52.8399,
+   9.076
+  ],
+  "gdansk|poland": [
+   54.4288,
+   18.7983
+  ],
+  "montevideo|uruguay": [
+   -34.9059,
+   -56.1913
+  ],
+  "hamburg|germany": [
+   53.5502,
+   10.0013
+  ],
+  "zabrze|poland": [
+   50.3143,
+   18.7816
+  ],
+  "liguria|italy": [
+   44.4778,
+   8.7026
+  ],
+  "centralna srbija|serbia": [
+   43.8683,
+   21.0493
+  ],
+  "andhra pradesh|india": [
+   15.9241,
+   80.1864
+  ],
+  "hajdú-bihar|hungary": [
+   47.4408,
+   21.4752
+  ],
+  "antofagasta|chile": [
+   -23.6464,
+   -70.398
+  ],
+  "beirut|lebanon": [
+   33.8884,
+   35.5008
+  ],
+  "bayern|germany": [
+   48.9468,
+   11.4039
+  ],
+  "france|france": [
+   50.1025,
+   2.7248
+  ],
+  "bangkok|thailand": [
+   13.7525,
+   100.4935
+  ],
+  "illinois|the united states of america": [
+   40.0797,
+   -89.4337
+  ],
+  "cochabamba|bolivia": [
+   -17.4012,
+   -66.1676
+  ],
+  "istanbul|türkiye": [
+   41.0707,
+   29.0509
+  ],
+  "northern province|sri lanka": [
+   9.28,
+   80.2828
+  ],
+  "santiago|chile": [
+   -33.4378,
+   -70.6506
+  ],
+  "porto|portugal": [
+   41.1502,
+   -8.6103
+  ],
+  "jawa tengah|indonesia": [
+   -7.3032,
+   110.0044
+  ],
+  "barreiras|brazil": [
+   -12.144,
+   -44.9967
+  ],
+  "lower saxony|germany": [
+   52.8399,
+   9.076
+  ],
+  "gauteng|south africa": [
+   -25.9363,
+   28.0813
+  ],
+  "havana|cuba": [
+   23.1598,
+   -82.3479
+  ],
+  "andalucía|spain": [
+   37.34,
+   -4.5812
+  ],
+  "manila|the philippines": [
+   14.5904,
+   120.9804
+  ],
+  "lusaka|zambia": [
+   -15.3576,
+   29.1653
+  ],
+  "managua|nicaragua": [
+   12.11,
+   -86.25
+  ],
+  "sindh|pakistan": [
+   25.5,
+   69
+  ],
+  "tel aviv|israel": [
+   32.0853,
+   34.7818
+  ],
+  "north rhine westphalia|germany": [
+   51.4789,
+   7.5544
+  ],
+  "auckland|new zealand": [
+   -36.5413,
+   174.5506
+  ],
+  "toronto|canada": [
+   43.6535,
+   -79.3839
+  ],
+  "san salvador|el salvador": [
+   13.6976,
+   -89.1912
+  ],
+  "baku|azerbaijan": [
+   40.3756,
+   49.8328
+  ],
+  "leiria|portugal": [
+   39.7438,
+   -8.8071
+  ],
+  "nrw|germany": [
+   51.4789,
+   7.5544
+  ],
+  "normandie|france": [
+   49.0678,
+   0.3139
+  ],
+  "splitsko dalmatinska|croatia": [
+   43.5003,
+   16.8156
+  ],
+  "tennessee|the united states of america": [
+   35.773,
+   -86.282
+  ],
+  "atlántico|colombia": [
+   10.6773,
+   -74.9719
+  ],
+  "bucuresti|romania": [
+   44.4361,
+   26.1027
+  ],
+  "mumbai|india": [
+   19.055,
+   72.8692
+  ],
+  "athens|greece": [
+   37.9756,
+   23.7348
+  ],
+  "tunis تونس|tunisia": [
+   36.8002,
+   10.1858
+  ],
+  "cheboksary|the russian federation": [
+   56.14,
+   47.2481
+  ],
+  "world|spain": [
+   40.1134,
+   0.1523
+  ],
+  "sabratha|libya": [
+   32.7885,
+   12.4913
+  ],
+  "patra|greece": [
+   38.2462,
+   21.7351
+  ]
+ },
+ "countries": {
+  "hungary": [
+   47.1818,
+   19.5061
+  ],
+  "the united kingdom of great britain and northern ireland": [
+   54.7024,
+   -3.2766
+  ],
+  "france": [
+   46.6034,
+   1.8883
+  ],
+  "islamic republic of iran": [
+   32.6475,
+   54.5644
+  ],
+  "poland": [
+   52.2159,
+   19.1344
+  ],
+  "the russian federation": [
+   64.6863,
+   97.7453
+  ],
+  "the united states of america": [
+   39.7837,
+   -100.4459
+  ],
+  "spain": [
+   39.3261,
+   -4.838
+  ],
+  "india": [
+   22.3511,
+   78.6677
+  ],
+  "ukraine": [
+   49.4872,
+   31.2718
+  ],
+  "italy": [
+   42.6384,
+   12.6743
+  ],
+  "tunisia": [
+   33.8439,
+   9.4001
+  ],
+  "türkiye": [
+   39.2941,
+   35.2317
+  ],
+  "romania": [
+   45.9852,
+   24.6859
+  ],
+  "germany": [
+   51.1638,
+   10.4478
+  ],
+  "yemen": [
+   16.3471,
+   47.8915
+  ],
+  "algeria": [
+   36.7002,
+   3.0292
+  ],
+  "uzbekistan": [
+   41.3237,
+   63.9528
+  ],
+  "czechia": [
+   49.7439,
+   15.3381
+  ],
+  "belarus": [
+   53.4251,
+   27.6971
+  ],
+  "colombia": [
+   4.0999,
+   -72.9088
+  ],
+  "bangladesh": [
+   24.4769,
+   90.2934
+  ],
+  "switzerland": [
+   46.7986,
+   8.232
+  ],
+  "the netherlands": [
+   52.2435,
+   5.6343
+  ],
+  "uganda": [
+   1.5334,
+   32.2167
+  ],
+  "malaysia": [
+   4.5694,
+   102.2657
+  ],
+  "azerbaijan": [
+   40.3936,
+   47.7873
+  ],
+  "egypt": [
+   26.254,
+   29.2675
+  ],
+  "the democratic republic of the congo": [
+   -2.9814,
+   23.8223
+  ],
+  "brazil": [
+   -10.3333,
+   -53.2
+  ],
+  "mexico": [
+   23.6585,
+   -102.0077
+  ],
+  "united republic of tanzania": [
+   -6.5247,
+   35.7878
+  ],
+  "morocco": [
+   31.1728,
+   -7.3362
+  ],
+  "the united arab emirates": [
+   24.0002,
+   53.9995
+  ],
+  "pakistan": [
+   30.3308,
+   71.2475
+  ],
+  "portugal": [
+   39.6622,
+   -8.1354
+  ],
+  "slovakia": [
+   48.7412,
+   19.4529
+  ],
+  "afghanistan": [
+   33.768,
+   66.2385
+  ],
+  "malawi": [
+   -13.2687,
+   33.9302
+  ],
+  "serbia": [
+   44.1534,
+   20.5514
+  ],
+  "greece": [
+   38.9954,
+   21.9877
+  ],
+  "thailand": [
+   14.8972,
+   100.8327
+  ],
+  "indonesia": [
+   -2.4834,
+   117.8903
+  ],
+  "australia": [
+   -24.7761,
+   134.755
+  ],
+  "china": [
+   34.5412,
+   108.9237
+  ],
+  "mozambique": [
+   -19.3022,
+   34.9145
+  ],
+  "nepal": [
+   28.378,
+   84
+  ],
+  "the faroe islands": [
+   62.0282,
+   -6.8819
+  ],
+  "lebanon": [
+   33.8751,
+   35.8434
+  ],
+  "bulgaria": [
+   42.6074,
+   25.4857
+  ],
+  "slovenia": [
+   46.1199,
+   14.8153
+  ],
+  "croatia": [
+   45.3658,
+   15.6575
+  ],
+  "ireland": [
+   52.8652,
+   -7.9795
+  ],
+  "peru": [
+   -6.87,
+   -75.0459
+  ],
+  "the dominican republic": [
+   19.0974,
+   -70.3028
+  ],
+  "madagascar": [
+   -18.925,
+   46.4416
+  ],
+  "japan": [
+   36.5748,
+   139.2394
+  ],
+  "guatemala": [
+   15.5856,
+   -90.3458
+  ],
+  "togo": [
+   8.78,
+   1.02
+  ],
+  "belgium": [
+   50.6403,
+   4.6667
+  ],
+  "hong kong": [
+   22.3492,
+   114.1858
+  ],
+  "israel": [
+   30.8124,
+   34.8595
+  ],
+  "syrian arab republic": [
+   34.6402,
+   39.0494
+  ],
+  "south africa": [
+   -28.8166,
+   24.9916
+  ],
+  "chile": [
+   -31.7613,
+   -71.3188
+  ],
+  "libya": [
+   26.8234,
+   18.1237
+  ],
+  "antigua and barbuda": [
+   17.2235,
+   -61.9555
+  ],
+  "argentina": [
+   -34.9965,
+   -64.9673
+  ],
+  "monaco": [
+   43.7323,
+   7.4277
+  ],
+  "cameroon": [
+   4.6126,
+   13.1536
+  ],
+  "lithuania": [
+   55.35,
+   23.75
+  ],
+  "ethiopia": [
+   10.2117,
+   38.6521
+  ],
+  "vietnam": [
+   15.9267,
+   107.9651
+  ],
+  "senegal": [
+   14.4751,
+   -14.453
+  ],
+  "the philippines": [
+   12.7503,
+   122.7312
+  ],
+  "sri lanka": [
+   7.5555,
+   80.7138
+  ],
+  "latvia": [
+   56.8406,
+   24.7538
+  ],
+  "bosnia and herzegovina": [
+   44.3053,
+   17.5961
+  ],
+  "cambodia": [
+   12.5433,
+   104.8145
+  ],
+  "nigeria": [
+   9.6,
+   8
+  ],
+  "myanmar": [
+   17.175,
+   96
+  ],
+  "jordan": [
+   31.1667,
+   36.9416
+  ],
+  "kenya": [
+   1.442,
+   38.4314
+  ],
+  "georgia": [
+   32.3294,
+   -83.1137
+  ],
+  "saudi arabia": [
+   25.6243,
+   42.3528
+  ],
+  "albania": [
+   41.1349,
+   20.0518
+  ],
+  "armenia": [
+   40.7696,
+   44.6737
+  ],
+  "honduras": [
+   15.2572,
+   -86.0755
+  ],
+  "kazakhstan": [
+   48.1013,
+   66.7781
+  ],
+  "rwanda": [
+   -2.0002,
+   30.0004
+  ],
+  "taiwan, republic of china": [
+   23.9739,
+   120.982
+  ],
+  "norway": [
+   61.1529,
+   8.7877
+  ],
+  "finland": [
+   63.2468,
+   25.9209
+  ],
+  "new zealand": [
+   -41.5001,
+   172.8344
+  ],
+  "uruguay": [
+   -32.8756,
+   -56.0202
+  ],
+  "united kingdom": [
+   54.7024,
+   -3.2766
+  ],
+  "denmark": [
+   55.6702,
+   10.3333
+  ],
+  "canada": [
+   61.0667,
+   -107.9917
+  ],
+  "cuba": [
+   23.0131,
+   -80.8329
+  ],
+  "jamaica": [
+   18.1851,
+   -77.3948
+  ],
+  "state of palestine": [
+   31.5198,
+   35.0495
+  ],
+  "bolivia": [
+   -17.0569,
+   -64.9912
+  ],
+  "zambia": [
+   -14.5189,
+   27.559
+  ],
+  "nicaragua": [
+   12.3506,
+   -85.7841
+  ],
+  "paraguay": [
+   -23.3166,
+   -58.1693
+  ],
+  "el salvador": [
+   13.8,
+   -88.9141
+  ]
+ },
+ "failed": {
+  "new york ny|the united states of america": "wrong type (apartments)",
+  "istanbul bagcılar|türkiye": "wrong type (fuel)",
+  "kolkata mumbai|india": "wrong type (restaurant)",
+  "santos, sao paulo (brazil)|brazil": "wrong type (station)",
+  "kefalonia|greece": "wrong type (island)",
+  "key west florida|the united states of america": "wrong type (courthouse)",
+  "kwangtung|china": "wrong type (museum)",
+  "aac|the united kingdom of great britain and northern ireland": "wrong type (company)",
+  "novosyolky|ukraine": "no match",
+  "hellas|greece": "wrong type (library)",
+  "isle of man|the united kingdom of great britain and northern ireland": "wrong type (hamlet)",
+  "vilniaus m.|lithuania": "wrong type (library)",
+  "klaipėdos m.|lithuania": "wrong type (yes)",
+  "tripolitania|libya": "wrong type (civil)",
+  "sao paulo (brazil)|brazil": "wrong type (musical_instrument)",
+  "kwangsi|china": "no match",
+  "west bank|state of palestine": "wrong type (disputed)",
+  "north west|the united kingdom of great britain and northern ireland": "wrong type (house)",
+  "estoril|portugal": "wrong type (historic)",
+  "lambare paraguay|paraguay": "wrong type (place_of_worship)",
+  "lima peru|peru": "wrong type (residential)",
+  "san francisco ca|the united states of america": "wrong type (courthouse)",
+  "coted ivoire": "no match"
+ },
+ "generated": "2026-11-29T20:36:41.977Z",
+ "note": "Offline geocoding of distinct region+country and country keys via Nominatim. Coordinates only - no third-party bulk data is redistributed."
+}

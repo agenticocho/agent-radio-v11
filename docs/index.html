@@ -1926,7 +1926,7 @@ const STATIC_STREAMS = true;
 // Probed once at boot. Relay present -> every station plays and the http-only badges
 // disappear. Absent -> degrade to the 514 direct https streams and say which are
 // scheme-limited.
-/* build stamp removed: the tab says Agent Radio, not Agent Radio <date> */
+const AR_BUILD = '2026-11-29T18:40Z';
 // Live analysis needs readable audio samples, which needs CORS. Asking for CORS stops
 // stations that do not answer it from playing - measured 3 of 6 failing - so this is a
 // preference, persisted, defaulting OFF: sound first.
@@ -1944,6 +1944,49 @@ let _nowPlayingIdle = false;
 // produced by tools/probe-streams.mjs:
 //   recovered  the station serves the same stream over https -> playable here
 //   dead       it did not answer -> say so instead of letting someone click a dud
+let _geoTable = null;
+// ── broadcast origin ────────────────────────────────────────────────────────
+// The map, Leaflet and the Esri satellite tiles are all already in the page and need no
+// key. What a static host lacks is the coordinate step the relay performs at runtime, so
+// the served catalogue has resolvedLat on none of its 1,320 stations and nothing plots.
+//
+// geo.json carries offline-geocoded centres for distinct region+country and country keys
+// (tools/build-geo.mjs). Precision is labelled honestly per station:
+//   exact   - the catalogue's own latitude/longitude
+//   region  - the region centre (approximate)
+//   country - the country centre (approximate)
+// markerStyle already draws exact as a solid teal ring and approximations as a dashed
+// amber ring, so the map states its own precision without extra legend.
+async function loadGeo(){
+  try{
+    const r = await fetch('geo.json?v=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    _geoTable = await r.json();
+  }catch(e){ _geoTable = null; }
+}
+function applyGeo(){
+  if(!_geoTable) return 0;
+  const norm = v => String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+  let mapped = 0;
+  for(const s of STATIONS){
+    if(s.latitude!=null && s.longitude!=null){
+      s.resolvedLat = +s.latitude; s.resolvedLon = +s.longitude; s.locationTier = 'exact';
+      mapped++; continue;
+    }
+    const region = norm(s.region), country = norm(s.country);
+    if(region && country && _geoTable.regions && _geoTable.regions[region+'|'+country]){
+      const c = _geoTable.regions[region+'|'+country];
+      s.resolvedLat = c[0]; s.resolvedLon = c[1]; s.locationTier = 'region';
+      mapped++; continue;
+    }
+    if(country && _geoTable.countries && _geoTable.countries[country]){
+      const c = _geoTable.countries[country];
+      s.resolvedLat = c[0]; s.resolvedLon = c[1]; s.locationTier = 'country';
+      mapped++; continue;
+    }
+  }
+  return mapped;
+}
 let _artOrigins = null;
 // Artwork source URLs. No third-party image ships in this repo (album-art ruling); the
 // page loads each station's artwork from the broadcaster at view time instead.
@@ -3888,6 +3931,8 @@ async function loadCatalogInternal(){
   await probeLocalRelay();
   await loadNowPlaying();
   await loadArtOrigins();          // artwork source URLs
+  await loadGeo();                 // broadcast-origin coordinates
+  applyGeo();
   await loadStreamOverrides();     // https recoveries + dead marks
   applyStreamOverrides();
   augmentSearchWithCharacter();    // search by key/tempo/brightness, not just genre
@@ -3903,7 +3948,7 @@ async function loadCatalogInternal(){
       if(s) select(s.id, false);
     }
   }catch(e){}
-  try{ if(!document.title.includes(String.fromCharCode(9834))) document.title = 'Agent Radio'; }catch(e){}
+  try{ if(!document.title.includes(String.fromCharCode(9834))) document.title = 'Agent Radio ' + AR_BUILD; }catch(e){}
   startMetadataPoll();
 }
 
