@@ -2900,8 +2900,12 @@ function syncMobileView(){
     }
   }catch(e){}
 }
-// registered after the handler above, so `view` is already updated when this runs
-document.body.addEventListener('click', syncMobileView);
+// CAPTURE phase, deferred. Capture runs before any handler and survives
+// stopPropagation - the favourites heart stops propagation, so a bubble-phase listener
+// never fired for it and the count badge stayed stale until the next unrelated click.
+// Deferring to a macrotask means `view` and `favorites` are already updated by the time
+// this reads them, whichever handler changed them.
+document.body.addEventListener('click', () => setTimeout(syncMobileView, 0), true);
 initFavoriteReorder();
 let _searchTimer=null;
 $('#search').oninput=()=>{clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>{filterCache.result=null;renderVisible()},160)};
