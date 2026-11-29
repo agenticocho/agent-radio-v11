@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:18183 http://localhost:18183 http://127.0.0.1:8081 http://127.0.0.1:8090 http://127.0.0.1:8091 http://127.0.0.1:19081 https://musicbrainz.org https://coverartarchive.org https://www.wikidata.org https://*.wikipedia.org https://archive.org https://*.archive.org; img-src 'self' data: https: https://upload.wikimedia.org https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob: https: http://127.0.0.1:18183 http://localhost:18183; object-src 'none'; frame-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://127.0.0.1:18183 http://localhost:18183 http://127.0.0.1:8081 http://127.0.0.1:8090 http://127.0.0.1:8091 http://127.0.0.1:19081 https://musicbrainz.org https://coverartarchive.org https://www.wikidata.org https://*.wikipedia.org https://archive.org https://*.archive.org; img-src 'self' data: https: https://upload.wikimedia.org https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob: https: http://127.0.0.1:18183 http://localhost:18183; object-src 'none'; frame-src 'none';">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent Radio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23050708' stroke='%2356e39f' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2356e39f'/%3E%3C/svg%3E">
@@ -3136,15 +3136,101 @@ async function retryNowPlaying(){
 // ── Relay: single-chain metadata poll with generation guard ──────────────────
 let _pollTimer=null, _pollGen=0;
 function stopPoll(){_pollGen++;if(_pollTimer){clearTimeout(_pollTimer);_pollTimer=null}}
+// ── ICY metadata, client-side (2026-11-29) ─────────────────────────────────
+// Streams embed the current track as ICY metadata inside the audio itself:
+// `icy-metaint` says how many audio bytes come before a length byte, then
+// length*16 bytes of "StreamTitle='Artist - Title';". Reading it needs no API key
+// and no server - but it does need CORS, and only about a third of stations send
+// it, so failure is normal and must be silent rather than repeated.
+const _icyCache = new Map();   // stationId -> {at, np, corsBlocked}
+
+function parseStreamTitle(raw){
+  // StreamTitle='Artist - Title';   (station may also send just the title)
+  const m = /StreamTitle\s*=\s*'([^']*)'/.exec(raw) || /StreamTitle\s*=\s*"([^"]*)"/.exec(raw);
+  if (!m) return null;
+  const v = m[1].trim();
+  if (!v) return null;
+  const parts = v.split(' - ');
+  if (parts.length >= 2) {
+    const artist = parts.shift().trim();
+    const title = parts.join(' - ').trim();
+    if (artist && title) return {artist, title, strategy:'icy'};
+  }
+  return {title: v, strategy:'icy'};
+}
+
+async function readIcyOnce(url, timeoutMs = 6000){
+  const ctl = new AbortController();
+  const timer = setTimeout(()=>ctl.abort(), timeoutMs);
+  try{
+    const resp = await fetch(url, {
+      signal: ctl.signal,
+      cache: 'no-store',
+      // Icy-MetaData is not a CORS-safelisted header, so this triggers a preflight.
+      // Stations that do not allow it simply fail - caught below.
+      headers: {'Icy-MetaData':'1'},
+      redirect: 'follow'
+    });
+    if (!resp.ok || !resp.body) return {error:'unavailable'};
+    const metaint = parseInt(resp.headers.get('icy-metaint') || '0', 10);
+    if (!metaint) return {error:'no icy-metaint'};
+
+    const reader = resp.body.getReader();
+    let buf = new Uint8Array(0), seen = 0;
+    const want = metaint + 4080;   // audio block + max metadata block
+    try{
+      while (seen < want){
+        const {value, done} = await reader.read();
+        if (done) break;
+        const merged = new Uint8Array(buf.length + value.length);
+        merged.set(buf); merged.set(value, buf.length);
+        buf = merged; seen = buf.length;
+      }
+    } finally { try{ ctl.abort(); }catch(e){} try{ reader.cancel(); }catch(e){} }
+
+    if (buf.length <= metaint) return {error:'short read'};
+    const lenByte = buf[metaint];
+    const metaLen = lenByte * 16;
+    if (!metaLen) return {error:'empty metadata block'};
+    const end = Math.min(metaint + 1 + metaLen, buf.length);
+    const raw = new TextDecoder('utf-8', {fatal:false})
+                  .decode(buf.subarray(metaint + 1, end)).replace(/\0+$/,'');
+    const np = parseStreamTitle(raw);
+    return np || {error:'no StreamTitle'};
+  } catch(e){
+    return {error: e.name === 'AbortError' ? 'timeout' : (String(e.message||'').includes('CORS') ? 'cors' : 'unavailable')};
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function readIcyCached(station){
+  const hit = _icyCache.get(station.id);
+  const now = Date.now();
+  if (hit && now - hit.at < 20000) return hit.np;         // positive: 20s
+  if (hit && hit.np && hit.np.corsBlocked && now - hit.at < 300000) return hit.np;  // CORS: 5min
+  const np = await readIcyOnce(station.streamUrl);
+  _icyCache.set(station.id, {at: now, np});
+  return np;
+}
+
 async function startMetadataPoll(){
   stopPoll();const gen=_pollGen;const s=current;
   const tick=async()=>{
     if(gen!==_pollGen||!current||s.id!==current.id)return;
-    try{const r=await fetch(`${RELAY}/radio/now-playing?stationId=${encodeURIComponent(s.id)}`);if(r.ok){const j=await r.json();if(gen===_pollGen&&j&&j.ok)applyMetadata(s,j)}}
-    catch(e){}
+    // Relay path when present (handles 1320 stations server-side); otherwise read
+    // ICY straight from the stream, which works for roughly a third of them.
+    if(typeof relayAvailable!=='undefined' && relayAvailable){
+      try{const r=await fetch(`${RELAY}/radio/now-playing?stationId=${encodeURIComponent(s.id)}`);if(r.ok){const j=await r.json();if(gen===_pollGen&&j&&j.ok){applyMetadata(s,j);}}}
+      catch(e){}
+    } else if((s.streamUrl||'').startsWith('https://')){
+      const np = await readIcyCached(s);
+      if(gen===_pollGen && np && (np.artist||np.title)) applyMetadata(s,np);
+      else if(gen===_pollGen) applyMetadata(s,{error:(np&&np.error)||'unavailable'});
+    }
     if(gen!==_pollGen)return;
     const secs=(s.metadata&&s.metadata.pollSeconds)||20;
-    _pollTimer=setTimeout(tick,Math.max(8,secs)*1000);
+    _pollTimer=setTimeout(tick,Math.max(15,secs)*1000);
   };
   tick();
 }
