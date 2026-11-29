@@ -43,7 +43,7 @@ aa242be260e5e682e002d81ee92943735b86fe82e13ea7f7836ae0b5bbf9abbf  ./linux/system
 1c47fe7b92e21df9904b1e0a554514c0baff3c59257574cc9abc5764500a8647  ./linux/systemd/agent-radio-runtime-controller.service
 3f5023e6e823a66b5b75e3dd65cc3d8768224abf8c0cff7b8bd35b7032db1c9c  ./linux/systemd/agent-radio-runtime-controller.timer
 10ca34ddb669812a685c917ed6f4ef5839b1d7e86424077c5ede35f64944e657  ./linux/systemd/agent-radio-tts-warmup.service
-3860a98adae35125f67146d529b13e921e7ea2415d3f6b6cd96f74803231a404  ./linux/systemd/agent-radio-tts.service
+90b57404baa81749747ada218758d45684b5d0a6365359344fcb369fded376f5  ./linux/systemd/agent-radio-tts.service
 92a472f9c2e224d3be578cde689a19c670a0bd9d55b9226bf7376b1430bbd391  ./linux/tts-server/README.md
 cc74a36faafa20a7335991b6be7ddb96dc3e812346eae1ac60aa3a8eb1dbe0b1  ./linux/tts-server/agent-radio-tts-server
 38db74dff1b519f0346403dc3dd8701e65698070d9337dfa780b18103bbb90fe  ./linux/tts-server/agent-radio-tts-server.py

@@ -1,21 +1,25 @@
 [Unit]
 # Agent Radio voice server — the Linux counterpart of com.ocho.agent-radio.tts.
 #
-# STATUS ON THE MAC (peer-measured 2026-11-29T00:15Z, Jarvis): running —
-#   GET 127.0.0.1:8091/health -> http 200, status ok, model qwen3-tts-clone.
-# The earlier exit 1 was narration_server.py defaulting --clone-model to a 1.7B bf16
-# checkpoint that had never been downloaded, while the offline cache held the recommended
-# 0.6B-Base-6bit; the default was repointed at the local snapshot. Note for any repeat
-# reading: `launchctl list`'s second column is the LAST exit status, so a -15 there is the
-# SIGTERM a restart sent, not a current failure — a live pid plus a 200 on /health is the
-# measurement, the list column is history.
+# STATUS ON THE MAC — HISTORICAL READING, SUPERSEDED THE SAME DAY. At 2026-11-29T00:15Z
+# Jarvis measured GET 127.0.0.1:8091/health -> http 200, status ok, model qwen3-tts-clone;
+# at 02:16Z he retracted the clone backend as moot — the Mac narration engine is reverted
+# to NeuTTS-2E (four fixed speakers, seven discrete emotion tokens, no clone backend and no
+# instruction channel). Do not present the qwen3-tts-clone line as present state.
+# The exit 1 behind that first reading was narration_server.py defaulting --clone-model to
+# a 1.7B bf16 checkpoint that had never been downloaded, while the offline cache held the
+# recommended 0.6B-Base-6bit; the default was repointed at the local snapshot. Note for any
+# repeat reading: `launchctl list`'s second column is the LAST exit status, so a -15 there
+# is the SIGTERM a restart sent, not a current failure — a live pid plus a 200 on /health is
+# the measurement, the list column is history.
 #
 # STATUS ON LINUX: runnable, on a different engine. The Mac's narration backends load
 # through mlx_audio (Apple Silicon only), so this host does not mirror them: it runs
 # Kokoro-82M exported to int8 ONNX under onnxruntime, with espeak-ng bundled by
 # espeakng-loader. No PyTorch, no CUDA wheel, no GPU. Measured on this box 2026-11-29:
 # load 0.31 s, RTF 0.24 ± 0.01 across five texts (worst 0.249), 92.3 MB model + 28.2 MB
-# voices on disk, Apache-2.0 weights and an MIT runtime.
+# voices on disk, Apache-2.0 weights and an MIT runtime. Re-measured on this box
+# 2026-11-29T02:27Z by the cron Chair with `--check`: load_s=0.297, rtf_last=0.285, exit 0.
 #
 # The engine does not stream: create_stream() yielded exactly one chunk on 17, 64 and
 # 218-character texts, first_chunk == total every time. The server is therefore
