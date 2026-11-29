@@ -3307,6 +3307,13 @@ function applyMetadataInner(s,np){
   else if (np.title) line=np.title;
   s._metaSource=src;
   $('#trackText').textContent=line;$('#sideTrack').textContent=line;$('#nowTrack').textContent=line;
+  // Also the tab title: visible no matter where the page is scrolled or how narrow the
+  // window is, which is the one place a layout difference cannot hide it.
+  try{
+    document.title = (np && (np.artist||np.title))
+      ? `\u266a ${[np.artist,np.title].filter(Boolean).join(' \u2014 ')} \u00b7 ${s.name}`
+      : `\ud83d\udc34 ${s.name} \u00b7 Agent Radio`;
+  }catch(e){}
   // ── v8: dynamic track artwork (5-tier fallback chain) ──
   if (np.artwork){                       // station-provided JSON art wins immediately
     s._lastTrackKey=null; TA.clearActive();   // invalidate any in-flight track resolution
