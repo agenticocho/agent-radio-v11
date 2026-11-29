@@ -48,7 +48,7 @@ aa242be260e5e682e002d81ee92943735b86fe82e13ea7f7836ae0b5bbf9abbf  ./linux/system
 823276ce3a37ce609d6bb1647789746e0d59f400a8c028c7808f6b8a25c04ae3  ./linux/systemd/agent-radio-tts.service
 92a472f9c2e224d3be578cde689a19c670a0bd9d55b9226bf7376b1430bbd391  ./linux/tts-server/README.md
 71e8f37a5d75109f3c464f031d6e9999bd907fa32855636ea71472fb537dcb79  ./linux/tts-server/agent-radio-neutts-server
-f86e4110649ce32ba32ac921bf7022d2971c0d960167aa8486d88d3fdb8b4e1a  ./linux/tts-server/agent-radio-neutts-server.py
+78637e66b4303793e6ad3106a0febc24b0be33eb46b81ba72afca7923f30db20  ./linux/tts-server/agent-radio-neutts-server.py
 cc74a36faafa20a7335991b6be7ddb96dc3e812346eae1ac60aa3a8eb1dbe0b1  ./linux/tts-server/agent-radio-tts-server
 38db74dff1b519f0346403dc3dd8701e65698070d9337dfa780b18103bbb90fe  ./linux/tts-server/agent-radio-tts-server.py
 1eeb71d365d199753d0e120a2122162bcdf5a76e50c747197ed8ee0aafe43699  ./linux/tts-server/check-pronunciation.py

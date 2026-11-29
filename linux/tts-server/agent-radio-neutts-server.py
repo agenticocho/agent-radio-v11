@@ -332,7 +332,10 @@ def make_handler(state: dict):
             self.send_header("Cache-Control", "no-store")
             self._cors()
             self.end_headers()
-            self.wfile.write(payload)
+            try:
+                self.wfile.write(payload)
+            except ConnectionError:
+                log("client disconnected while receiving a JSON reply")
 
         def _health_body(self) -> dict:
             engine = state.get("engine")
@@ -430,17 +433,24 @@ def make_handler(state: dict):
                 self._json(500, {"error": "synthesis_failed", "detail": str(err)[:200]})
                 return
             audio = wav_bytes(samples, rate)
-            self.send_response(200)
-            self.send_header("Content-Type", "audio/wav")
-            self.send_header("Content-Length", str(len(audio)))
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Agent-Radio-Chunks", "1")
-            self.send_header("X-Agent-Radio-Audio-Seconds", f"{seconds:.3f}")
-            self.send_header("X-Agent-Radio-RTF", "null" if rtf is None else f"{rtf:.3f}")
-            self.send_header("X-Agent-Radio-Voice", voice)
-            self._cors()
-            self.end_headers()
-            self.wfile.write(audio)
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/wav")
+                self.send_header("Content-Length", str(len(audio)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Agent-Radio-Chunks", "1")
+                self.send_header("X-Agent-Radio-Audio-Seconds", f"{seconds:.3f}")
+                self.send_header("X-Agent-Radio-RTF", "null" if rtf is None else f"{rtf:.3f}")
+                self.send_header("X-Agent-Radio-Voice", voice)
+                self._cors()
+                self.end_headers()
+                self.wfile.write(audio)
+            except ConnectionError:
+                # The client gave up while we were writing. The synthesis succeeded and the
+                # audio is gone; that is a client decision, not a server fault, and it must not
+                # print a traceback per abandoned request the way it did before.
+                log(f"client disconnected while receiving {len(audio)} bytes of audio")
+                return
 
     return Handler
 
