@@ -123,8 +123,9 @@ invocation, or writes a response before the verb returns.
 
 ## Album art
 
+**Licensing, in one line:** no third-party image ships — neither the station favicons nor the Exclusive Radio artist photos; what ships is the two builders further down. The decision is filed as `2026-11-28-shipped-is-not-deployed-and-derived-art-ships-as-its-fetch`, and this section is where it is recorded: the heading says *album art* because that is the word it was filed under, and **licensing** is the alias, so a search for either lands here.
 
-Artwork is absent from this baseline for the same reason the catalog is: station favicons and the Exclusive Radio artist photos are third-party images, and whether they may be published is undecided.
+Artwork is absent from this baseline for the same reason the catalog is: station favicons and the Exclusive Radio artist photos are third-party images, and they are **decided not to be published** — the art is derived, so publishing the bytes buys a stranger nothing while buying the project licensing exposure.
 
 The station page never loads a catalog favicon URL directly. Every image goes through `/favicon/:id` on the relay, which resolves three ways (`ART_ROOTS`, relay `agent-radio-relay-v11.2.js:1520`):
 

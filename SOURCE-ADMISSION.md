@@ -1,7 +1,7 @@
 # Source admission record
 
 Generated: 20260921T044300Z
-Manifest regenerated: 20261129T145456Z (see Manifest)
+Manifest regenerated: 20261129T152234Z (see Manifest)
 
 ## Manifest
 
@@ -17,7 +17,7 @@ The 20260921T044300Z manifest did not describe the committed tree. It was genera
 
 Measured: checking the same manifest against a checkout of `ee9443f` passes 31 of 34 entries, including the `agent-radio-v11.2.html` entry — which is what separates the baseline drift from the SomaFM commit's drift.
 
-This regeneration covers every tracked file (60 entries, `LICENSE` included); `SOURCE-ADMISSION.sha256` remains the one unlisted file, because a manifest cannot contain its own hash.
+This regeneration covers every tracked file (72 entries, `LICENSE` included); `SOURCE-ADMISSION.sha256` remains the one unlisted file, because a manifest cannot contain its own hash.
 
 Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-ADMISSION.sha256` (GNU/Linux) or `shasum -a 256 -c SOURCE-ADMISSION.sha256` (macOS). `tests/tests-admission-manifest.cjs` fails the suite on any drift.
 
@@ -26,7 +26,8 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - Local candidate: `<operator home>/Aether/AgentDJ/Agent-Radio-v11.2-staging/phase5_3/candidates/a5_3r23_orb_strategy_20260921T032955Z`
 - Candidate manifest verified: `A5.3R23-MANIFEST.sha256.txt`
 - Admission policy: explicit allowlist only
-- Deliberately excluded: catalogs, runtime/service controls (except the browser-side runtime-release client named under *Runtime-release note*, which asks the relay for a nonce and returns one of the seven states), model integrations, credentials, logs, PIDs, telemetry, candidate/rehearsal evidence, historic manifests, rollback/deploy scripts, and predecessor copies. Additionally excluded in this admission: third-party images (`art/exclusive/` 86 files, `art/stations/` 324 files), the station-catalog JSON (`agent-radio-stations-v11.2-projected.json`), the native authorization helper binary (`native/bin/agent-radio-auth-helper`), the favicon/art build scripts (see Fixtures provenance), and the voice model weights (`kokoro-v1.0.int8.onnx`, `voices-v1.0.bin` — a per-user download, see the Voice note).
+- Deliberately excluded: catalogs, model integrations, credentials, logs, PIDs, telemetry, candidate/rehearsal evidence, historic manifests, rollback/deploy scripts, and predecessor copies. Additionally excluded in this admission: third-party images (`art/exclusive/` 86 files, `art/stations/` 324 files), the station-catalog JSON (`agent-radio-stations-v11.2-projected.json`), the native authorization helper binary (`native/bin/agent-radio-auth-helper`), the favicon/art build scripts (see Fixtures provenance), and the voice model weights (`kokoro-v1.0.int8.onnx`, `voices-v1.0.bin` — a per-user download, see the Voice note).
+- Runtime and service controls are **enumerated here rather than excluded as a category**, because the category contradicted this record in both directions: it named files the tree ships as excluded, and its inline exception named only one of them. **In:** `linux/systemd/*.service`, `*.timer`, `*.path` (the unit files themselves); `linux/install-units.sh`, which installs and *prints* the `systemctl --user enable --now` commands instead of running them; `linux/runtime-controller/agent-radio-runtime-controller.cjs` and `linux/RUNTIME-CONTROLLER-CONTRACT.md`, the consumer that stops and starts the voice unit; and `app/agent-radio-runtime-controller-browser-v1.js`, the browser-side release client described under *Runtime-release note*. **Out:** the state those controls act on and the route they act by — in-flight requests and their single-use nonces, PIDs, open ports, unit overrides and drop-ins created on a reference host, operator credentials, and the native authorization helper binary above. **A unit file is not a deployment: admission installs and enables nothing.**
 
 ## Manifest history
 
