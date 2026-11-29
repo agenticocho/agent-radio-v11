@@ -8,13 +8,13 @@
 // the two halves is linux/RUNTIME-CONTROLLER-CONTRACT.md; this file is one implementation of the
 // consumer side of it, not the definition of it.
 //
-// STATUS: wired. The verb acts on exactly one unit — agent-radio-tts.service — and on nothing
-// else. `status` reads that unit's /health endpoint; `requestStop` stops the unit and resolves
-// only once the port is closed; `requestStart` starts it and resolves only once /health answers.
-// A stop of a unit that is already stopped is `{ok:true}`: the difference between a killswitch
-// and a tripwire. The unit is resolved through systemd (`systemctl --user show LoadState`), so a
-// host with no voice unit still refuses with `no_voice_unit` instead of reporting a success it
-// did not perform.
+// STATUS: wired. The verb acts on a CLOSED SET OF TWO units — agent-radio-jang.service (text) then
+// agent-radio-tts.service (voice) — and on nothing else. `status` reads both /health endpoints;
+// `requestStop` stops voice then text and resolves only once both ports are closed; `requestStart`
+// starts text then voice and resolves only once both /health endpoints answer. A stop of a runtime
+// that is already stopped is `{ok:true}`: the difference between a killswitch and a tripwire. Each
+// unit is resolved through systemd (`systemctl --user show LoadState`), so a host missing either one
+// still refuses rather than reporting a success it did not perform.
 //
 // The relay is read-only in every verb: this file never starts, stops or restarts
 // agent-radio-relay.service, because the relay is the only process that can report that the stop
@@ -98,10 +98,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * The one seam: every runtime action a Linux host can be asked for passes through here, and
  * nothing else in this file can touch a service, a PID, a signal or a port.
  *
- * The target is `agent-radio-tts.service` and only that unit. It is resolved through the user
- * manager (`systemctl --user show -p LoadState`), not by looking for a file at a guessed path, so
- * `no_voice_unit` stays reachable on a host that never installed the voice — a start that begins
- * nothing and reports success is the defect this contract exists to prevent.
+ * The targets are the two units in TARGETS and only those, acted on in the order TARGETS declares.
+ * Each is resolved through the user manager (`systemctl --user show -p LoadState`), not by looking
+ * for a file at a guessed path, so `no_voice_unit` stays reachable on a host that never installed
+ * one of them — a start that begins nothing and reports success is the defect this contract exists
+ * to prevent.
  *
  *   status       Read-only: ask the voice server's own /health. Returns
  *                `{ok:true, runtime:'running'|'stopped'}`, never a third value, never a PID,

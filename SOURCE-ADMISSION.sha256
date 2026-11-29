@@ -36,7 +36,7 @@ f3d8dc5ec23b5728a3c80b250ac47573321e0e07a659478d59b2da4a69d79573  ./linux/README
 bfdec713487892ea6cf27b1cb601aaac80a13f623ef20e087bfa12cf14f85647  ./linux/install-units.sh
 5d92136b3e3298a0efdbde8267b390b3c3598894e8ba9567ac64a68652792c0f  ./linux/narration/narrate-station.py
 56d84ac0e7afcb2d7d3e09f19bc04b1b0b8f8f087373f3b1c4aa84409923d0f1  ./linux/narration/spark-server.sh
-c3bc9a1f35719d2aa7b67cf028e239342959d616f782dc0495ca8003715df904  ./linux/runtime-controller/agent-radio-runtime-controller.cjs
+d0024f6c081291d1fd73cf709a08fd10311736ce1261289051714fc9972b4134  ./linux/runtime-controller/agent-radio-runtime-controller.cjs
 4feb3329a52f2a3ffb62a631ec2977f085b24894b74200d4d76ac683e524daea  ./linux/systemd/agent-radio-jang.service
 14ca92c4b3699c047c41c86474c895d5e5c64a799339734d7bd6403be379402b  ./linux/systemd/agent-radio-refresh.service
 8b926910907996ee8d8eeaeb09011b7bd08ce30ef209c74a65bc34f25ef0943f  ./linux/systemd/agent-radio-refresh.timer
