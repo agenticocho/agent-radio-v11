@@ -3293,6 +3293,49 @@ async function startMetadataPoll(){
   };
   tick();
 }
+// ── Media Session helper ────────────────────────────────────────────────────
+// Keeps the OS card, the hardware keys and the page's own transport in step. Artwork
+// prefers the resolved track art, falls back to the station's own image.
+function updateMediaSession(s, np){
+  if(!('mediaSession' in navigator)) return;
+  const ms = navigator.mediaSession;
+  const artist = (np && np.artist) || '';
+  const title  = (np && np.title)  || s.name || 'Agent Radio';
+  const album  = (np && np.artist) ? (s.name || 'Agent Radio') : 'Agent Radio';
+  const art    = (s._trackArtUrl) || (s.favicon && s.favicon.indexOf('http') === 0 ? s.favicon : null)
+                 || (s.favicon && s.favicon.indexOf('art/') === 0 ? s.favicon : null);
+
+  const meta = { artist, title, album };
+  if(art){
+    // sizes help the OS choose; we only know approximate dimensions
+    meta.artwork = [{ src: art, sizes: '512x512', type: 'image/jpeg' }];
+  }
+  try{ ms.metadata = new MediaMetadata(meta); }catch(e){}
+
+  const act = (name, fn) => { try{ ms.setActionHandler(name, fn); }catch(e){} };
+  act('play',  () => { if(!playing) playCurrent(); });
+  act('pause', () => { if(playing){ audio.pause(); playing=false; setPlayState(); } });
+  act('stop',  () => { audio.pause(); audio.removeAttribute('src'); playing=false; setPlayState(); });
+  act('nexttrack',     () => { try{ cycleFav(1); }catch(e){} });
+  act('previoustrack', () => { try{ cycleFav(-1); }catch(e){} });
+
+  // the OS also mirrors position; a live stream has none, so report playbackState only
+  try{ ms.playbackState = playing ? 'playing' : 'paused'; }catch(e){}
+}
+// Track art resolution happens after applyMetadata; re-announce when it lands so the
+// OS card gets the sleeve rather than the station logo.
+function refreshMediaSessionArt(url){
+  if(!('mediaSession' in navigator)) return;
+  if(!url) return;
+  try{
+    const cur = navigator.mediaSession.metadata;
+    if(!cur) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      artist: cur.artist, title: cur.title, album: cur.album,
+      artwork: [{ src: url, sizes: '512x512', type: 'image/jpeg' }]
+    });
+  }catch(e){}
+}
 function applyMetadata(s,np){
   try { return applyMetadataInner(s,np); }
   catch(err){
@@ -3332,6 +3375,12 @@ function applyMetadataInner(s,np){
   else if (np.title) line=np.title;
   s._metaSource=src;
   $('#trackText').textContent=line;$('#sideTrack').textContent=line;$('#nowTrack').textContent=line;
+  // ── OS media integration ─────────────────────────────────────────────────
+  // navigator.mediaSession gives the operating system a native now-playing card:
+  // lock screen on macOS/iOS, Windows media flyout, the macOS Touch Bar, and hardware
+  // media keys. It needs only the <audio> element already in the page, so it works on
+  // the hosted build with no relay and no server. Until now this page had none.
+  try{ updateMediaSession(s, np); }catch(e){ /* unsupported browser: not fatal */ }
   // Also the tab title: visible no matter where the page is scrolled or how narrow the
   // window is, which is the one place a layout difference cannot hide it.
   try{
@@ -3348,13 +3397,17 @@ function applyMetadataInner(s,np){
   } else if (TA.isIdentified(np)){
     const key = TA.trackKey(np);
     if (s._lastTrackKey !== key){            // debounce: skip re-query on unchanged track
-      s._lastTrackKey = key; TA.clearActive();   // invalidate prior in-flight resolves (stale-art guard)
+      s._lastTrackKey = key; s._trackArtUrl = null; TA.clearActive();   // invalidate prior in-flight resolves (stale-art guard)
       // show station branding while the lookup resolves, then fade in track art
       setArtFaded($('#art'), s, null); setArtFaded($('#nowCover'), s, null); setArtFaded($('#heroCover'), s, null);
       applyDetailLink(s, NO_DETAIL);            // clear stale link while the new one resolves
       TA.resolve(np, s).then(r=>{
         if (!current || s.id!==current.id || s._lastTrackKey !== key) return;
-        if (r && r.url){ s._trackArt=r.tier; setArtFaded($('#art'), s, r.url); setArtFaded($('#nowCover'), s, r.url); setArtFaded($('#heroCover'), s, r.url); }
+        if (r && r.url){
+          s._trackArt=r.tier; s._trackArtUrl=r.url;
+          setArtFaded($('#art'), s, r.url); setArtFaded($('#nowCover'), s, r.url); setArtFaded($('#heroCover'), s, r.url);
+          try{ refreshMediaSessionArt(r.url); }catch(e){}   // OS media card gets the sleeve
+        }
         else { s._trackArt='station'; setArtFaded($('#art'), s, null); setArtFaded($('#nowCover'), s, null); setArtFaded($('#heroCover'), s, null); }
         s._trackArtMeta = (r && r.meta) ? r.meta : null;
         renderDiag();
