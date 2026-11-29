@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
 d7619e17624dd4abe9b6081111410805ab372fc44c89e62fb9800b3f22ef5a99  ./README.md
-247019dc27260852297b1f44bad2f51d695e779946b5b013d43d934ec1d16ccd  ./SOURCE-ADMISSION.md
+3c03b1630b121edb35008683863dde8c13dae28ab3f8a3527258c096c76eb89b  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -31,7 +31,7 @@ db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a  ./app/leaflet.
 9248fb1aa6d9da374e78b2c62722df398cccbc683ff517693a649415ea7dffc2  ./assets/agent-radio.svg
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
-6b0173e71f4e0c446b0f9ddf549b6c31bbf099468d8543d4a4a3d5a034b12f2c  ./linux/README.md
+ab59498965a49af0b3851ef10fd232a6639e151a4d450380afefc6dc6e455c9e  ./linux/README.md
 74d74ce0eee3144779f6bbf761a1cb89eb2b1552f1aec1fb50c119bdd3738f71  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
 bfdec713487892ea6cf27b1cb601aaac80a13f623ef20e087bfa12cf14f85647  ./linux/install-units.sh
 5d92136b3e3298a0efdbde8267b390b3c3598894e8ba9567ac64a68652792c0f  ./linux/narration/narrate-station.py

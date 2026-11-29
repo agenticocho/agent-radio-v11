@@ -114,25 +114,40 @@ choice here rests on latency, not on a measured quality difference.
    `chat_template_kwargs: {"enable_thinking": false}`. `reasoning_effort` accepts only `high` or
    `low`; `none` is rejected by the template with a 400.
 
-### One shape on the wire, both vocabularies accepted on the way in
+### One shape on the wire, the page's four keys accepted on the way in
 
-The Mac's layer calls the voice a `speaker` and the seven values `tone`; this server answers `voices`
-and `emotion`. A rename is cheap, but a rename that breaks a caller is how two dialects start, so:
+The shipped page does not send `{text, voice, emotion}`. It sends **four** keys
+(`app/agent-radio-v11.2.html`, `speakWithNeuTTS`):
 
-| | canonical (answered) | also accepted on request |
+```js
+JSON.stringify({ text, tone: toneLabel, persona: personaKey, speaker: speakerKey })
+```
+
+Each one is a different thing, and treating any two as aliases of each other is wrong:
+
+| page field | what it is | what this server does |
 | --- | --- | --- |
-| who speaks | `voice` | `speaker`, `persona` |
-| how | `emotion` | `tone` |
+| `speaker` | the voice: emily, paul, sophie, steven | accepted as an alias of `voice` |
+| `tone` | **free text** from the language model — "friendly and engaging" | **mapped** onto the seven emotions, not rejected |
+| `persona` | a **style** key (`classicfm`), not a speaker | accepted and ignored: Linux has no style engine |
+| `text` | the script | spoken |
 
-`GET /health` answers `{status, model, voices, emotions, rtf_last}` and nothing else. `rtf_last` is
-optional for a caller — it is published because it is the field that showed Q8 was 3.2x faster than
-the torch release, and that a cold start sits at 0.29 against a 1.0 RTF ceiling while a warm one sits
-near 0.22. If a caller sends both spellings, the canonical one wins; `persona` maps to **voice**
-because a persona is who speaks, not how.
+The response is one shape and does not vary: `GET /health` →
+`{status, model, voices, emotions, rtf_last}`. `rtf_last` is optional for a caller; it is published
+because it is the field that showed Q8 at 3.2× the torch release.
 
-Measured after the change: `{text, tone:"happy", persona:"paul"}` returned
-`X-Agent-Radio-Voice: paul`, 2.84 s of audio, RTF 0.785; `{voice:"sophie", emotion:"sad", tone, persona}`
-returned `sophie`. An unknown voice still answers `400 unknown_voice` with the canonical list.
+**Why `tone` is mapped rather than aliased.** The contract field is free text; the engine takes one of
+seven enumerated emotions. Key-renaming alone turns a working call into a 400 — measured,
+`tone: "friendly and engaging"` → `unknown_emotion`, and the same audio with
+`emotion: "neutral"` → 200. So `tone` is resolved through a word table to the nearest emotion, the
+choice is logged, and only genuinely unrecognised text falls back to `neutral`. Verified after the
+change: `{tone: "friendly and engaging", persona: "classicfm"}` → 200, 2.22 s of audio.
+
+**A correction to an earlier claim in this file.** It said "`persona` maps to voice because a persona
+is who speaks". That was wrong, and the page's own call signature is what disproves it: it passes
+`persona` and `speaker` **separately**, so they cannot be the same field. The mapping was corrected
+by a second writer working in this tree and is recorded here with the evidence rather than quietly
+replaced.
 
 ### Two engine properties worth knowing before building on them
 
