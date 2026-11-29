@@ -51,15 +51,35 @@ function walk(rel = '') {
 
 function admittedFiles() {
   let files;
+  let untracked = [];
   try {
     files = execFileSync(
       'git',
-      ['-C', ROOT, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+      ['-C', ROOT, 'ls-files', '-z', '--cached'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
     ).split('\0').filter(Boolean);
+    untracked = execFileSync(
+      'git',
+      ['-C', ROOT, 'ls-files', '-z', '--others', '--exclude-standard'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    ).split('\0').filter(Boolean)
+      .filter((f) => f !== MANIFEST && !NEVER_ADMITTED.has(f));
   } catch {
     // Not a git checkout (source tarball): fall back to the plain tree.
     files = walk();
+  }
+  // An admission record describes what is COMMITTED. Listing an untracked file here makes a
+  // fresh clone of the commit fail its own manifest check - which is worse than a manifest that
+  // omits it, because the failure surfaces on someone else's machine. Refuse instead of
+  // silently admitting: the author either commits the file or ignores it.
+  if (untracked.length) {
+    console.error(
+      'refusing to write the manifest: these files are in the tree but not committed, so a fresh '
+      + 'clone of this commit would fail its own admission check.\n'
+      + untracked.map((f) => `  untracked: ${f}`).join('\n')
+      + '\nCommit them, or add them to .gitignore, then regenerate.',
+    );
+    process.exit(1);
   }
   return files
     .filter((f) => f !== MANIFEST && !NEVER_ADMITTED.has(f))
