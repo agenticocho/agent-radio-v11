@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
 4d2f5a6a1b1e17a3152e5a4d5985b5fdcfc825c4376ce7c17eeb428ed9a28c9d  ./README.md
-52f9c80e4729b34edbab08c136cb130c0863fc521f5b3a9868071186a92916ce  ./SOURCE-ADMISSION.md
+6dc2b22d70be90350a3a0ae242829377b871299397eb4ae2c12f6624ac916074  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -53,8 +53,8 @@ faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-
 4c69157b5dd82116191c2c55d5938db467ba2a9ebaebd7f8cb96a980c9d0db46  ./tests/tests-systemd-units.cjs
 987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
 6bbba26c1ac2b6ad9fbba9ad5f902274c7e6d746aba2ebe4cf76463c5931cc68  ./tools/admission-manifest.mjs
-4be027266c157158831f375fef496ff3a5dc93d43f4563e0a208f82755411371  ./tools/build-art-exclusive.mjs
-28ce83eb5a6f724817a823743d4979882a7bfd9409a398eaf918c9870d225c83  ./tools/build-art-stations.mjs
+bb53f6a9fc600f015e8bd9b40db2a31bc4ea0db8830002fc20fa0b5c7be7cf1c  ./tools/build-art-exclusive.mjs
+cc7ab1398bf130dbb1fad9970044900197e01e787a57e7ec5dce37d70151b725  ./tools/build-art-stations.mjs
 e3ad5714f5a71304e55ba3cd1ea63c4d6662c54a31153b296bea2d05bdbde2d1  ./tools/build-catalog.mjs
 e95e2d67bedfb401918cf3b0cfde16e4f4311d09cea0882231381e50a915efcf  ./tools/build-static.mjs
 d13a56d2ada0a4b066b75de6e71caf5f74306c0cca8e7fb478f6a6f06a6a477b  ./tools/static-seams.mjs

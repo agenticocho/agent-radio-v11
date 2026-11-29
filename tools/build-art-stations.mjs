@@ -145,12 +145,29 @@ function pngToIco(png, size = 0) {
   return Buffer.concat([head, dir, png]);
 }
 
+// What the bytes are, not what the URL said. Servers serve PNG at a .ico path and WebP at a
+// .jpg one; the relay sets Content-Type from the filename, so a lie here becomes a mislabelled
+// response rather than a broken one. Caught by running the builder from a fresh clone: one
+// .ico held raw PNG and one .jpg held WebP.
+function sniffExt(buf) {
+  if (!buf || buf.length < 8) return '';
+  if (buf[0] === 0xff && buf[1] === 0xd8) return '.jpg';
+  if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return '.png';
+  if (buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP') return '.webp';
+  if (buf.subarray(0, 3).toString('latin1') === 'GIF') return '.gif';
+  if (buf[0] === 0x00 && buf[1] === 0x00 && buf[2] === 0x01 && buf[3] === 0x00) return '.ico';
+  if (/^\s*</.test(buf.subarray(0, 8).toString('latin1'))) return '.svg';
+  return '';
+}
+
 function writeAt(buf, dest, srcExt, wantExt) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const oversized = buf.length > MAX_BYTES;
-  if (srcExt === wantExt && !oversized) { fs.writeFileSync(dest, buf); return { converted: false }; }
+  const realExt = sniffExt(buf) || srcExt;
+  const same = (a, b) => a === b || (a === '.jpeg' && b === '.jpg') || (a === '.jpg' && b === '.jpeg');
+  if (same(realExt, wantExt) && !oversized) { fs.writeFileSync(dest, buf); return { converted: false }; }
   if (oversized && !wantExt) throw new Error(`oversized (${buf.length}B) with no target extension`);
-  const tmp = dest + '.src' + (srcExt || '.bin');
+  const tmp = dest + '.src' + (realExt || '.bin');
   fs.writeFileSync(tmp, buf);
   if (wantExt === '.ico') {
     // Re-encode to PNG first, then wrap, so the .ico is a valid container whatever the source.

@@ -111,7 +111,16 @@ for (const r of targets) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const body = Buffer.from(await res.arrayBuffer());
     fs.mkdirSync(ART_DIR, { recursive: true });
-    const srcExt = path.extname(st.logo).toLowerCase();
+    // What the bytes are, not what the URL said: one .jpg in the fresh-clone run held WebP.
+    const sniff = (b) => {
+      if (!b || b.length < 8) return '';
+      if (b[0] === 0xff && b[1] === 0xd8) return '.jpg';
+      if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return '.png';
+      if (b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP') return '.webp';
+      if (b.subarray(0, 3).toString('latin1') === 'GIF') return '.gif';
+      return '';
+    };
+    const srcExt = sniff(body) || path.extname(st.logo).toLowerCase();
     const wantExt = path.extname(wantFile).toLowerCase();
     if (srcExt === wantExt) {
       fs.writeFileSync(dest, body);
