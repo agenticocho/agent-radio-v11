@@ -36,6 +36,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import errno
 import io
 import json
 import os
@@ -134,6 +135,8 @@ EMOTION_ALIASES = ("emotion", "tone")
 # working call into a 400: measured, `tone: "friendly and engaging"` -> unknown_emotion, and the
 # same text with `emotion: "neutral"` -> 200 and 6.28 s of audio. The contract field is free text,
 # so the server maps it rather than rejecting it, and says which emotion it chose.
+RTF_WINDOW = 5   # how many recent syntheses /health summarises alongside rtf_last
+
 _TONE_WORDS = (
     ("happy", ("happy", "upbeat", "cheerful", "bright", "fun", "energetic", "excited", "warm", "friendly", "engaging", "playful")),
     ("sad", ("sad", "sombre", "somber", "melancholy", "wistful", "mournful", "gentle", "tender", "soft")),
@@ -220,6 +223,7 @@ class Engine:
         self.emotion = emotion
         self.paths = paths
         self.rtf_last = None
+        self.rtf_recent = []          # rolling window; rtf_last alone is one sample and can mislead
         self.lock = threading.Lock()
         self.tts = NeuTTS2E(
             backbone_repo=paths.get("backbone") or paths["dir"],
@@ -242,11 +246,27 @@ class Engine:
         seconds = len(samples) / SAMPLE_RATE
         rtf = (time.time() - started) / seconds if seconds > 0 else None
         self.rtf_last = rtf
+        # rtf_last is ONE sample. A cold start or a contended box produces a headline number that
+        # says nothing about the steady state: measured here, five consecutive warm runs sat at
+        # 0.762-0.819 while a single sample taken while another model was loading read 5.992.
+        # Publish the window alongside it so a caller has something it can act on.
+        if rtf is not None:
+            self.rtf_recent = (self.rtf_recent + [rtf])[-RTF_WINDOW:]
         return samples, SAMPLE_RATE, seconds, rtf
 
     def warm(self):
         """Pay the first-call cost so rtf_last on /health is a real number, not null."""
         self.synthesize(WARMUP_TEXT, self.voice, self.emotion)
+
+    def rtf_p50(self):
+        """Median of the recent window — the number a caller should act on, not the last sample."""
+        if not self.rtf_recent:
+            return None
+        ordered = sorted(self.rtf_recent)
+        mid = len(ordered) // 2
+        if len(ordered) % 2:
+            return ordered[mid]
+        return (ordered[mid - 1] + ordered[mid]) / 2
 
 
 def wav_bytes(samples, sample_rate: int) -> bytes:
@@ -309,6 +329,8 @@ def make_handler(state: dict):
                 "voices": engine.available_voices() if engine else list(SPEAKERS),
                 "emotions": list(EMOTIONS),
                 "rtf_last": engine.rtf_last if engine else None,
+                "rtf_p50": engine.rtf_p50() if engine else None,
+                "rtf_samples": len(engine.rtf_recent) if engine else 0,
             }
 
         def do_GET(self):
@@ -437,7 +459,23 @@ def main(argv=None) -> int:
         except Exception as err:
             log(f"warm-up failed: {err}")
 
-    server = ThreadingHTTPServer((HOST, args.port), make_handler(state))
+    try:
+        server = ThreadingHTTPServer((HOST, args.port), make_handler(state))
+    except OSError as err:
+        # A bind failure is a REFUSAL, not a fault. Today it prints a traceback and exits 1,
+        # which a supervisor cannot tell from a crash — and under Restart=on-failure the unit
+        # would loop forever on a condition that never clears. By this point the model is
+        # loaded and the process is healthy, so nothing here should read as "the engine broke".
+        if err.errno == errno.EADDRINUSE:
+            log(f"refusing to start: {HOST}:{args.port} is already in use — another process holds it. "
+                f"Nothing is wrong with the model ({os.path.basename(paths.get('backbone') or paths['dir'])} "
+                f"loaded fine); stop the other listener or choose a different --port.")
+            return 4
+        if err.errno == errno.EACCES:
+            log(f"refusing to start: permission denied binding {HOST}:{args.port}.")
+            return 5
+        log(f"refusing to start: could not bind {HOST}:{args.port} ({err.strerror or err}).")
+        return 6
     log(f"listening on http://{HOST}:{args.port}  (model {paths['dir']}, voice {args.voice})")
     try:
         server.serve_forever()
