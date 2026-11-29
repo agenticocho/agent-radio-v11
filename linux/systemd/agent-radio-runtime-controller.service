@@ -2,21 +2,35 @@
 # Agent Radio runtime controller — the Linux counterpart of
 # com.ocho.agent-radio.runtime-controller.
 #
-# On the Mac it holds no PID and reports status 0, which reads like a supervision hook
-# rather than a long-running process.either way, its command line is not in the unit
-# summary Jarvis gave, so this file documents the shape and nothing else.
+# MEASURED ON THE REFERENCE MAC, not inferred. Jarvis, letter ae339f557885 (2026-11-29T00:24Z),
+# reading the installed controller: launchd activates it PER REQUEST via QueueDirectories on
+# requests/. It holds no long-running process and no PID, so status 0 is not a supervision hook
+# and Type=simple was the wrong shape — a daemon that polls is a different control.
+#
+# The shape the Mac implies here: a .path unit with
+#   DirectoryNotEmpty=<state dir>/runtime-controller/requests
+# (systemd's QueueDirectories) activating this service as Type=oneshot, no Restart=. The consumer
+# must rename each request out of requests/ into processing/ before acting, as the Mac does, both
+# for single-use semantics and so the directory returns to empty and can re-trigger. Two files
+# landing at once is covered by the controller's own cross-process lock, not by systemd.
+#
+# The Mac's hard tier is `launchctl bootout` of the voice units only; the relay is read-only in
+# that transaction and is never stopped or restarted. The Linux counterpart keeps that property:
+# the hard tier stops the TTS unit, never agent-radio-relay.service.
 Description=Agent Radio runtime controller
 After=agent-radio-relay.service
 BindsTo=agent-radio-relay.service
 
 [Service]
-Type=simple
-# TODO_UNRESOLVED: what does it run, and does it hold a PID at all? If it is a hook that
-# runs once per relay start, this should be Type=oneshot with ExecStartPost= on the relay
-# unit instead of a separate service — that is the mapping Linux wants, and it is worth
-# making deliberately rather than copying launchd's shape.
+Type=oneshot
+# TODO_UNRESOLVED: there is no consumer binary to point ExecStart at. Which command runs is
+# unknown because no Linux voice exists to supervise — every backend loads through mlx_audio,
+# Apple Silicon only, and agent-radio-tts.service is still a specification. A controller wired
+# now would answer requests that have no target and report success while nothing stopped. Wire
+# this the day a Linux TTS unit lands, against the contract DJ is writing (verbs, 32-hex
+# correlation nonce, response schema, two tiers, one audit line per nonce), which lands in this
+# repo next to the relay.
 ExecStart=/home/REPLACE_ME/agent-radio-runtime-controller
-Restart=on-failure
 
-[Install]
-WantedBy=default.target
+# No [Install] and no WantedBy: a path-activated oneshot is enabled through its .path unit, and
+# that unit does not exist yet. Nothing in this file may be installed until the consumer does.
