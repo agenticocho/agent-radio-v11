@@ -14,6 +14,7 @@
 set -euo pipefail
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd -- "$HERE/.." && pwd)"
 DEST="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 DRY=0
 ALL=0
@@ -69,7 +70,14 @@ for unit in "$HERE"/systemd/*.service "$HERE"/systemd/*.timer "$HERE"/systemd/*.
   if [ "$DRY" = "1" ]; then
     say "WOULD INSTALL  $name"
   else
-    install -m 0644 "$unit" "$DEST/$name"
+    # The units are written against the reference checkout, which is not where
+    # everyone keeps this repository. Rewrite that one path to wherever this
+    # copy actually lives; %h (the user's home) is left for systemd to expand.
+    # & and | are escaped because sed reads the replacement as a template and
+    # this pattern uses | as its delimiter.
+    replacement="$(printf '%s' "$REPO" | sed -e 's/[\\&|]/\\&/g')"
+    sed "s|%h/workspace/dj/agent-radio|$replacement|g" "$unit" > "$DEST/$name"
+    chmod 0644 "$DEST/$name"
     say "installed  $name"
   fi
   installed=$((installed + 1))

@@ -106,16 +106,17 @@ It provisions only what is missing, and it states the cost before it downloads a
 
 | piece | where | size |
 | --- | --- | --- |
-| virtualenv (CPU torch, llama-cpp-python, neutts) | `~/.local/share/agent-radio/venv` | ~6.5 GB |
+| virtualenv (CPU torch, llama-cpp-python, neutts) | `~/.local/share/agent-radio/venv` | 2.1 GB (measured; CUDA torch would make it 6.5) |
 | Spark-X2.6-4B Q4_K_M (script engine) | `~/models/spark-x2.6/` | 3.3 GB |
 | NeuTTS-2E Q8_0 (voice) | `~/models/neutts-2e-gguf/` | 346 MB |
 | llama.cpp `llama-server` (text engine) | `~/.local/share/agent-radio/llama/` | 22 MB |
 
-13 GB free and 8 GB RAM are checked first, with the exact `apt` line for whatever is missing; a
-failed preflight changes nothing at all. Then the catalog, the user units **started now and never
-enabled at boot**, a health check on `:4211`, `:8091` and `:19081`, and only then the page. The last
-step narrates one station end to end and prints the split — script seconds, voice seconds, audio
-seconds — because three servers answering `/health` is not a narration.
+About 6 GB in total. The preflight wants 9 GB free (pip builds one wheel on the way) and 8 GB RAM,
+and prints the exact `apt` line for whatever is missing; a failed preflight changes nothing at all.
+Then the catalog, the user units **started now and never enabled at boot**, a health check on
+`:4211`, `:8091` and `:19081` — against the units, not only the ports, because another process can
+hold a port and answer `/health` — and only then the page. The last step narrates one station end to
+end and prints the split: script seconds, voice seconds, audio seconds.
 
 **The one step that cannot be mindless.** `neuphonic/neutts-2e-q8-gguf` is gated: click *Agree* on
 the repo page, create a read token, `huggingface-cli login`, re-run. The installer prints exactly

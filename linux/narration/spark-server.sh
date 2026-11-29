@@ -23,6 +23,15 @@ PORT="${AGENT_RADIO_JANG_PORT:-19081}"
 MODEL="${AGENT_RADIO_SPARK_MODEL:-$HOME/models/spark-x2.6/Spark-X2.6-4B-Q4_K_M.gguf}"
 CTX="${AGENT_RADIO_SPARK_CTX:-4096}"
 THREADS="${AGENT_RADIO_SPARK_THREADS:-10}"
+MANAGED_DIR="$HOME/.local/share/agent-radio/llama"
+MANAGED_BIN="$MANAGED_DIR/llama-server"
+# spark2_5, the architecture inside Spark-X2.6, landed in llama.cpp b10828.
+MIN_BUILD="${AGENT_RADIO_LLAMA_MIN_BUILD:-10828}"
+
+build_of() {  # build_of <binary> -> the llama.cpp build number, if it prints one
+  # 2>&1 because llama-server writes --version to stderr.
+  "$1" --version 2>&1 | sed -n 's/.*(build \([0-9][0-9]*\).*/\1/p' | head -1
+}
 
 find_binary() {
   if [ -n "${AGENT_RADIO_LLAMA_SERVER:-}" ]; then
@@ -33,7 +42,9 @@ find_binary() {
     command -v llama-server
     return 0
   fi
-  for candidate in "$HOME/llama.cpp/build/bin/llama-server" /usr/local/bin/llama-server; do
+  # A local build is preferred when it exists: measured on this box at 94 tok/s
+  # against 10-13 for the prebuilt release bundle on the same model.
+  for candidate in "$HOME/llama.cpp/build/bin/llama-server" "$MANAGED_BIN" /usr/local/bin/llama-server; do
     if [ -x "$candidate" ]; then
       printf '%s' "$candidate"
       return 0
@@ -43,7 +54,28 @@ find_binary() {
 }
 
 if ! BINARY=$(find_binary); then
-  echo "agent-radio-jang: cannot start: no llama-server found (set AGENT_RADIO_LLAMA_SERVER)" >&2
+  echo "agent-radio-jang: cannot start: no llama-server found. Looked for:" >&2
+  echo "  \$AGENT_RADIO_LLAMA_SERVER, llama-server on PATH, ~/llama.cpp/build/bin/llama-server," >&2
+  echo "  $MANAGED_BIN, /usr/local/bin/llama-server" >&2
+  echo "  install one without compiling:  ./install-agent.sh" >&2
+  exit 3
+fi
+
+# The bundled release ships its shared libraries beside the binary, so the
+# loader needs that directory; a locally built or distro binary ignores this.
+BIN_DIR=$(dirname -- "$BINARY")
+if [ -d "$MANAGED_DIR" ] && [ "$BIN_DIR" = "$MANAGED_DIR" ]; then
+  LD_LIBRARY_PATH="$BIN_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  export LD_LIBRARY_PATH
+fi
+
+# Spark-X2.6's `spark2_5` architecture is a llama.cpp build number, not a feature
+# of any library: an older binary refuses with "unknown model architecture", and
+# that reads as a broken model file. Fail here, where it can be named.
+BUILD=$(build_of "$BINARY" || true)
+if [ -n "$BUILD" ] && [ "$BUILD" -lt "$MIN_BUILD" ]; then
+  echo "agent-radio-jang: cannot start: $BINARY is llama.cpp build $BUILD, and Spark-X2.6 needs >= $MIN_BUILD" >&2
+  echo "  ./install-agent.sh downloads a current prebuilt llama-server" >&2
   exit 3
 fi
 
@@ -51,6 +83,7 @@ if [ ! -f "$MODEL" ]; then
   echo "agent-radio-jang: cannot start: model not found: $MODEL" >&2
   echo "fetch it once: huggingface-cli download XHToken/Spark-X2.6-4B-GGUF \\" >&2
   echo "  Spark-X2.6-4B-Q4_K_M.gguf --local-dir $(dirname "$MODEL")" >&2
+  echo "or run:  ./install-agent.sh   (downloads and verifies it)" >&2
   exit 2
 fi
 

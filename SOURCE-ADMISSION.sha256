@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
-9eccf7a0fdc8096638c0b3e95cd215269bf4685991936271ee2aa8d2482e6507  ./README.md
-2077c1266d84c3e4161340026115b3b71cbc447e30b4c0b7c240564aac6f34e1  ./SOURCE-ADMISSION.md
+a87ac1a059c6a8bc47d13a8fe02904519fbc952c69e1dc1f0eec17c32ee4113c  ./README.md
+8821236e150a387dcb95785b753e029061d729c9b5beec3acd13b6b3c053ca11  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -31,7 +31,7 @@ db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a  ./app/leaflet.
 9248fb1aa6d9da374e78b2c62722df398cccbc683ff517693a649415ea7dffc2  ./assets/agent-radio.svg
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
-5120ff2e792be34539e988348265dd5133047e720927ccee3281ae4a6a5d40ee  ./install-agent.sh
+69782957b15586c6c2e6787b81ef336a54b4ee29336267c22b4a4572705cf5c9  ./install-agent.sh
 ab59498965a49af0b3851ef10fd232a6639e151a4d450380afefc6dc6e455c9e  ./linux/README.md
 74d74ce0eee3144779f6bbf761a1cb89eb2b1552f1aec1fb50c119bdd3738f71  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
 1c37ad89b89c5efb213ba5c1d2552581ab7428e2306cbc8b52b1dd782c4efdac  ./linux/install-units.sh
@@ -59,10 +59,10 @@ cc74a36faafa20a7335991b6be7ddb96dc3e812346eae1ac60aa3a8eb1dbe0b1  ./linux/tts-se
 421117e94d998085b3cdc3f8f71d445e8672f24c238d5cea552b353891d4a5a6  ./measurements/catalogue_metadata_audit.py
 aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements/compare_parsers.py
 968d22e5226723530b282e9a5a6c961735f4990b33c26d04d1a3bbea05e4b37f  ./measurements/summarise_census.py
-65015e4252abc4a8ffd22b5d94da1ab271f8dd8bd0b5bf5c8cc29f701a249448  ./run.sh
+f2276758a5e5ca0b24caf452027fedb1d3f517752760b1019cd359e09a3b987a  ./run.sh
 c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-admission-manifest.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
-4221a56c0290a8314c039cc4c8a6a35bd1e198c6f7c41cc9525ab018465d8fca  ./tests/tests-install-agent.cjs
+e804bb43bfe6c2ed61e66675b3d5686e09b1c5d83b510e564701e81d5c1a0b10  ./tests/tests-install-agent.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
 faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-layout-contract.cjs
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
@@ -72,7 +72,7 @@ ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-
 965118752d1d31e8845d1f9af91bd9feb59751dc3838f26c55740599bd65e242  ./tests/tests-systemd-units.cjs
 987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
 d0444a650cd793ce672f6b95b83e0fdd236c4b2b11111c21d30a74812fbcd7a9  ./tests/tests-tts-server.cjs
-6bbba26c1ac2b6ad9fbba9ad5f902274c7e6d746aba2ebe4cf76463c5931cc68  ./tools/admission-manifest.mjs
+71fdbe93c2dce7ed0d37e599ad05a653c5cdb6b68057d3273358786ecca2d311  ./tools/admission-manifest.mjs
 bb53f6a9fc600f015e8bd9b40db2a31bc4ea0db8830002fc20fa0b5c7be7cf1c  ./tools/build-art-exclusive.mjs
 cc7ab1398bf130dbb1fad9970044900197e01e787a57e7ec5dce37d70151b725  ./tools/build-art-stations.mjs
 e3ad5714f5a71304e55ba3cd1ea63c4d6662c54a31153b296bea2d05bdbde2d1  ./tools/build-catalog.mjs

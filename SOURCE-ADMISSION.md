@@ -1,7 +1,7 @@
 # Source admission record
 
 Generated: 20260921T044300Z
-Manifest regenerated: 20261129T182642Z (see Manifest)
+Manifest regenerated: 20261129T183705Z (see Manifest)
 
 ## Manifest
 
@@ -28,6 +28,7 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - Admission policy: explicit allowlist only
 - Deliberately excluded: catalogs, model integrations, credentials, logs, PIDs, telemetry, candidate/rehearsal evidence, historic manifests, rollback/deploy scripts, and predecessor copies. Additionally excluded in this admission: third-party images (`art/exclusive/` 86 files, `art/stations/` 324 files), the station-catalog JSON (`agent-radio-stations-v11.2-projected.json`), the native authorization helper binary (`native/bin/agent-radio-auth-helper`), the favicon/art build scripts (see Fixtures provenance), and the voice model weights (`kokoro-v1.0.int8.onnx`, `voices-v1.0.bin` — a per-user download, see the Voice note).
 - Runtime and service controls are **enumerated here rather than excluded as a category**, because the category contradicted this record in both directions: it named files the tree ships as excluded, and its inline exception named only one of them. **In:** `linux/systemd/*.service`, `*.timer`, `*.path` (the unit files themselves); `linux/install-units.sh`, which installs and *prints* the `systemctl --user enable --now` commands instead of running them; `linux/runtime-controller/agent-radio-runtime-controller.cjs` and `linux/RUNTIME-CONTROLLER-CONTRACT.md`, the consumer that stops and starts the voice unit; and `app/agent-radio-runtime-controller-browser-v1.js`, the browser-side release client described under *Runtime-release note*. **Out:** the state those controls act on and the route they act by — in-flight requests and their single-use nonces, PIDs, open ports, unit overrides and drop-ins created on a reference host, operator credentials, and the native authorization helper binary above. **A unit file is not a deployment: admission installs and enables nothing.**
+- **Opt-in Agent provisioning** (`install-agent.sh`, `uninstall-agent.sh`, `tests/tests-install-agent.cjs`) is admitted, and it is the one script pair that *does* start units — on the operator's own command, in the same invocation, and never at boot (`systemctl --user start`, no `enable`, no `--now`). What it may fetch is enumerated by pinned digest inside the script: two model weights (Spark-X2.6 Q4_K_M, NeuTTS-2E Q8_0) and a llama.cpp release binary. **The weights are not admitted to this repository** — they are gitignored, the licence is per-file, and the script verifies each against a sha256 constant that is part of the admitted source. Tier 1 (`./run.sh`) does not import any of it.
 
 ## Manifest history
 

@@ -7,6 +7,7 @@
 #   ./run.sh                  # start; build a 1,320-station catalog first if missing
 #   ./run.sh --stations 300   # how many stations to build (default 1320)
 #   ./run.sh --rebuild        # rebuild the catalog even if one is already there
+#   ./run.sh --catalog-only   # build the catalog if missing, then exit (used by install-agent.sh)
 #   ./run.sh --install-desktop  # add Agent Radio to the desktop / app menu
 #   ./run.sh --help
 #
@@ -19,9 +20,10 @@ cd "$HERE"
 STATIONS=1320
 REBUILD=0
 INSTALL_DESKTOP=0
+CATALOG_ONLY=0
 
 usage() {
-  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -30,6 +32,7 @@ while [ $# -gt 0 ]; do
     --stations) STATIONS="${2:-1320}"; shift 2 ;;
     --stations=*) STATIONS="${1#*=}"; shift ;;
     --rebuild) REBUILD=1; shift ;;
+    --catalog-only) CATALOG_ONLY=1; shift ;;
     --install-desktop) INSTALL_DESKTOP=1; shift ;;
     -h|--help) usage ;;
     *) echo "Unknown option: $1 (try --help)" >&2; exit 2 ;;
@@ -70,6 +73,7 @@ Version=1.0
 Name=Agent Radio
 Comment=Local internet radio, played through a relay on this machine
 Exec=$HERE/run.sh
+Path=$HERE
 Icon=$icon
 Terminal=true
 Categories=AudioVideo;Audio;Player;
@@ -100,8 +104,35 @@ if [ "$REBUILD" = "1" ] || { [ ! -f "$CATALOG" ] && [ ! -f "$PLAIN" ]; }; then
   fi
 fi
 
+# The installer provisions, then hands the catalog step to this script so there
+# is one implementation of it; --catalog-only stops here instead of starting the
+# relay, because the installer starts it as a unit.
+if [ "$CATALOG_ONLY" = "1" ]; then
+  if [ -f "$CATALOG" ]; then say "Station list ready: $CATALOG"
+  elif [ -f "$PLAIN" ]; then say "Station list ready: $PLAIN"
+  else die "No station list was produced."; fi
+  exit 0
+fi
+
 # ── 4. Start ─────────────────────────────────────────────────────────────────
 PORT="${AGENT_RADIO_PORT:-4211}"
+
+# If something already answers on this port — the systemd unit after
+# ./install-agent.sh, or a copy already started in another window — starting a
+# second relay would only fail with "port in use". Open the page instead: that is
+# what the desktop entry is for, and double-clicking it must work whether or not
+# the Agent tier's unit is running.
+if AGENT_RADIO_PORT="$PORT" node -e 'fetch(`http://127.0.0.1:${process.env.AGENT_RADIO_PORT}/health`).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))' 2>/dev/null; then
+  say ""
+  say "Agent Radio is already running on http://127.0.0.1:$PORT/"
+  if [ "${AGENT_RADIO_NO_OPEN:-0}" != "1" ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "http://127.0.0.1:$PORT/" >/dev/null 2>&1 && say "Opened it in your browser." || true
+  else
+    say "Open that address in your browser."
+  fi
+  exit 0
+fi
+
 say ""
 say "Starting Agent Radio on http://127.0.0.1:$PORT/"
 say "Leave this window open while you listen. Press Ctrl-C to stop."
