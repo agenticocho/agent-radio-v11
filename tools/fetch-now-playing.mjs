@@ -21,6 +21,8 @@ import path from 'node:path';
 import net from 'node:net';
 import tls from 'node:tls';
 import { fileURLToPath } from 'node:url';
+import { loadMath, analyseStream } from './analysis.mjs';
+import { buildNativeCard } from './native-card.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
@@ -34,6 +36,9 @@ const LIMIT = process.argv.includes('--limit')
   ? parseInt(process.argv[process.argv.indexOf('--limit') + 1], 10)
   : 0;
 const CONCURRENCY = 24;
+const ANALYSE = process.argv.includes('--analyse');
+const ANALYSE_LIMIT = process.argv.includes('--analyse-limit')
+  ? parseInt(process.argv[process.argv.indexOf('--analyse-limit') + 1], 10) : 0;
 const TIMEOUT_MS = 9000;
 
 /** Read just enough of an ICY stream to extract one StreamTitle. */
@@ -161,10 +166,51 @@ async function main() {
     process.stdout.write(`\r  ${done}/${records.length}  hits=${hits}`);
   }
 
+  // ── optional second pass: musical analysis ────────────────────────────────
+  // Computed here because a hosted page cannot obtain audio samples at all:
+  // captureStream needs CORS, and CORS breaks playback even for stations that send it.
+  // These numbers measure ~12s at fetch time. They are NOT live, and "generated" says
+  // exactly when they were true.
+  let analysed = 0;
+  if (ANALYSE) {
+    const mods = loadMath(path.join(ROOT, 'docs'));
+    let targets = Object.keys(out);
+    if (ANALYSE_LIMIT) targets = targets.slice(0, ANALYSE_LIMIT);
+    const CONC = Math.max(4, Math.floor(CONCURRENCY / 3));
+    console.log(`\n  analysing ${targets.length} stations (12s each, concurrency ${CONC})`);
+    console.log(`  maths: pureMath=${!!mods.pureMath} engine=${!!mods.engine} vocab=${!!mods.vocab}`);
+    for (let i = 0; i < targets.length; i += CONC) {
+      const batch = targets.slice(i, i + CONC);
+      const results = await Promise.all(batch.map(async (id) => {
+        const rec = records.find(r => (r.id || r.station_uuid) === id);
+        if (!rec) return { id, a: null };
+        const a = await analyseStream(rec.stream_url || rec.streamUrl, mods, { seconds: 12 });
+        return { id, a };
+      }));
+      for (const { id, a } of results) {
+        if (!a) continue;
+        out[id].analysis = a; analysed++;
+        // the card is derived from the same measurements, so it cannot claim more than
+        // the numbers support. Rule-based, not generated.
+        try {
+          const rec = records.find(r => (r.id || r.station_uuid) === id) || {};
+          const card = buildNativeCard(out[id], a);
+          if (card) out[id].card = card;
+        } catch (e) { /* a card failure must never lose the analysis */ }
+      }
+      process.stdout.write(`\r  analysed ${Math.min(i + CONC, targets.length)}/${targets.length}  ok=${analysed}`);
+    }
+    console.log();
+  }
+
   const payload = {
     generated: new Date().toISOString(),
     stations: records.length,
     withTrack: hits,
+    analysed,
+    analysisNote: ANALYSE
+      ? 'Computed server-side from 12s of audio at generated-time. A snapshot, not a live read.'
+      : 'No analysis in this build.',
     track: out,
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
