@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
 9c3fb5eadcf25c48b6278e768299ee4e9d894617b14ccb21aad82d016c8fd242  ./README.md
-09bfe95335a06da9498ba35b29bb348404430d1eac4639f326467c0246262371  ./SOURCE-ADMISSION.md
+4a25d88abb1866d8dbfd90ebd0ebfdeb26614061bacae24cb7bbc274ee3ba1f7  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
