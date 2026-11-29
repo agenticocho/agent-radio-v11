@@ -37,6 +37,11 @@ const LIMIT = process.argv.includes('--limit')
   : 0;
 const CONCURRENCY = 24;
 const ANALYSE = process.argv.includes('--analyse');
+// Rotation: analyse only N stations per run, choosing the ones analysed longest ago.
+// A full pass over 977 stations is ~61 minutes, which cannot fit a 20-minute cron.
+// With N=110 at a 20-minute cadence the whole catalogue refreshes every ~3 hours.
+const ANALYSE_ROTATE = process.argv.includes('--analyse-rotate')
+  ? parseInt(process.argv[process.argv.indexOf('--analyse-rotate') + 1], 10) : 0;
 const ANALYSE_SECONDS = 30;   // 40 frames x 8192 samples needs >= 327680 samples
 const ANALYSE_LIMIT = process.argv.includes('--analyse-limit')
   ? parseInt(process.argv[process.argv.indexOf('--analyse-limit') + 1], 10) : 0;
@@ -195,10 +200,49 @@ async function main() {
   // These numbers measure ANALYSE_SECONDS at fetch time. They are NOT live, and "generated" says
   // exactly when they were true.
   let analysed = 0;
-  if (ANALYSE) {
+  let carried = 0;
+
+  // Carry forward analysis from the previous run BEFORE analysing. A rotating slice only
+  // touches N stations, so without this the other ~870 would lose their numbers and cards
+  // every 20 minutes - the exact opposite of what rotation is for.
+  if (ANALYSE || ANALYSE_ROTATE) {
+    try {
+      const prevPath = OUT;                       // we are about to overwrite it
+      if (fs.existsSync(prevPath)) {
+        const prev = JSON.parse(fs.readFileSync(prevPath, 'utf8'));
+        for (const [id, rec] of Object.entries(prev.track || {})) {
+          if (!out[id]) continue;                 // station vanished from the catalogue
+          if (rec.analysis) { out[id].analysis = rec.analysis; carried++; }
+          if (rec.card) out[id].card = rec.card;
+        }
+        console.log(`  carried forward: ${carried} analyses from the previous run`);
+      }
+    } catch (e) {
+      console.log('  could not read previous now-playing.json:', String(e.message || e).slice(0, 60));
+    }
+  }
+
+  if (ANALYSE || ANALYSE_ROTATE) {
     const mods = loadMath(path.join(ROOT, 'docs'));
     let targets = Object.keys(out);
+
     if (ANALYSE_LIMIT) targets = targets.slice(0, ANALYSE_LIMIT);
+
+    // Rotation: least-recently-analysed first. Age comes from measuredAt, so a station
+    // that failed last time (and therefore has an old or missing timestamp) is retried
+    // ahead of one that succeeded.
+    if (ANALYSE_ROTATE) {
+      const age = id => {
+        const a = out[id] && out[id].analysis;
+        const t0 = a && a.measuredAt ? Date.parse(a.measuredAt) : 0;
+        return Number.isFinite(t0) ? t0 : 0;
+      };
+      targets.sort((a, b) => age(a) - age(b));
+      targets = targets.slice(0, ANALYSE_ROTATE);
+      console.log(`  rotation: ${targets.length} of ${Object.keys(out).length} stations, oldest analysis first`);
+    } else {
+      console.log(`  full pass: ${targets.length} stations`);
+    }
     const CONC = Math.max(4, Math.floor(CONCURRENCY / 3));
     console.log(`\n  analysing ${targets.length} stations (${ANALYSE_SECONDS}s each, concurrency ${CONC})`);
     console.log(`  maths: pureMath=${!!mods.pureMath} engine=${!!mods.engine} vocab=${!!mods.vocab}`);
@@ -231,6 +275,8 @@ async function main() {
     stations: records.length,
     withTrack: hits,
     analysed,
+    carriedForward: carried,
+    rotation: ANALYSE_ROTATE || null,
     analysisNote: ANALYSE
       ? `Computed server-side from ${ANALYSE_SECONDS}s of audio at generated-time. A snapshot, not a live read.`
       : 'No analysis in this build.',
