@@ -3269,6 +3269,20 @@ async function startMetadataPoll(){
   tick();
 }
 function applyMetadata(s,np){
+  try { return applyMetadataInner(s,np); }
+  catch(err){
+    // A throw here used to leave the track line at "Live · live broadcast" with no
+    // trace of why. Surface it instead of guessing.
+    try{ s._np = np; s._metaError = String(err && err.message || err);
+      const msg = 'metadata error: ' + s._metaError.slice(0,60);
+      if($('#trackText')) $('#trackText').textContent = msg;
+      if($('#sideTrack')) $('#sideTrack').textContent = msg;
+      if($('#nowTrack')) $('#nowTrack').textContent = msg;
+      console.error('[metadata] applyMetadata threw', err, np);
+    }catch(_){}
+  }
+}
+function applyMetadataInner(s,np){
   const narrativeTrackKey=TA.isIdentified(np)?TA.trackKey(np):null;
   if(narrativeTrackKey&&s.narrativeTrackKey!==narrativeTrackKey){
     const previousTrackKey=s.narrativeTrackKey||null;
@@ -3278,7 +3292,13 @@ function applyMetadata(s,np){
 
   if(!current||s.id!==current.id)return;
   s._np=np;
-  let line=`${s.network||'Live'} · live broadcast`; let src='catalog';
+  // Say which state we are in. "Live · live broadcast" for a station we know has no
+  // track data reads as "metadata is broken"; naming the reason is the honest text.
+  let line = np && np.error
+    ? (np.error === 'no track published' ? `${s.network||s.name} · no track data published for this station`
+                                         : `${s.network||s.name} · track info unavailable`)
+    : `${s.network||'Live'} · live broadcast`;
+  let src='catalog';
   if (np.strategy==='icy') src='icy'; else if (np.strategy==='json') src='json-adapter';
   if (np.error){ src = np.error.includes('disabled')||np.error.includes('unavailable') ? 'none' : src; }
   if (np.show&&np.title) line=`${np.show}: ${np.title}${np.artist?(', '+np.artist):''}`;
