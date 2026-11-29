@@ -2466,9 +2466,13 @@ async function playCurrent(){
     } else {
       const _u = current && current.streamUrl;
       if (!_u || _u.indexOf('https://') !== 0){
-        toast(`${current.name}: streams over plain http. Start the Agent Radio relay on this Mac (port 18183) to play it here — otherwise open it on the station's own site.`);
+        toast(`${current.name}: streams over plain http — an https page cannot play it. Open it on the station's own site.`);
         return;
       }
+      // Ask for CORS so the samples are readable and the equaliser can be a real
+      // spectrum. Stations that refuse CORS will fail to start, so startEQ() rolls
+      // crossOrigin back to null and re-plays. Worth it: with CORS the EQ is genuine.
+      audio.crossOrigin = 'anonymous';
       audio.src = _u;
     }
   } else {
@@ -2559,6 +2563,15 @@ function startEQ(){
     draw();
   }catch(e){
     usingReal = false;
+    // captureStream only works same-origin or with CORS. If we asked for CORS and the
+    // station refused, the element may also have failed to start - so drop back to a
+    // plain no-CORS load and replay. Sound first, spectrum second.
+    if(audio.crossOrigin === 'anonymous'){
+      audio.crossOrigin = null;
+      const u = audio.src;
+      audio.src = u;
+      audio.play().catch(()=>{});
+    }
     synthetic();                             // third-party stream: animate, don't lie
   }
 }
