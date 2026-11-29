@@ -91,11 +91,18 @@ rather than binding a port and answering 500.
 | --- | --- | --- | --- |
 | torch BF16 (`model.safetensors`) | 79.3 s | **2.58** | 451 MB, 2.6x slower than realtime |
 | **GGUF Q8_0** | **11.4 s** | **0.85** | 347 MB, faster than realtime — the one to run |
-| GGUF Q4_0 | 11.6 s | 2.8–3.5 | 287 MB, slower than Q8 on this CPU, not a smaller-is-faster win |
+| GGUF Q4_0 | 11.3 s | 0.80–0.93 | 287 MB, within noise of Q8 and 60 MB smaller |
 
-The GGUF path is 3x faster than torch at half the load time, and it is the only variant that keeps
-up with speech. That is why the server prefers a `.gguf` in the model directory (Q8 over Q4) and
-falls back to the torch directory only when there is none; `AGENT_RADIO_NEUTTS_GGUF` overrides both.
+The GGUF path is 3x faster than torch at a seventh of the load time, and both quantisations keep up
+with speech; Q4 and Q8 are within noise of each other, so the choice between them is size against
+quality rather than speed. The server prefers a `.gguf` in the model directory (Q8 over Q4, for the
+quality step) and falls back to the torch directory only when there is none;
+`AGENT_RADIO_NEUTTS_GGUF` overrides both.
+
+**A measurement note, because the first pass got this wrong.** Q4 was first measured at RTF 2.8–3.5
+and read as "smaller is not faster". That run overlapped the torch server's teardown, so it was
+measuring two models competing for the same cores. Re-run alone it is 0.80–0.93. A benchmark taken
+while another engine is shutting down is a benchmark of the shutdown.
 
 **Provisioning is the open question, not the code.** `neuphonic/neutts-2e` is gated on the Hub. With
 an accepted gate the torch weights resolve (verified: 451 MB `model.safetensors` + 23 MB tokenizer,
