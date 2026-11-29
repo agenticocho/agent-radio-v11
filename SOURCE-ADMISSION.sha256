@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
 4d2f5a6a1b1e17a3152e5a4d5985b5fdcfc825c4376ce7c17eeb428ed9a28c9d  ./README.md
-9cdb6a910f38daf68fdcb274c2c76268e717f2f603fbbba21e2c8e12bd17c2cc  ./SOURCE-ADMISSION.md
+a1378117034bd322984fac42e7eadc4bdca4dfe3a8c6dbb178f2435548f2820f  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -31,14 +31,14 @@ db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a  ./app/leaflet.
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
 fd7a58be8f18e4633be1a6b7c0466b7b786fa0b1ed0985bce783614fe7bf631d  ./linux/README.md
-af49ce7e46e2164b18aa420bb2e88c8e9e042ef12499de56c6d3d516eb10fe90  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
+9ee9fe0c84705494ab40a5e4d5a6804002e89fd2ed2f7f0556557729fbab57b8  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
 203ffc6366d48ef662f4b941e77f954213b17b9643e5889fe86a1c2ff1503d8a  ./linux/install-units.sh
-fb5d05aa8abbf26aab35468d18b068f11ad2f306cc6facb0bc3eee4e89fe8ee6  ./linux/runtime-controller/agent-radio-runtime-controller.cjs
+0f47ebd4b952036ce7f4574700830eb46167ca189956ae979b708ab7b021da73  ./linux/runtime-controller/agent-radio-runtime-controller.cjs
 e32e6fc5061fb78a7af127ea783a0ffad804063060b4291d1a901b1563ad06fd  ./linux/systemd/agent-radio-jang.service
 14ca92c4b3699c047c41c86474c895d5e5c64a799339734d7bd6403be379402b  ./linux/systemd/agent-radio-refresh.service
 8b926910907996ee8d8eeaeb09011b7bd08ce30ef209c74a65bc34f25ef0943f  ./linux/systemd/agent-radio-refresh.timer
 9fdf3f3a79070fdb6e5c03c16a316ff8edc79365d3a589a5b3dc996001a797ba  ./linux/systemd/agent-radio-relay.service
-33da955cfc1e46bbfcc7daa5186817d852dfc0dd24e74168f6b2d9e75ee366fd  ./linux/systemd/agent-radio-runtime-controller.service
+d382e3a84af6ef279643e77bd49c2391e4d2fe124ee60159fbf3843497b50c89  ./linux/systemd/agent-radio-runtime-controller.service
 10ca34ddb669812a685c917ed6f4ef5839b1d7e86424077c5ede35f64944e657  ./linux/systemd/agent-radio-tts-warmup.service
 e883c545476f08ea028459442e6541bca452ac6e30a19d831a36c6febe7b7ce4  ./linux/systemd/agent-radio-tts.service
 36521c9f070ca157cda4cf9f7717f8aef15c787bad34facf6943b1f3b0ece2ba  ./run.sh
@@ -46,7 +46,7 @@ c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
 faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-layout-contract.cjs
-61444c31764705c13a7abab1126684d91408a744988d523293660c36d797e707  ./tests/tests-runtime-controller.cjs
+5a432e9a30a118d390e37e3b774703bab8d320d55f01de61984d3ffec89aff2d  ./tests/tests-runtime-controller.cjs
 0af3fd59528f53085207e4475f4a294b643b17d0dc3ad43630295f4151761c55  ./tests/tests-static-build.cjs
 2d053e093028cefe7a69fc61744529c1bd587d5d941ed604f9e736695a423952  ./tests/tests-station-triage.cjs
 4c69157b5dd82116191c2c55d5938db467ba2a9ebaebd7f8cb96a980c9d0db46  ./tests/tests-systemd-units.cjs

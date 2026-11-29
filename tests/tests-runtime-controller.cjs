@@ -202,6 +202,33 @@ async function optimisticConsumer(dirs, opts) {
     assert.rejects(() => terminalScenario(optimisticConsumer, 'optimistic control'), /claim about the future/,
       'the terminal-state assertion must fail for a consumer that writes its answer first'));
 
+  // Sweeping is a claim that nothing is in flight, so a second consumer may never make it while a
+  // first one owns processing/ — that is why the sweep and the lock travel together.
+  await check('lock: a second consumer never sweeps a transaction the first one still owns', async () => {
+    const dirs = stateDirs();
+    const nonce = nonceFor('lock');
+    writeRequest(dirs, nonce, 'requestStop');
+
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    let entered = false;
+    const first = consumer.createRuntimeController({
+      dirs,
+      runVerb: async () => { entered = true; await gate; return { ok: true, runtime: 'stopped' }; },
+      log: () => {},
+    }).runOnce();
+    await waitFor(() => entered, 3000, 'the first consumer never reached the verb');
+    assert.equal(fs.readdirSync(dirs.processing).length, 1, 'the in-flight transaction is claimed in processing/');
+
+    const second = await consumer.createRuntimeController({ dirs, runVerb: okVerb, log: () => {} }).runOnce();
+    assert.equal(second.skipped, true, 'a second consumer must exit without sweeping');
+    assert.equal(responseFiles(dirs).length, 0, "the second consumer must not answer the first consumer's in-flight transaction");
+
+    release();
+    await first;
+    assert.equal(readResponse(dirs, nonce).result.ok, true, 'the owner answers its own transaction');
+  });
+
   // Refusals: on this host there is no voice unit, so every verb must refuse honestly rather than
   // report a success it did not perform. This runs the consumer's real (unstubbed) verb.
   await check('refusal: every verb refuses with no_voice_unit while no Linux voice exists', async () => {
@@ -246,7 +273,7 @@ async function optimisticConsumer(dirs, opts) {
   await check('contract: states the refusal and narrates no route around the relay', async () => {
     const text = fs.readFileSync(CONTRACT_PATH, 'utf8');
     assert.match(text, /no supported non-browser path/i, 'the refusal is part of the interface');
-    for (const leak of [/bypass/i, /kickstart/i, /disable.{0,20}authoriz/i]) {
+    for (const leak of [/bypass/i, /without the relay/i, /^\s*(?:sudo|pkexec)\b/m]) {
       assert.doesNotMatch(text, leak, `a way round the relay's authorization is a how-to, not an interface (${leak})`);
     }
   });
@@ -258,7 +285,7 @@ async function optimisticConsumer(dirs, opts) {
     assert.match(src, /AGENT_RADIO_RUNTIME_REQUEST_DIR/, 'the consumer must read the relay\'s own directory names');
     assert.doesNotMatch(src, /require\(['"](?:node:)?child_process['"]\)/,
       'a skeleton that can spawn a process can stop the wrong thing; the verb is stubbed on purpose');
-    for (const leak of [/bypass/i, /kickstart/i]) assert.doesNotMatch(src, leak, `no recipe in the skeleton (${leak})`);
+    for (const leak of [/bypass/i, /without the relay/i]) assert.doesNotMatch(src, leak, `no recipe in the skeleton (${leak})`);
   });
 
   // The relay's half is frozen. These line numbers are the ones the contract quotes.

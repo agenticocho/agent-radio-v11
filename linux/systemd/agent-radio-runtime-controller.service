@@ -23,13 +23,16 @@ BindsTo=agent-radio-relay.service
 
 [Service]
 Type=oneshot
-# TODO_UNRESOLVED: there is no consumer binary to point ExecStart at. Which command runs is
-# unknown because no Linux voice exists to supervise — every backend loads through mlx_audio,
-# Apple Silicon only, and agent-radio-tts.service is still a specification. A controller wired
-# now would answer requests that have no target and report success while nothing stopped. Wire
-# this the day a Linux TTS unit lands, against the contract DJ is writing (verbs, 32-hex
-# correlation nonce, response schema, two tiers, one audit line per nonce), which lands in this
-# repo next to the relay.
+# TODO_UNRESOLVED: the consumer command line is not wired, deliberately. The consumer exists and
+# its contract is written — linux/runtime-controller/agent-radio-runtime-controller.cjs and
+# linux/RUNTIME-CONTROLLER-CONTRACT.md — but its one verb implementation refuses: no Linux voice
+# unit exists (every backend loads through mlx_audio, Apple Silicon only, and
+# agent-radio-tts.service is still a specification). Pointing ExecStart at it today would install a
+# switch that answers every request honestly and stops nothing, and a stop control shipped before
+# there is something to stop teaches the operator that the switch works. Wire ExecStart — and add the
+# .path unit with DirectoryNotEmpty= on requests/ — the day a Linux TTS unit lands: the nonce
+# regime, response schema, terminal-state rule and drain/sweep obligations are already fixed and
+# tested, so only this command changes.
 ExecStart=/home/REPLACE_ME/agent-radio-runtime-controller
 
 # No [Install] and no WantedBy: a path-activated oneshot is enabled through its .path unit, and

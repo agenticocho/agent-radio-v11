@@ -317,7 +317,7 @@ the other way round.
 
 ## 10. What this contract deliberately does not specify
 
-- **Pruning orphaned responses** (see §6.3). Retirement of stale `responses/` files is an operator
+- **Pruning orphaned responses** (the third consequence in §6). Retirement of stale `responses/` files is an operator
   or maintenance concern; specifying it here would let a consumer delete a response the relay has
   not read yet.
 - **A consumer-side timeout or retry budget.** §5 forbids answering before the effect lands, and a
