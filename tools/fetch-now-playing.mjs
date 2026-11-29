@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+/**
+ * Fetch ICY now-playing metadata for every station in the catalogue and write
+ * docs/now-playing.json, which the Pages site reads SAME-ORIGIN.
+ *
+ * Why this exists: the browser cannot read ICY metadata from a station stream.
+ * `Icy-MetaData` is not a CORS-safelisted header, so every request needs a preflight
+ * that almost no radio server answers; measured success in-browser is roughly 1 in 10
+ * and inconsistent between runs. Server-side none of that applies - this is just a
+ * socket read - so the same stations that fail in the browser work here.
+ *
+ * Intended to run on a schedule in GitHub Actions (see .github/workflows/now-playing.yml)
+ * and commit the result. The page then needs no API key, no proxy and no server.
+ *
+ *   node tools/fetch-now-playing.mjs            # full run
+ *   node tools/fetch-now-playing.mjs --limit 40 # smoke test
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import tls from 'node:tls';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(here, '..');
+const CATALOG = process.argv.includes('--catalog')
+  ? process.argv[process.argv.indexOf('--catalog') + 1]
+  : path.join(ROOT, 'catalog.json');
+const OUT = process.argv.includes('--out')
+  ? process.argv[process.argv.indexOf('--out') + 1]
+  : path.join(ROOT, 'docs', 'now-playing.json');
+const LIMIT = process.argv.includes('--limit')
+  ? parseInt(process.argv[process.argv.indexOf('--limit') + 1], 10)
+  : 0;
+const CONCURRENCY = 24;
+const TIMEOUT_MS = 9000;
+
+/** Read just enough of an ICY stream to extract one StreamTitle. */
+function fetchIcy(streamUrl) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+
+    let u;
+    try { u = new URL(streamUrl); } catch { return done({ error: 'bad url' }); }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return done({ error: 'scheme' });
+
+    const port = Number(u.port) || (u.protocol === 'https:' ? 443 : 80);
+    const socket = u.protocol === 'https:'
+      ? tls.connect({ host: u.hostname, port, servername: u.hostname, rejectUnauthorized: false })
+      : net.connect({ host: u.hostname, port });
+
+    const timer = setTimeout(() => { try { socket.destroy(); } catch {} done({ error: 'timeout' }); }, TIMEOUT_MS);
+
+    let metaint = 0;
+    let bodyStart = -1;
+    let buf = Buffer.alloc(0);
+    let headersDone = false;
+
+    socket.on('connect', () => {
+      const p = (u.pathname || '/') + (u.search || '');
+      socket.write(
+        `GET ${p} HTTP/1.1\r\n` +
+        `Host: ${u.hostname}${u.port ? ':' + u.port : ''}\r\n` +
+        `User-Agent: AgentRadioMetadata/1.0 (+https://agenticocho.github.io/agent-radio-v11/)\r\n` +
+        `Accept: */*\r\n` +
+        `Icy-MetaData: 1\r\n` +
+        `Connection: close\r\n\r\n`
+      );
+    });
+
+    socket.on('data', (chunk) => {
+      buf = Buffer.concat([buf, chunk]);
+
+      if (!headersDone) {
+        const idx = buf.indexOf('\r\n\r\n');
+        if (idx === -1) { if (buf.length > 65536) { socket.destroy(); done({ error: 'headers too large' }); } return; }
+        const head = buf.subarray(0, idx).toString('latin1');
+        const m = /icy-metaint:\s*(\d+)/i.exec(head);
+        metaint = m ? parseInt(m[1], 10) : 0;
+        bodyStart = idx + 4;
+        headersDone = true;
+        if (!metaint) { socket.destroy(); done({ error: 'no icy-metaint' }); return; }
+      }
+
+      const bodyLen = buf.length - bodyStart;
+      if (bodyLen < metaint + 1) return;               // need the length byte
+      const lenByte = buf[bodyStart + metaint];
+      const metaLen = lenByte * 16;
+      if (metaLen === 0) { socket.destroy(); done({ error: 'empty block' }); return; }
+      if (bodyLen < metaint + 1 + metaLen) return;      // need the whole block
+
+      const raw = buf.subarray(bodyStart + metaint + 1, bodyStart + metaint + 1 + metaLen)
+                     .toString('utf8').replace(/\0+$/, '');
+      socket.destroy();
+      const st = /StreamTitle\s*=\s*'([^']*)'/.exec(raw) || /StreamTitle\s*=\s*"([^"]*)"/.exec(raw);
+      if (!st) return done({ error: 'no StreamTitle' });
+      const val = st[1].trim();
+      if (!val) return done({ error: 'empty StreamTitle' });
+
+      // Many stations put promotions, their own name, or a bare URL in StreamTitle
+      // instead of a track. Those are not now-playing data and showing them is worse
+      // than showing nothing, so reject them here rather than on the page.
+      const junk = (
+        /^(https?:)?\/\//i.test(val) ||
+        /\b(www\.|\.com|\.net|\.org|\.fm|\.ru|\.de)\b/i.test(val) ||
+        /\b(listen|stream|radio|online|live)\b/i.test(val) && val.length < 24 ||
+        /^[\s\-_.]+$/.test(val) ||
+        val.length < 3
+      );
+      if (junk) return done({ error: 'not a track' });
+
+      // "Artist - Title" is the convention; anything else is treated as a bare title
+      // unless it also carries an "on <station>" suffix, which is a station tag not a track.
+      const cleaned = val.replace(/\s+on\s+\S+\s*$/i, '').trim();
+      const parts = cleaned.split(' - ');
+      if (parts.length >= 2) {
+        const artist = parts.shift().trim();
+        const title = parts.join(' - ').trim();
+        if (artist && title && artist.length < 80 && title.length < 120) {
+          return done({ artist, title });
+        }
+      }
+      if (cleaned.length >= 3 && cleaned.length < 120) return done({ title: cleaned });
+      return done({ error: 'not a track' });
+    });
+
+    socket.on('error', (e) => { clearTimeout(timer); done({ error: e.code || 'socket' }); });
+    socket.on('close', () => { clearTimeout(timer); done({ error: 'closed' }); });
+  });
+}
+
+async function main() {
+  const raw = JSON.parse(fs.readFileSync(CATALOG, 'utf8'));
+  let records = Array.isArray(raw) ? raw : (raw.stations || []);
+  // only https stations can be played by the page, so only they need metadata
+  records = records.filter(r => (r.stream_url || r.streamUrl || '').startsWith('https://'));
+  if (LIMIT) records = records.slice(0, LIMIT);
+  console.log(`  probing ${records.length} https stations, concurrency ${CONCURRENCY}`);
+
+  const out = {};
+  let done = 0, hits = 0, errors = {};
+
+  for (let i = 0; i < records.length; i += CONCURRENCY) {
+    const batch = records.slice(i, i + CONCURRENCY);
+    const results = await Promise.all(batch.map(async (r) => {
+      const url = r.stream_url || r.streamUrl;
+      const np = await fetchIcy(url);
+      return { id: r.id || r.station_uuid, np };
+    }));
+    for (const { id, np } of results) {
+      if (np && (np.artist || np.title)) {
+        out[id] = { artist: np.artist || null, title: np.title || null, at: Date.now() };
+        hits++;
+      } else if (np && np.error) {
+        errors[np.error] = (errors[np.error] || 0) + 1;
+      }
+    }
+    done += batch.length;
+    process.stdout.write(`\r  ${done}/${records.length}  hits=${hits}`);
+  }
+
+  const payload = {
+    generated: new Date().toISOString(),
+    stations: records.length,
+    withTrack: hits,
+    track: out,
+  };
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  fs.writeFileSync(OUT, JSON.stringify(payload));
+  console.log(`\n\n  wrote ${OUT}`);
+  console.log(`  ${hits}/${records.length} stations reported a track (${(100*hits/records.length).toFixed(1)}%)`);
+  console.log(`  errors:`, errors);
+}
+
+main().catch(e => { console.error(e); process.exit(1); });
