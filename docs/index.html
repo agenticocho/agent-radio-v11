@@ -2439,11 +2439,19 @@ function buildIndex(){
   const cs=$('#country'); countries.forEach(c=>cs.insertAdjacentHTML('beforeend',`<option>${c}</option>`));
 }
 let filterCache = {q:'',g:'',c:'',view:'', len:-1, result:null};
+// Every token must appear somewhere in the haystack. "slow minor" is two facts, not one
+// phrase, and a listener typing it expects both to hold.
+function hayMatches(hay, q){
+  const tokens = String(q||'').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if(!tokens.length) return true;
+  for(const t of tokens) if(!hay.includes(t)) return false;
+  return true;
+}
 function filtered(){
   const q=$('#search').value.trim().toLowerCase();
   const g=$('#genre').value, c=$('#country').value;
   if (filterCache.q===q && filterCache.g===g && filterCache.c===c && filterCache.view===view && filterCache.len===STATIONS.length) return filterCache.result;
-  const set = new Set(searchIndex.filter(x => !q || x.hay.includes(q)).map(x=>x.id));
+  const set = new Set(searchIndex.filter(x => !q || hayMatches(x.hay, q)).map(x=>x.id));
   const res = STATIONS.filter(s => (view!=='favorites'||favorites.has(s.id)) && (!g||s.genre===g) && (!c||s.country===c) && set.has(s.id));
   filterCache={q,g,c,view,len:STATIONS.length,result:res};
   return res;
@@ -5665,7 +5673,7 @@ function openCmdPalette(){
 function closeCmdPalette(){ const pal=$('#cmdpal'); if(pal) pal.hidden=true; }
 function cmdPalRender(){
   const q=($('#cmdpalInput')&&$('#cmdpalInput').value||'').trim().toLowerCase();
-  const src = q ? searchIndex.filter(x=>x.hay.includes(q)).slice(0,30) : searchIndex.slice(0,30);
+  const src = q ? searchIndex.filter(x=>hayMatches(x.hay, q)).slice(0,30) : searchIndex.slice(0,30);
   const list=$('#cmdpalList'); if(!list) return;
   list.innerHTML = src.map(x=>{ const s=STATIONS.find(t=>t.id===x.id); if(!s) return ''; return `<button data-id="${esc(s.id)}"><b>${esc(s.name)}</b><span class="cr-sub">${esc(s.genre||'—')} · ${esc(s.country||'')}</span></button>`; }).join('') || '<div class="cr-empty">No matches</div>';
 }
