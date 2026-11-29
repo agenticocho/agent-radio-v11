@@ -5,9 +5,10 @@ This document is the agreement between the two halves that make that true on Lin
 that a second implementer can satisfy it without reading the first one's code.
 
 It is not documentation of an implementation. The producer half is shipped and public
-(`app/agent-radio-relay-v11.2.js`); the consumer half is a skeleton whose verbs refuse to act,
-because there is no Linux voice to act on yet. The refusal is part of the contract, not a gap in
-it (§8).
+(`app/agent-radio-relay-v11.2.js`); the consumer half is
+`linux/runtime-controller/agent-radio-runtime-controller.cjs`, and since 2026-11-29 its verbs act:
+it stops and starts `agent-radio-tts.service`, the Linux voice unit, and nothing else. The
+refusal remains part of the contract for the host that never installed that unit (§8).
 
 **Why the file lives here.** A shared directory is transport: it has no commit and cannot be
 pinned by hash. The relay that implements half of this contract is in this repository at a known
@@ -274,17 +275,38 @@ smallest mechanism that keeps one consumer's sweep from answering another's in-f
 
 ---
 
-## 8. Refusals, and what is deliberately not reachable
+## 8. The one target, and the refusal that is still reachable
 
-**Today every verb refuses with `{"ok":false,"reason_category":"no_voice_unit"}`.** There is no
-Linux voice unit: every narration backend loads through `mlx_audio`, which is Apple Silicon only,
-and `agent-radio-tts.service` is still a specification. A skeleton that reported success here would
-be the exact defect this contract exists to prevent — a switch that teaches the operator it works.
+**The target is `agent-radio-tts.service` and only that unit** — the Linux voice server on the
+measured Kokoro-82M int8 ONNX engine (`linux/tts-server/`, `linux/systemd/agent-radio-tts.service`).
+There is no second unit in the transaction: the engine loads inside that server process, so the
+Mac's TTS satellite has nothing separate to stop here. A verb that stopped "the runtime" would
+eventually stop the relay too, and the relay is the witness.
 
-`requestStart` therefore refuses on this host, and so does `requestStop`, for the same reason and
-with the same category: there is nothing to start or stop. The day a voice unit lands, the single
-stubbed verb function gains a real implementation and the category disappears from that path; no
-other part of this contract changes.
+The consumer resolves the target through the user manager
+(`systemctl --user show -p LoadState --value agent-radio-tts.service`), not by looking for a file
+at a guessed path. When that answers anything other than `loaded` — a fresh clone, a host that
+never ran `linux/install-units.sh` — every verb answers
+`{"ok":false,"reason_category":"no_voice_unit"}` and **nothing is started in an attempt to make
+the unit exist**. A start that begins nothing and reports success is the exact defect this
+contract exists to prevent, and it is the same category the stub used for the same reason.
+
+What each verb does now:
+
+| verb | systemd effect | when it answers `ok` |
+| --- | --- | --- |
+| `status` | none (read-only) | always, with `runtime` read from the voice server's own `/health` — never a PID, never a port |
+| `requestStop` | `systemctl --user stop agent-radio-tts.service` | when `127.0.0.1:8091/health` has stopped answering, i.e. after the port is closed — and a second stop of an already-stopped unit is `ok` too, because a killswitch that errors on the second press is a tripwire |
+| `requestStart` | `systemctl --user start agent-radio-tts.service` | when `/health` answers `status:"ok"`, not when systemctl returns |
+
+Two consequences worth stating because they are easy to get wrong:
+
+- **`requestStop` is confirmed by the port, not by systemctl's exit status.** systemctl returns when
+  the process is gone; the port being shut is the fact the caller needs before it may write
+  "stopped" (§5). A stop whose port never closes answers `verb_failed`, which claims nothing.
+- **`requestStart` waits for `/health`, not for the fork.** The server loads the model before it
+  binds (measured 0.31 s), so a start answer that arrived at fork time would describe a process
+  that was not yet serving.
 
 **Reach.** The controller's authority is reached through the relay's three endpoints and nothing
 else. `SOURCE-ADMISSION.md:29` keeps the browser client out of the shipped baseline on purpose
@@ -351,12 +373,14 @@ the other way round.
 | --- | --- |
 | relay broker half | shipped, unchanged, correct |
 | this contract | written |
-| consumer skeleton | `linux/runtime-controller/agent-radio-runtime-controller.cjs` — drains, sweeps, locks, answers; **its only verb implementation refuses** |
-| obligations test | `tests/tests-runtime-controller.cjs` — drain, sweep and terminal state, each with a negative control that proves the assertion can fail |
-| `.path` unit | not written; nothing may be installed until a voice unit exists |
-| `agent-radio-runtime-controller.service` | still `SKIP`ped by `linux/install-units.sh`, on purpose |
+| consumer | `linux/runtime-controller/agent-radio-runtime-controller.cjs` — drains, sweeps, locks, answers; **its verb stops and starts `agent-radio-tts.service`**, confirms a stop by the closed port and a start by `/health`, and refuses with `no_voice_unit` only when that unit is not installed |
+| obligations + verb test | `tests/tests-runtime-controller.cjs` — drain, sweep and terminal state, each with a negative control that proves the assertion can fail; plus the verb's four transitions (stop, idempotent stop, start, answer-after-effect) and the refusal |
+| `.path` unit | `linux/systemd/agent-radio-runtime-controller.path` — `DirectoryNotEmpty=` on the relay's `requests/`, activating the oneshot |
+| `agent-radio-runtime-controller.service` | installable: `linux/install-units.sh --dry-run` installs it, and no longer `SKIP`s it |
+| voice unit | `linux/systemd/agent-radio-tts.service` — Kokoro-82M int8 ONNX on `127.0.0.1:8091`, `/health` and whole-utterance `/synthesize`, no marker, installable |
 
-Wiring `requestStop` is one function body
-(`performRuntimeVerb` in the consumer) and nothing else — no schema, no filename, no route, no
-nonce and no reason category changes when it happens. That is the point of writing the contract
-before there is a voice: the path exists, and is tested, before something needs killing.
+Wiring `requestStop` was one function body (`performRuntimeVerb` in the consumer): no schema, no
+filename, no route, no nonce and no reason category changed when it happened. That is the point of
+writing the contract before there was a voice — the path existed, and was tested, before something
+needed killing. What the wiring added is one target naming and two confirmations, both of which
+the contract already required.

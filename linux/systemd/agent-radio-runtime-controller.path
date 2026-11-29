@@ -1,0 +1,26 @@
+[Unit]
+# Agent Radio runtime controller activation — the Linux counterpart of the relay's
+# QueueDirectories on requests/.
+#
+# This unit is why the controller has no PID: presence in a directory is what a
+# per-request consumer is, so the trigger belongs to a .path unit and the work to a
+# oneshot service. There is no Mac analogue of this file; launchd's QueueDirectories
+# re-fires by itself, while systemd's DirectoryNotEmpty= fires once on the empty ->
+# non-empty transition. That difference is why the bounded drain is paired with
+# agent-radio-runtime-controller.timer.
+#
+# The watched directory is created by the relay on its first use
+# (agentRadioRuntimeEnsureDirs in app/agent-radio-relay-v11.2.js) and by the consumer on
+# every activation. systemd fails to start a .path unit whose directory does not exist, so
+# start the relay — or run the consumer once — before enabling this: with nothing in
+# requests/ there is nothing for the trigger to fire on.
+Description=Agent Radio runtime controller activation (requests/ non-empty)
+
+[Path]
+# The relay's own default location for request files (app/agent-radio-relay-v11.2.js:93),
+# spelled out here because systemd cannot read the relay's environment.
+DirectoryNotEmpty=%h/.local/state/agent-radio/runtime-controller/requests
+Unit=agent-radio-runtime-controller.service
+
+[Install]
+WantedBy=default.target

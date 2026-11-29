@@ -10,23 +10,42 @@
 # SIGTERM a restart sent, not a current failure — a live pid plus a 200 on /health is the
 # measurement, the list column is history.
 #
-# STATUS ON LINUX: still a stub, and correctly so. Every narration backend loads through
-# mlx_audio, which is Apple Silicon only, so a running service on the Mac gives this host no
-# narration path. It does mean this unit no longer mirrors a service nobody can observe
-# running; on Linux a failed start lands in `journalctl --user -u`.
-Description=Agent Radio voice server (NeutTTS)
+# STATUS ON LINUX: runnable, on a different engine. The Mac's narration backends load
+# through mlx_audio (Apple Silicon only), so this host does not mirror them: it runs
+# Kokoro-82M exported to int8 ONNX under onnxruntime, with espeak-ng bundled by
+# espeakng-loader. No PyTorch, no CUDA wheel, no GPU. Measured on this box 2026-11-29:
+# load 0.31 s, RTF 0.24 ± 0.01 across five texts (worst 0.249), 92.3 MB model + 28.2 MB
+# voices on disk, Apache-2.0 weights and an MIT runtime.
+#
+# The engine does not stream: create_stream() yielded exactly one chunk on 17, 64 and
+# 218-character texts, first_chunk == total every time. The server is therefore
+# synthesise-ahead and returns whole utterances — see linux/tts-server/README.md. Do not
+# read a sub-second start on a long paragraph into this unit; the engine cannot do it.
+Description=Agent Radio voice server (Kokoro-82M int8 ONNX)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-# TODO_UNRESOLVED: the launchd unit does not name the binary, the model, the port or the
-# environment. Fill in ExecStart (the server executable), Environment= lines for the model
-# path and port, and WorkingDirectory. Do not guess a model path: a wrong path starts a
-# server that answers nothing and looks like a network fault.
-ExecStart=/home/REPLACE_ME/agent-radio-tts-server
+WorkingDirectory=%h/workspace/dj/agent-radio
+# The wrapper resolves the interpreter (a per-user venv, never system-wide) and execs
+# agent-radio-tts-server.py; if no candidate can import kokoro_onnx + onnxruntime it exits
+# 3 naming each one rather than starting a server that cannot synthesise.
+ExecStart=%h/workspace/dj/agent-radio/linux/tts-server/agent-radio-tts-server
+# The model directory is resolved once, at start, from this variable or the documented
+# default. If either file is missing the server exits non-zero naming both paths it looked
+# for — it never binds a port and then answers 500.
+Environment=AGENT_RADIO_TTS_MODEL_DIR=%h/.local/share/agent-radio/tts
+Environment=AGENT_RADIO_TTS_PORT=8091
+Environment=AGENT_RADIO_TTS_VOICE=af_heart
+# Six of the twelve cores, so the relay and the refresh job keep the other six. A
+# reservation, not a speed-up: RTF measured the same whether the process had six cores or
+# twelve.
+CPUAffinity=0-5
 Restart=on-failure
 RestartSec=5
+# SIGTERM stops the server immediately, cutting any in-flight utterance. The killswitch
+# waits for the port to close before it answers, so this is the outer bound on a stop.
 TimeoutStopSec=15
 
 [Install]

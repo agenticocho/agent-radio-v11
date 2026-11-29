@@ -4,11 +4,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const dir = path.join(root, 'linux', 'systemd');
 const installer = fs.readFileSync(path.join(root, 'linux', 'install-units.sh'), 'utf8');
-const units = fs.readdirSync(dir).filter((f) => /\.(service|timer)$/.test(f)).sort();
+const units = fs.readdirSync(dir).filter((f) => /\.(service|timer|path)$/.test(f)).sort();
 assert.ok(units.length >= 6, `expected the unit set, found ${units.length}`);
 
 const read = (f) => fs.readFileSync(path.join(dir, f), 'utf8');
@@ -17,7 +18,8 @@ const body = Object.fromEntries(units.map((f) => [f, read(f)]));
 for (const f of units) {
   const text = body[f];
   assert.match(text, /^\[Unit\]/m, `${f}: missing [Unit]`);
-  assert.match(text, f.endsWith('.timer') ? /^\[Timer\]/m : /^\[Service\]/m, `${f}: missing main section`);
+  const main = f.endsWith('.timer') ? /^\[Timer\]$/m : f.endsWith('.path') ? /^\[Path\]$/m : /^\[Service\]$/m;
+  assert.match(text, main, `${f}: missing main section`);
   // User units only: nothing may write outside $HOME, and nothing may demand root.
   assert.doesNotMatch(text, /^ExecStart=.*\b(sudo|pkexec)\b/m, `${f}: must not escalate`);
   assert.doesNotMatch(text, /^\s*(User|Group)=/m, `${f}: user units must not set User=`);
@@ -45,6 +47,27 @@ assert.match(warm, /^Type=oneshot$/m, 'warm-up must not be a daemon');
 assert.match(warm, /^After=agent-radio-tts\.service$/m);
 assert.match(warm, /^Requires=agent-radio-tts\.service$/m);
 assert.doesNotMatch(warm, /^Restart=/m, 'a one-shot does not restart');
+
+// The voice unit is the runtime controller's stop target: a placeholder here would be a
+// killswitch with nothing to stop, and an invented command line would start a server that
+// answers nothing.
+const tts = body['agent-radio-tts.service'];
+assert.doesNotMatch(tts, /TODO_UNRESOLVED/, 'the tts unit runs a server that exists');
+assert.doesNotMatch(tts, /REPLACE_ME/, 'no placeholder survives in an installable unit');
+assert.match(tts, /^ExecStart=%h\/workspace\/dj\/agent-radio\/linux\/tts-server\/agent-radio-tts-server$/m,
+  'the unit runs the repository\'s server, not a path outside it');
+assert.match(tts, /^Environment=AGENT_RADIO_TTS_MODEL_DIR=%h\/\.local\/share\/agent-radio\/tts$/m,
+  'the model directory is resolved from a documented variable, never guessed');
+assert.match(tts, /^Environment=AGENT_RADIO_TTS_PORT=8091$/m, 'port pinned, not inherited');
+assert.match(tts, /^CPUAffinity=0-5$/m, 'six cores, leaving six for the relay and the refresh job');
+assert.match(tts, /^Restart=on-failure$/m, 'a crashed voice is restarted; a stopped one is not');
+
+// The controller's activation half: a .path unit, and the timer that re-activates a bounded drain.
+const rcPath = body['agent-radio-runtime-controller.path'];
+assert.match(rcPath, /^DirectoryNotEmpty=%h\/\.local\/state\/agent-radio\/runtime-controller\/requests$/m,
+  'the trigger watches the directory the relay writes');
+assert.match(rcPath, /^Unit=agent-radio-runtime-controller\.service$/m);
+assert.match(rcPath, /^WantedBy=default\.target$/m, 'the .path unit is where the oneshot is enabled');
 
 // The refresh maps launchd's StartInterval onto a timer + oneshot, and the pair agrees.
 const refreshSvc = body['agent-radio-refresh.service'];
@@ -76,9 +99,23 @@ assert.match(installer, /it drives \$target/, 'a timer whose service is skipped 
 // The one launchd unit that must never exist here.
 assert.ok(!units.some((f) => /optiq/i.test(f)), 'optiq-swap-proxy belongs to another project');
 
+// The installer's own report, which is the acceptance criterion: the units the killswitch needs
+// are installable, and nothing whose command line is still unknown pretends otherwise.
+const dry = spawnSync(path.join(root, 'linux', 'install-units.sh'), ['--dry-run'], { encoding: 'utf8' });
+assert.equal(dry.status, 0, `install-units.sh --dry-run failed: ${dry.stderr}`);
+for (const name of ['agent-radio-tts.service', 'agent-radio-runtime-controller.service', 'agent-radio-runtime-controller.path']) {
+  assert.match(dry.stdout, new RegExp(`WOULD INSTALL {2}${name.replace('.', '\\.')}`),
+    `${name} must be installable — a SKIP here means its command line is still a placeholder`);
+  assert.doesNotMatch(dry.stdout, new RegExp(`SKIP {2}${name.replace('.', '\\.')}`), `${name} must not be skipped`);
+}
+assert.match(dry.stdout, /SKIP {2}agent-radio-refresh\.timer — it drives agent-radio-refresh\.service/,
+  'a timer whose service is skipped must still be skipped with it');
+
 console.log(`PASS ${units.length} units are user-scoped, loopback-safe and provenance-labelled`);
 console.log('PASS relay unit is ready, pins the port, binds nothing public');
 console.log('PASS warm-up is a oneshot ordered onto the tts server, not a daemon');
+console.log('PASS tts unit has a real command line, a resolved model directory and no marker');
+console.log('PASS the controller and its .path unit are installable; a skipped service still skips its timer');
 console.log('PASS refresh maps launchd StartInterval onto a persistent timer + oneshot');
 console.log('PASS unresolved units name what they need; installer starts nothing');
 console.log('ALL SYSTEMD UNIT TESTS PASSED');

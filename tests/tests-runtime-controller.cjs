@@ -70,6 +70,32 @@ function readResponse(dirs, nonce) {
 
 const okVerb = async () => ({ ok: true, runtime: 'stopped' });
 
+// A voice target the verb can act on without a service: same three methods, no systemd. The
+// transition tests drive the real performRuntimeVerb through this, so what is asserted is the
+// verb's behaviour (including its ordering rule) and not a re-implementation of it.
+function fakeVoiceTarget({ installed = true, running = true } = {}) {
+  const state = { installed, running, calls: [], gate: null, fail: null };
+  return {
+    unit: consumer.VOICE_UNIT,
+    port: 8091,
+    state,
+    async installed() { state.calls.push('installed'); return state.installed; },
+    async running() { state.calls.push('running'); return state.running; },
+    async stop() {
+      state.calls.push('stop');
+      if (state.gate) await state.gate;                 // held open to observe the in-flight window
+      if (state.fail) throw new Error(state.fail);
+      state.running = false;
+    },
+    async start() { state.calls.push('start'); state.running = true; },
+  };
+}
+
+// Run the consumer's REAL verb (no injected runVerb) against an injected target.
+const runRealVerb = (dirs, target) => consumer
+  .createRuntimeController({ dirs, voiceTarget: target, log: () => {} })
+  .runOnce();
+
 async function waitFor(predicate, ms, message) {
   const deadline = Date.now() + ms;
   while (Date.now() < deadline) {
@@ -263,21 +289,106 @@ async function optimisticConsumer(dirs, opts) {
     assert.equal(readResponse(dirs, nonce).result.ok, true, 'the owner answers its own transaction');
   });
 
-  // Refusals: on this host there is no voice unit, so every verb must refuse honestly rather than
-  // report a success it did not perform. This runs the consumer's real (unstubbed) verb.
-  await check('refusal: every verb refuses with no_voice_unit while no Linux voice exists', async () => {
+  // The verb, wired. Each of these drives the real performRuntimeVerb (no injected runVerb) at an
+  // injected target, so the consumer's own code decides what the wire says.
+  await check('status: reads the target and reports running/stopped without acting', async () => {
     const dirs = stateDirs();
+    const target = fakeVoiceTarget({ running: true });
+    writeRequest(dirs, nonceFor('status-up'), 'status');
+    await runRealVerb(dirs, target);
+    assert.deepEqual(readResponse(dirs, nonceFor('status-up')).result, { ok: true, runtime: 'running' },
+      'status reports the voice as running');
+
+    target.state.running = false;
+    writeRequest(dirs, nonceFor('status-down'), 'status');
+    await runRealVerb(dirs, target);
+    assert.deepEqual(readResponse(dirs, nonceFor('status-down')).result, { ok: true, runtime: 'stopped' },
+      'status reports the voice as stopped');
+    assert.deepEqual(target.state.calls.filter((c) => c === 'stop' || c === 'start'), [],
+      'status must be read-only: a status with a side effect is a stop with a friendly name');
+  });
+
+  await check('requestStop: stops the target and answers ok, not an error', async () => {
+    const dirs = stateDirs();
+    const target = fakeVoiceTarget({ running: true });
+    writeRequest(dirs, nonceFor('stop-once'), 'requestStop');
+    await runRealVerb(dirs, target);
+    assert.deepEqual(readResponse(dirs, nonceFor('stop-once')).result, { ok: true },
+      'a stop that reached terminal state answers {ok:true} — no reason_category on success');
+    assert.equal(target.state.running, false, 'the target is stopped when the answer is written');
+    assert.deepEqual(target.state.calls.filter((c) => c === 'stop'), ['stop'], 'the stop ran exactly once');
+  });
+
+  await check('requestStop twice: the second is ok too, because a killswitch is not a tripwire', async () => {
+    const dirs = stateDirs();
+    const target = fakeVoiceTarget({ running: true });
+    writeRequest(dirs, nonceFor('stop-a'), 'requestStop');
+    await runRealVerb(dirs, target);
+    writeRequest(dirs, nonceFor('stop-b'), 'requestStop');   // already stopped
+    await runRealVerb(dirs, target);
+    for (const n of [nonceFor('stop-a'), nonceFor('stop-b')]) {
+      assert.deepEqual(readResponse(dirs, n).result, { ok: true },
+        `both stops answer ok; ${n} must not be reported as a failure for stopping a stopped voice`);
+    }
+    assert.equal(target.state.running, false, 'the voice is stopped — the state, not the attempt');
+  });
+
+  await check('requestStart: starts the target after a stop and answers ok', async () => {
+    const dirs = stateDirs();
+    const target = fakeVoiceTarget({ running: false });
+    writeRequest(dirs, nonceFor('start'), 'requestStart');
+    await runRealVerb(dirs, target);
+    assert.deepEqual(readResponse(dirs, nonceFor('start')).result, { ok: true }, 'start reached terminal state');
+    assert.equal(target.state.running, true, 'the target is running when the answer is written');
+  });
+
+  await check('terminal: a stop answer is written only after the effect, not while it is in flight', async () => {
+    const dirs = stateDirs();
+    const target = fakeVoiceTarget({ running: true });
+    let release;
+    target.state.gate = new Promise((r) => { release = r; });
+    writeRequest(dirs, nonceFor('stop-terminal'), 'requestStop');
+
+    const running = Promise.resolve(runRealVerb(dirs, target));
+    await waitFor(() => target.state.calls.includes('stop'), 3000, 'the stop was never entered');
+    const during = responseFiles(dirs);
+    release();
+    await running;
+
+    assert.equal(during.length, 0,
+      `terminal: ${during.length} response file(s) existed while the stop was still in flight — that is "stopped" said about audio that may still play`);
+    assert.deepEqual(readResponse(dirs, nonceFor('stop-terminal')).result, { ok: true }, 'and one answer after it');
+  });
+
+  await check('verb_failed: a stop whose effect never lands is not reported as a success', async () => {
+    const dirs = stateDirs();
+    const target = fakeVoiceTarget({ running: true });
+    target.state.fail = 'systemctl stop failed';
+    writeRequest(dirs, nonceFor('stop-failed'), 'requestStop');
+    await runRealVerb(dirs, target);
+    const body = readResponse(dirs, nonceFor('stop-failed'));
+    assert.equal(body.result.ok, false, 'nothing is claimed about the world when the verb throws');
+    assert.equal(body.result.reason_category, 'verb_failed', 'the closed vocabulary names it');
+  });
+
+  // The refusal stays reachable: a host that never installed the voice must be told so, not told
+  // "stopped". This is the same path requestStart takes on a fresh clone.
+  await check('refusal: a host with no voice unit refuses all three verbs with no_voice_unit', async () => {
+    const dirs = stateDirs();
+    const target = fakeVoiceTarget({ installed: false });
     const verbs = ['status', 'requestStart', 'requestStop'];
     for (const verb of verbs) writeRequest(dirs, nonceFor(`refuse:${verb}`), verb);
-    await consumer.createRuntimeController({ dirs, log: () => {} }).runOnce(); // no injected verb: the real stub
+    await runRealVerb(dirs, target);
     for (const verb of verbs) {
       const body = readResponse(dirs, nonceFor(`refuse:${verb}`));
-      assert.equal(body.nonce, nonceFor(`refuse:${verb}`));
-      assert.equal(body.result.ok, false, `${verb} must not report success while there is nothing to act on`);
+      assert.equal(body.result.ok, false, `${verb} must not report success while nothing is installed to act on`);
       assert.equal(body.result.reason_category, 'no_voice_unit', `${verb} must name the refusal category`);
     }
+    assert.deepEqual(target.state.calls.filter((c) => c === 'stop' || c === 'start'), [],
+      'an uninstalled voice is not stopped or started in an attempt to make it exist');
     assert.deepEqual(fs.readdirSync(dirs.requests), [], 'a refused request is still answered and drained');
   });
+
 
   await check('schema: extra fields, unknown verbs and uncorrelatable names are all closed out', async () => {
     const dirs = stateDirs();
@@ -312,14 +423,22 @@ async function optimisticConsumer(dirs, opts) {
     }
   });
 
-  await check('consumer: the verb is a single stub with no process control anywhere in the file', async () => {
+  await check('consumer: process control is confined to the one seam and names exactly one unit', async () => {
     const src = fs.readFileSync(CONSUMER_PATH, 'utf8');
-    assert.match(src, /function performRuntimeVerb/, 'the one seam the day a voice lands');
-    assert.match(src, /no_voice_unit/, 'the refusal the stub implements today');
+    assert.match(src, /function performRuntimeVerb/, 'the one seam every runtime action passes through');
+    assert.match(src, /const VOICE_UNIT = 'agent-radio-tts\.service'/, 'the target is a single frozen name');
+    assert.match(src, /require\(['"](?:node:)?child_process['"]\)/, 'the verb spawns systemctl now that there is a voice to stop');
+    assert.match(src, /execFile\('systemctl', \['--user', \.\.\.args\]/, 'systemctl is invoked in exactly one place');
     assert.match(src, /AGENT_RADIO_RUNTIME_REQUEST_DIR/, 'the consumer must read the relay\'s own directory names');
-    assert.doesNotMatch(src, /require\(['"](?:node:)?child_process['"]\)/,
-      'a skeleton that can spawn a process can stop the wrong thing; the verb is stubbed on purpose');
-    for (const leak of LEAK_TOKENS) assert.doesNotMatch(src, leak, `no recipe in the skeleton (${leak})`);
+
+    // Every .service literal in executable code, comments stripped: a second unit name here would be
+    // a second thing this contract may stop, and the relay in particular is the witness.
+    const code = src.split('\n').filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line)).join('\n');
+    const units = new Set([...code.matchAll(/'(agent-radio-[a-z-]+\.service)'/g)].map((m) => m[1]));
+    assert.deepEqual([...units], ['agent-radio-tts.service'],
+      `the verb may name the voice and nothing else, found ${[...units].join(', ') || 'nothing'}`);
+    assert.doesNotMatch(code, /agent-radio-relay/, 'the relay is read-only in every verb: it is the witness');
+    for (const leak of LEAK_TOKENS) assert.doesNotMatch(code, leak, `no recipe in the consumer (${leak})`);
   });
 
   // The relay's half is frozen. These line numbers are the ones the contract quotes.
@@ -343,28 +462,50 @@ async function optimisticConsumer(dirs, opts) {
     assert.match(at(231), /agentRadioRuntimeReply\(res, 200, response\.result\)/, ':231 result is the browser body');
   });
 
-  // Nothing may become installable this turn: the consumer exists, but its verb stops nothing.
-  await check('unit: still skipped by the installer, still oneshot, still no Restart= or WantedBy=', async () => {
+  // The controller is now installable: its verb stops a unit that exists.
+  await check('unit: installable now, one real command line, still oneshot with no Restart= or WantedBy=', async () => {
     const unit = fs.readFileSync(UNIT_PATH, 'utf8');
     assert.match(unit, /^Type=oneshot$/m);
     assert.doesNotMatch(unit, /^Restart=/m, 'systemd refuses Restart= on a oneshot');
     assert.doesNotMatch(unit, /^WantedBy=/m, 'a path-activated oneshot is enabled through its .path unit');
-    assert.ok(unit.includes('TODO_UNRESOLVED'), 'the unit stays uninstallable while the verb refuses');
+    assert.ok(!unit.includes('TODO_UNRESOLVED'), 'the unit stops a voice that exists, so the marker must be gone');
+    assert.doesNotMatch(unit, /REPLACE_ME/, 'a placeholder command line is the defect this marker warns about');
+    assert.match(unit, /^ExecStart=\/usr\/bin\/env node linux\/runtime-controller\/agent-radio-runtime-controller\.cjs$/m,
+      'the unit runs this consumer');
+    assert.match(unit, /^After=agent-radio-relay\.service$/m, 'ordering onto the relay, so it starts after it');
+    assert.doesNotMatch(unit, /^(BindsTo|Requires)=agent-radio-relay\.service$/m,
+      'BindsTo implies Requires: activating the killswitch must not start the relay');
 
     const dry = spawnSync(path.join(root, 'linux', 'install-units.sh'), ['--dry-run'], { encoding: 'utf8' });
     assert.equal(dry.status, 0, `install-units.sh --dry-run failed: ${dry.stderr}`);
-    assert.match(dry.stdout, /SKIP {2}agent-radio-runtime-controller\.service — command line not yet known/,
-      'the controller must still be skipped: making it installable this turn would mean guessing');
+    assert.match(dry.stdout, /WOULD INSTALL {2}agent-radio-runtime-controller\.service/,
+      'the controller must no longer be skipped: its command line is real');
+    assert.doesNotMatch(dry.stdout, /SKIP {2}agent-radio-runtime-controller\.service/,
+      'a skipped controller would leave the killswitch without a unit');
   });
 
-  await check('unit: systemd-analyze complains about the placeholder and nothing else', async () => {
+  // The activation half. launchd's QueueDirectories has no systemd service analogue: presence in a
+  // directory is what a per-request consumer is, so the trigger belongs to a .path unit.
+  await check('path unit: activates the controller on a non-empty requests/, and is installable', async () => {
+    const unitPath = path.join(root, 'linux', 'systemd', 'agent-radio-runtime-controller.path');
+    assert.ok(fs.existsSync(unitPath), 'the .path unit is the activation half of the controller');
+    const text = fs.readFileSync(unitPath, 'utf8');
+    assert.match(text, /^\[Path\]$/m);
+    assert.match(text, /^DirectoryNotEmpty=%h\/\.local\/state\/agent-radio\/runtime-controller\/requests$/m,
+      'it watches the directory the relay writes (contract §1)');
+    assert.match(text, /^Unit=agent-radio-runtime-controller\.service$/m, 'and activates the consumer');
+    assert.doesNotMatch(text, /TODO_UNRESOLVED/);
+
+    const dry = spawnSync(path.join(root, 'linux', 'install-units.sh'), ['--dry-run'], { encoding: 'utf8' });
+    assert.match(dry.stdout, /WOULD INSTALL {2}agent-radio-runtime-controller\.path/,
+      'the trigger must be installable for the controller to have any activation at all');
+  });
+
+  await check('unit: systemd-analyze has nothing to complain about', async () => {
     const analyze = spawnSync('systemd-analyze', ['--user', 'verify', UNIT_PATH], { encoding: 'utf8' });
     if (analyze.error) { console.log('     skip: systemd-analyze not available on this host'); return; }
     const lines = `${analyze.stdout}${analyze.stderr}`.split('\n').filter((l) => l.includes('agent-radio-runtime-controller'));
-    assert.ok(lines.length >= 1, 'the placeholder command is expected to be reported');
-    for (const line of lines) {
-      assert.match(line, /\/home\/REPLACE_ME\//, `unexpected diagnostic from the unit: ${line.trim()}`);
-    }
+    assert.deepEqual(lines, [], `unexpected diagnostic from the unit: ${lines.join(' | ')}`);
   });
 
   for (const d of made) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (_) {} }
@@ -379,6 +520,7 @@ async function optimisticConsumer(dirs, opts) {
   console.log('PASS sweep: an interrupted transaction is answered under its own nonce, not re-executed');
   console.log('PASS terminal: the answer is written after the verb returns, never before');
   console.log('PASS each obligation fails when a consumer breaks it (three negative controls)');
-  console.log('PASS refusals, schema, contract and relay line agreement, unit still uninstallable');
+  console.log('PASS the verb: status reads, stop stops and stops again, start starts, answers are terminal');
+  console.log('PASS refusals, schema, contract and relay line agreement, installable controller + .path unit');
   console.log('ALL RUNTIME CONTROLLER TESTS PASSED');
 })().catch((e) => { console.error(e); process.exit(1); });

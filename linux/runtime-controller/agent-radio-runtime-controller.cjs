@@ -8,9 +8,17 @@
 // the two halves is linux/RUNTIME-CONTROLLER-CONTRACT.md; this file is one implementation of the
 // consumer side of it, not the definition of it.
 //
-// STATUS: the verbs refuse. There is no Linux voice unit — every narration backend loads through
-// mlx_audio, which is Apple Silicon only — so `performRuntimeVerb` below is a stub that refuses with
-// `no_voice_unit` instead of reporting a stop that stopped nothing. Wiring it is one function body.
+// STATUS: wired. The verb acts on exactly one unit — agent-radio-tts.service — and on nothing
+// else. `status` reads that unit's /health endpoint; `requestStop` stops the unit and resolves
+// only once the port is closed; `requestStart` starts it and resolves only once /health answers.
+// A stop of a unit that is already stopped is `{ok:true}`: the difference between a killswitch
+// and a tripwire. The unit is resolved through systemd (`systemctl --user show LoadState`), so a
+// host with no voice unit still refuses with `no_voice_unit` instead of reporting a success it
+// did not perform.
+//
+// The relay is read-only in every verb: this file never starts, stops or restarts
+// agent-radio-relay.service, because the relay is the only process that can report that the stop
+// happened.
 //
 // The two obligations this file exists to honour (contract §7):
 //   1. DRAIN requests/ to empty in one invocation. The .path unit is edge-triggered: a request that
@@ -22,6 +30,8 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const http = require('node:http');
+const { execFile } = require('node:child_process');
 
 const VERBS = Object.freeze(['status', 'requestStop', 'requestStart']);
 const REQUEST_NAME = /^req-([0-9a-f]{32})\.json$/;
@@ -35,6 +45,17 @@ const MAX_CLAIMS_PER_ACTIVATION = 32;
 const TMP_GRACE_MS = 10_000;             // the relay writes req-*.json.tmp then renames
 const WRITER_WAIT_MS = 1_000;            // bounded wait for a writer's rename to land
 const LOCK_NAME = '.controller.lock';
+
+// The one runtime target on Linux, and the whole of it. A second unit named in this file would be
+// a second thing the contract may stop. There is no satellite process beside the voice server:
+// the Kokoro engine loads inside the server process, so the Mac's warm-up job has nothing of its
+// own to supervise here.
+const VOICE_UNIT = 'agent-radio-tts.service';
+const DEFAULT_TTS_PORT = 8091;
+const HEALTH_TIMEOUT_MS = 1_000;          // a loopback /health that takes longer is not answering
+const STOP_CONFIRM_MS = 20_000;           // > the unit's TimeoutStopSec=15, so a hung stop is reported as failed
+const START_CONFIRM_MS = 60_000;          // model load measured at 0.31 s; far inside the relay's 300 s
+const CONFIRM_POLL_MS = 100;
 
 // The response vocabulary is closed (contract §4). Diagnostics go to the journal, never the wire.
 const REASON = Object.freeze({
@@ -63,43 +84,160 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * The one seam: every runtime action a Linux host can be asked for passes through here, and
  * nothing else in this file can touch a service, a PID, a signal or a port.
  *
- * What it must do on the day a Linux voice unit exists — and nothing beyond it:
+ * The target is `agent-radio-tts.service` and only that unit. It is resolved through the user
+ * manager (`systemctl --user show -p LoadState`), not by looking for a file at a guessed path, so
+ * `no_voice_unit` stays reachable on a host that never installed the voice — a start that begins
+ * nothing and reports success is the defect this contract exists to prevent.
  *
- *   status       Ask the supervisor and report, changing nothing. On systemd that is
- *                `systemctl --user is-active agent-radio-tts.service` (plus the narration engine
- *                once it has a unit). Return `{ ok: true, runtime: 'running' | 'stopped' }`; never
- *                a third value, never a PID, never a port. Read-only: `status` that has a side
- *                effect is a stop with a friendly name.
+ *   status       Read-only: ask the voice server's own /health. Returns
+ *                `{ok:true, runtime:'running'|'stopped'}`, never a third value, never a PID,
+ *                never a port. A status with a side effect is a stop with a friendly name.
  *
- *   requestStop  Stop the voice target and its TTS satellite, and only those: the Linux counterpart
- *                of the Mac's native-authorized `launchctl bootout` of the voice job. In-flight
- *                audio is CUT, not gated — do not wait for the current utterance to finish, because
- *                a stop that arrives after the audio does is a volume control. The relay is
- *                read-only in this transaction: never stop or restart agent-radio-relay.service,
- *                because it is the only process that can report that the stop happened.
+ *   requestStop  `systemctl --user stop agent-radio-tts.service`, then WAIT until the port stops
+ *                answering and only then return. SIGTERM cuts in-flight audio — a stop that waits
+ *                for the current utterance is a volume control. Stopping a unit that is already
+ *                stopped is not an error: systemd treats it as a no-op, the port is already shut,
+ *                and the caller gets `{ok:true}` exactly as it does on the first call.
  *
- *   requestStart Start the voice target. Before starting anything, check that the unit is installed
- *                on THIS host and refuse with `{ ok: false, reason_category: 'no_voice_unit' }` if
- *                it is not — a start that begins nothing and reports success is the defect this
- *                whole contract exists to prevent.
+ *   requestStart `systemctl --user start agent-radio-tts.service`, then wait until /health
+ *                answers. Resolving before that would report "started" about a process that has
+ *                not bound a port.
  *
- * Return only at terminal state: when this promise resolves with `ok: true`, the effect has already
- * happened; when it resolves with `ok: false`, nothing is claimed about the world. The caller writes
- * the response after this settles and never before (contract §5). Throw or return nothing useful and
- * the caller answers `verb_failed`, which is honest and is not a success.
+ * Return only at terminal state: when this promise resolves with `ok: true`, the effect has
+ * already happened; when it resolves with `ok: false`, nothing is claimed about the world. The
+ * caller writes the response after this settles and never before (contract §5). Nothing here
+ * stops, starts or restarts the relay: the relay is the witness, and a control that kills its own
+ * witness cannot be verified.
  *
  * @param {'status'|'requestStop'|'requestStart'} verb one of the three allowlisted verbs
- * @param {{ nonce: string, dirs: object, log: (line: string) => void }} ctx correlation nonce, the
- *        fixed state directories, and a journal sink — never a caller-supplied path or command
+ * @param {{ nonce: string, dirs: object, log: (line: string) => void, voiceTarget?: object }} ctx
+ *        correlation nonce, the fixed state directories, a journal sink — never a caller-supplied
+ *        path or command — and, for tests only, an injected voice target.
  * @returns {Promise<{ ok: boolean, runtime?: 'running'|'stopped', reason_category?: string }>}
  */
 async function performRuntimeVerb(verb, ctx) {
-  // No Linux voice unit exists, so there is nothing to report, start or stop. Every verb refuses
-  // with the same category for the same reason, and `requestStart` in particular does not pretend
-  // to have started a service that is not installed (contract §8).
-  ctx.log(`verb=${verb} refusing: no voice unit is installed on this host`);
-  return { ok: false, reason_category: REASON.NO_VOICE_UNIT };
+  const context = ctx || {};
+  const log = context.log || (() => {});
+  const target = context.voiceTarget || createSystemdVoiceTarget({ log });
+
+  if (!(await target.installed())) {
+    log(`verb=${verb} refusing: ${VOICE_UNIT} is not installed on this host`);
+    return { ok: false, reason_category: REASON.NO_VOICE_UNIT };
+  }
+
+  if (verb === 'status') {
+    const running = await target.running();
+    log(`verb=status runtime=${running ? 'running' : 'stopped'} unit=${VOICE_UNIT}`);
+    return { ok: true, runtime: running ? 'running' : 'stopped' };
+  }
+
+  if (verb === 'requestStop') {
+    await target.stop();                       // resolves only once the port is closed
+    log(`verb=requestStop stop confirmed: ${VOICE_UNIT} is down and the port is closed`);
+    return { ok: true };
+  }
+
+  if (verb === 'requestStart') {
+    await target.start();                      // resolves only once /health answers
+    log(`verb=requestStart start confirmed: ${VOICE_UNIT} is up and answering /health`);
+    return { ok: true };
+  }
+
+  throw new Error(`unhandled verb ${verb}`);   // unreachable: the caller allowlists the three
 }
+
+/**
+ * The systemd target the verb acts on, with its two effects and its two confirmations.
+ *
+ * Everything observable here is injectable (`run`, `probe`, `sleep`) so the transition can be
+ * tested in-process without a service, and so a test can prove the ordering rule — the promise
+ * resolves after the port closes, not before — without racing a real daemon.
+ */
+function createSystemdVoiceTarget(options = {}) {
+  const log = options.log || (() => {});
+  const port = Number(options.port || process.env.AGENT_RADIO_TTS_PORT || DEFAULT_TTS_PORT);
+  const run = options.run || ((args) => new Promise((resolve, reject) => {
+    execFile('systemctl', ['--user', ...args], { timeout: 30_000 }, (err, stdout, stderr) => {
+      if (err) {
+        err.stderr = String(stderr || '');
+        reject(err);
+        return;
+      }
+      resolve({ stdout: String(stdout || ''), stderr: String(stderr || '') });
+    });
+  }));
+  const probe = options.probe || ((p) => probeHealth(p));
+  const sleep = options.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
+  const now = options.now || (() => Date.now());
+
+  async function waitUntil(predicate, budgetMs, message) {
+    const deadline = now() + budgetMs;
+    for (;;) {
+      if (await predicate()) return;
+      if (now() >= deadline) throw new Error(message);
+      await sleep(CONFIRM_POLL_MS);
+    }
+  }
+
+  return {
+    unit: VOICE_UNIT,
+    port,
+    // `systemctl --user show` answers `LoadState=loaded` only for a unit the manager knows about.
+    async installed() {
+      try {
+        const { stdout } = await run(['show', '-p', 'LoadState', '--value', VOICE_UNIT]);
+        return stdout.trim() === 'loaded';
+      } catch (err) {
+        log(`voice unit lookup failed: ${err && err.message}`);   // not installed is not an error
+        return false;
+      }
+    },
+    async running() {
+      return probe(port);
+    },
+    // A stop is confirmed by the port, not by systemctl's exit status: systemctl returns when the
+    // process is gone, and the port being shut is the fact the caller needs before it may write
+    // "stopped" (contract §5).
+    async stop() {
+      await run(['stop', VOICE_UNIT]);
+      await waitUntil(async () => !(await probe(port)), STOP_CONFIRM_MS,
+        `stopped ${VOICE_UNIT} but 127.0.0.1:${port} is still answering /health`);
+      log(`${VOICE_UNIT} stopped; 127.0.0.1:${port} is closed`);
+    },
+    async start() {
+      await run(['start', VOICE_UNIT]);
+      await waitUntil(() => probe(port), START_CONFIRM_MS,
+        `started ${VOICE_UNIT} but 127.0.0.1:${port}/health never answered`);
+      log(`${VOICE_UNIT} started; 127.0.0.1:${port}/health answers`);
+    },
+  };
+}
+
+/**
+ * Ask the voice server's /health. Resolves true only for a 200 whose body says `status: "ok"` — a
+ * port that accepts a connection and answers nothing is not a running voice.
+ */
+function probeHealth(port, timeoutMs = HEALTH_TIMEOUT_MS) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (value) => { if (!settled) { settled = true; resolve(value); } };
+    const request = http.get({ host: '127.0.0.1', port, path: '/health', timeout: timeoutMs }, (response) => {
+      let body = '';
+      response.setEncoding('utf8');
+      response.on('data', (chunk) => {
+        body += chunk;
+        if (body.length > 4096) { request.destroy(); done(false); }
+      });
+      response.on('end', () => {
+        if (response.statusCode !== 200) { done(false); return; }
+        try { done(JSON.parse(body).status === 'ok'); } catch (_) { done(false); }
+      });
+    });
+    request.on('timeout', () => { request.destroy(); done(false); });
+    request.on('error', () => done(false));
+  });
+}
+
 
 function pidAlive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
@@ -153,6 +291,7 @@ function createRuntimeController(options = {}) {
   const dirs = options.dirs || resolveDirs(process.env);
   const runVerb = options.runVerb || performRuntimeVerb;
   const log = options.log || (() => {});
+  const voiceTarget = options.voiceTarget || null;      // tests inject one; the unit does not
   const lockPath = path.join(path.dirname(dirs.requests), LOCK_NAME);
 
   function ensureDirs() {
@@ -261,7 +400,7 @@ function createRuntimeController(options = {}) {
     verb = body.verb;
     let result;
     try {
-      result = normalizeResult(await runVerb(verb, { nonce, dirs, log }));
+      result = normalizeResult(await runVerb(verb, voiceTarget ? { nonce, dirs, log, voiceTarget } : { nonce, dirs, log }));
       if (!result) throw new Error('the verb returned nothing the wire may carry');
     } catch (err) {
       log(`nonce=${nonce} verb=${verb} outcome=verb_failed detail=${err && err.message}`);
@@ -328,7 +467,10 @@ function createRuntimeController(options = {}) {
   return { dirs, lockPath, ensureDirs, writeResponse, sweep, serviceOne, drain, runOnce };
 }
 
-module.exports = { createRuntimeController, performRuntimeVerb, resolveDirs, normalizeResult, REASON, VERBS, MAX_CLAIMS_PER_ACTIVATION };
+module.exports = {
+  createRuntimeController, performRuntimeVerb, createSystemdVoiceTarget, probeHealth,
+  resolveDirs, normalizeResult, REASON, VERBS, VOICE_UNIT, MAX_CLAIMS_PER_ACTIVATION,
+};
 
 if (require.main === module) {
   const log = (line) => process.stdout.write(`runtime-controller ${line}\n`);

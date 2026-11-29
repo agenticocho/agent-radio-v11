@@ -1,0 +1,59 @@
+#!/bin/sh
+# Agent Radio voice server — the command the unit runs.
+#
+# It exists to resolve ONE thing the unit must not hardcode: the interpreter that
+# has kokoro_onnx + onnxruntime importable. Nothing is installed system-wide and
+# nothing needs root, so on a box where those live in a per-user virtualenv the
+# unit cannot simply say /usr/bin/python3.
+#
+# Order, and the whole of it:
+#   1. $AGENT_RADIO_TTS_PYTHON, if set — used only if it can import kokoro_onnx
+#   2. $HOME/.venv-kokoro/bin/python3, if it exists and can import kokoro_onnx
+#   3. python3 on PATH, if it can import kokoro_onnx
+# If none of the three works this exits 3 printing each candidate and the reason,
+# rather than starting a server that cannot synthesise.
+#
+# The engine is ONNX precisely so this stays boring: onnxruntime + espeakng-loader,
+# no PyTorch, no CUDA wheel, in every install path.
+set -eu
+
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SERVER="$HERE/agent-radio-tts-server.py"
+
+if [ ! -f "$SERVER" ]; then
+  echo "agent-radio-tts-server: cannot start: $SERVER is missing" >&2
+  exit 3
+fi
+
+PROBE='import kokoro_onnx, onnxruntime'
+CANDIDATES="${AGENT_RADIO_TTS_PYTHON:-}
+$HOME/.venv-kokoro/bin/python3
+$(command -v python3 2>/dev/null || true)"
+
+CHOSEN=""
+TRIED=""
+for candidate in $CANDIDATES; do
+  [ -n "$candidate" ] || continue
+  if [ ! -x "$candidate" ]; then
+    TRIED="${TRIED}  ${candidate} (not executable)
+"
+    continue
+  fi
+  if reason=$("$candidate" -c "$PROBE" 2>&1); then
+    CHOSEN="$candidate"
+    break
+  fi
+  TRIED="${TRIED}  ${candidate} (${reason})
+"
+done
+
+if [ -z "$CHOSEN" ]; then
+  echo "agent-radio-tts-server: cannot start: no interpreter on this host can import kokoro_onnx" >&2
+  printf '%s' "$TRIED" >&2
+  echo "  install it per-user (never system-wide): python3 -m venv ~/.venv-kokoro && " >&2
+  echo "  ~/.venv-kokoro/bin/pip install kokoro-onnx onnxruntime   # onnxruntime only, no torch" >&2
+  echo "  then point AGENT_RADIO_TTS_PYTHON at that interpreter" >&2
+  exit 3
+fi
+
+exec "$CHOSEN" "$SERVER" "$@"

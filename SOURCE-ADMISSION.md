@@ -1,7 +1,7 @@
 # Source admission record
 
 Generated: 20260921T044300Z
-Manifest regenerated: 20261129T011319Z (see Manifest)
+Manifest regenerated: 20261129T012809Z (see Manifest)
 
 ## Manifest
 
@@ -26,7 +26,7 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - Local candidate: `<operator home>/Aether/AgentDJ/Agent-Radio-v11.2-staging/phase5_3/candidates/a5_3r23_orb_strategy_20260921T032955Z`
 - Candidate manifest verified: `A5.3R23-MANIFEST.sha256.txt`
 - Admission policy: explicit allowlist only
-- Deliberately excluded: catalogs, runtime/service controls, model integrations, credentials, logs, PIDs, telemetry, candidate/rehearsal evidence, historic manifests, rollback/deploy scripts, and predecessor copies. Additionally excluded in this admission: third-party images (`art/exclusive/` 86 files, `art/stations/` 324 files), the station-catalog JSON (`agent-radio-stations-v11.2-projected.json`), the runtime-controller browser client, the native authorization helper binary (`native/bin/agent-radio-auth-helper`), and the favicon/art build scripts (see Fixtures provenance).
+- Deliberately excluded: catalogs, runtime/service controls, model integrations, credentials, logs, PIDs, telemetry, candidate/rehearsal evidence, historic manifests, rollback/deploy scripts, and predecessor copies. Additionally excluded in this admission: third-party images (`art/exclusive/` 86 files, `art/stations/` 324 files), the station-catalog JSON (`agent-radio-stations-v11.2-projected.json`), the runtime-controller browser client, the native authorization helper binary (`native/bin/agent-radio-auth-helper`), the favicon/art build scripts (see Fixtures provenance), and the voice model weights (`kokoro-v1.0.int8.onnx`, `voices-v1.0.bin` — a per-user download, see the Voice note).
 
 ## Manifest history
 
@@ -80,8 +80,14 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - `tools/static-seams.mjs` — the page seams the static build rewrites, shared with its test
 - `tools/zip-writer.mjs` — dependency-free ZIP writer used by `--zip`
 - `run.sh` — one-command launcher for a fresh download: checks Node, builds the catalog if missing, starts the relay, optionally installs a per-user desktop entry (`--install-desktop`)
-- `linux/systemd/*.service`, `linux/systemd/*.timer` — user units mapping the reference host's six launchd jobs
+- `linux/systemd/*.service`, `linux/systemd/*.timer`, `linux/systemd/*.path` — user units mapping the reference host's six launchd jobs
 - `linux/systemd/agent-radio-runtime-controller.timer` — re-trigger for the bounded drain
+- `linux/systemd/agent-radio-runtime-controller.path` — activation: `DirectoryNotEmpty=` on the relay's `requests/`
+- `linux/runtime-controller/agent-radio-runtime-controller.cjs` — the consumer; its verb stops and starts the voice unit
+- `linux/tts-server/agent-radio-tts-server` — the command the voice unit runs (interpreter resolver)
+- `linux/tts-server/agent-radio-tts-server.py` — the voice server: `/health`, whole-utterance `/synthesize`
+- `linux/tts-server/check-pronunciation.py` — duration check for the narration strings that hit a phonemizer
+- `linux/tts-server/README.md` — engine, model acquisition and hashes, routes, the non-streaming contract
 - `linux/install-units.sh` — installs the units that are ready; never enables or starts anything
 - `linux/README.md` — the launchd→systemd mapping and the three non-obvious cases
 - `assets/agent-radio.svg` — the launcher icon, authored here; no third-party image and no external reference
@@ -121,4 +127,18 @@ The manifest CSV is admitted from the live candidate named above, with SHA-256 `
 - `tests/tests-launcher-contract.cjs`
 - `tests/tests-static-build.cjs`
 - `tests/tests-systemd-units.cjs`
+- `tests/tests-runtime-controller.cjs`
+- `tests/tests-tts-server.cjs`
 - `tests/tests-admission-manifest.cjs`
+
+## Voice (TTS) note
+
+The Linux voice layer is admitted as **code only**. The engine is Kokoro-82M exported to int8 ONNX
+and served by `onnxruntime` with espeak-ng bundled through `espeakng-loader` — no PyTorch, no CUDA
+wheel, in any install path — and its weights are **deliberately not in this record**: 92,361,271 B
+of model plus 28,214,398 B of voices under a per-user directory
+(`~/.local/share/agent-radio/tts/`), rebuilt from a public release rather than committed.
+`linux/tts-server/README.md` carries the two download URLs and the SHA-256 each file had on the box
+that measured them, so a downloader can tell whether they hold the same export the RTF figure came
+from. A tree without those files is a normal tree: the server exits non-zero naming both paths it
+looked for, and `tests/tests-tts-server.cjs` skips its live half with a note instead of failing.

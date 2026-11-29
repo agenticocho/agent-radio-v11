@@ -37,13 +37,16 @@ say ""
 mkdir -p "$DEST" 2>/dev/null || true
 
 skipped_names=""
-for unit in "$HERE"/systemd/*.service "$HERE"/systemd/*.timer; do
+for unit in "$HERE"/systemd/*.service "$HERE"/systemd/*.timer "$HERE"/systemd/*.path; do
   [ -e "$unit" ] || continue
   name="$(basename "$unit")"
 
-  # A timer whose service is skipped must be skipped too: installing the schedule without
-  # the job it drives produces a timer that fires into a missing unit every night.
-  if [ "${name##*.}" = "timer" ]; then
+  # A timer or .path unit whose service is skipped must be skipped too: installing the schedule
+  # or the trigger without the job it drives produces a timer that fires into a missing unit, or a
+  # path unit that activates nothing. The .path pattern is last above so its service is already
+  # known to be skipped by the time it is examined.
+  case "${name##*.}" in
+  timer|path)
     target="$(sed -n 's/^Unit=//p' "$unit" | head -1)"
     if [ -n "$target" ] && printf '%s' "$skipped_names" | grep -qx "$target" && [ "$ALL" = "0" ]; then
       skipped=$((skipped + 1))
@@ -51,7 +54,8 @@ for unit in "$HERE"/systemd/*.service "$HERE"/systemd/*.timer; do
       say ""
       continue
     fi
-  fi
+    ;;
+  esac
 
   if grep -q 'TODO_UNRESOLVED' "$unit" && [ "$ALL" = "0" ]; then
     skipped=$((skipped + 1))
@@ -83,8 +87,14 @@ say ""
 say "  systemctl --user enable --now agent-radio-relay.service"
 say "  systemctl --user status agent-radio-relay.service"
 say ""
-say "  # optional, only once the voice server has a real command line:"
-say "  systemctl --user enable --now agent-radio-tts.service agent-radio-tts-warmup.service"
+say "  # the voice server — the runtime controller's stop target:"
+say "  systemctl --user enable --now agent-radio-tts.service"
+say "  curl -s 127.0.0.1:8091/health"
+say ""
+say "  # its request-activated controller (the killswitch). Enable the .path unit, not the"
+say "  # service: presence in requests/ is what starts it. The directory it watches is created"
+say "  # by the relay on first use, so start the relay before enabling this."
+say "  systemctl --user enable --now agent-radio-runtime-controller.path"
 say ""
 say "  # optional, periodic catalogue refresh:"
 say "  systemctl --user enable --now agent-radio-refresh.timer"

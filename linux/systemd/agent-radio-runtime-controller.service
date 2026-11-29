@@ -7,33 +7,31 @@
 # requests/. It holds no long-running process and no PID, so status 0 is not a supervision hook
 # and Type=simple was the wrong shape — a daemon that polls is a different control.
 #
-# The shape the Mac implies here: a .path unit with
-#   DirectoryNotEmpty=<state dir>/runtime-controller/requests
-# (systemd's QueueDirectories) activating this service as Type=oneshot, no Restart=. The consumer
-# must rename each request out of requests/ into processing/ before acting, as the Mac does, both
-# for single-use semantics and so the directory returns to empty and can re-trigger. Two files
+# The shape the Mac implies here: agent-radio-runtime-controller.path watches
+#   %h/.local/state/agent-radio/runtime-controller/requests
+# (systemd's analogue of QueueDirectories) and activates this service as Type=oneshot; the
+# companion .timer re-activates it while a bounded drain has left work behind. The consumer
+# renames each request out of requests/ into processing/ before acting, as the Mac does, both for
+# single-use semantics and so the directory returns to empty and can re-trigger. Two files
 # landing at once is covered by the controller's own cross-process lock, not by systemd.
 #
 # The Mac's hard tier is `launchctl bootout` of the voice units only; the relay is read-only in
 # that transaction and is never stopped or restarted. The Linux counterpart keeps that property:
-# the hard tier stops the TTS unit, never agent-radio-relay.service.
-Description=Agent Radio runtime controller
+# the verb stops agent-radio-tts.service and nothing else.
+#
+# Ordering only — deliberately no Requires= and no BindsTo=. BindsTo= implies Requires=, so a
+# path-activated controller would START the relay every time it was activated; a killswitch that
+# brings part of the runtime up on its way to stopping the voice is not the Mac's behaviour.
+Description=Agent Radio runtime controller (request-activated oneshot)
 After=agent-radio-relay.service
-BindsTo=agent-radio-relay.service
 
 [Service]
 Type=oneshot
-# TODO_UNRESOLVED: the consumer command line is not wired, deliberately. The consumer exists and
-# its contract is written — linux/runtime-controller/agent-radio-runtime-controller.cjs and
-# linux/RUNTIME-CONTROLLER-CONTRACT.md — but its one verb implementation refuses: no Linux voice
-# unit exists (every backend loads through mlx_audio, Apple Silicon only, and
-# agent-radio-tts.service is still a specification). Pointing ExecStart at it today would install a
-# switch that answers every request honestly and stops nothing, and a stop control shipped before
-# there is something to stop teaches the operator that the switch works. Wire ExecStart — and add the
-# .path unit with DirectoryNotEmpty= on requests/ — the day a Linux TTS unit lands: the nonce
-# regime, response schema, terminal-state rule and drain/sweep obligations are already fixed and
-# tested, so only this command changes.
-ExecStart=/home/REPLACE_ME/agent-radio-runtime-controller
+WorkingDirectory=%h/workspace/dj/agent-radio
+ExecStart=/usr/bin/env node linux/runtime-controller/agent-radio-runtime-controller.cjs
+# The consumer resolves its own state directories from the relay's own environment names
+# (AGENT_RADIO_RUNTIME_REQUEST_DIR / _RESPONSE_DIR), so no Environment= is needed to agree with
+# the relay it answers.
 
-# No [Install] and no WantedBy: a path-activated oneshot is enabled through its .path unit, and
-# that unit does not exist yet. Nothing in this file may be installed until the consumer does.
+# No [Install] and no WantedBy=: a path-activated oneshot is enabled through its .path unit,
+# which is where "installed and enabled" lives.
