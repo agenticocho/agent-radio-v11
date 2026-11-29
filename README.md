@@ -69,7 +69,36 @@ Source: [radio-browser.info](https://www.radio-browser.info/) — public-domain 
 
 Without a catalog the relay still starts; `/catalog.json` is empty and `/stream/:id` answers `400`. With one, `/stream/:id` proxies audio, and a host with an explicit link-out policy (SomaFM) answers `403 link-out-only` naming the provider's own player. That rule lives in the relay, not in the catalog, so the two cannot desync.
 
+## The runtime killswitch
+
+The runtime-release dialog is now wired on Linux, end to end:
+
+```
+dialog → app/agent-radio-runtime-controller-browser-v1.js
+       → POST /runtime-controller/nonce            (24-byte, 30 s, single use)
+       → POST /runtime-controller/request-stop     with x-agent-radio-runtime-nonce
+       → requests/req-<16-hex>.json → controller (Type=oneshot, .path activated)
+       → systemctl --user stop agent-radio-tts.service
+       → waits for 127.0.0.1:<voice port> to stop answering /health
+       → responses/resp-<nonce>.json → relay → dialog
+```
+
+The browser half performs no process, port, PID, unit or credential operation — it asks the relay,
+and the relay asks the controller, which is the only thing that may act. A stop is reported
+`stopped` only after the port has closed, so the dialog cannot say "stopped" while audio is still
+playing; a stop whose effect never lands is reported `unknown`, never `stopped`. The relay is
+read-only in that transaction and is never stopped or restarted.
+
+Measured on this box with the units installed: `status()` → `{state:'stopped'}`,
+`requestStop()` → `{ok:true, state:'stopped'}`, and replaying the same nonce → `403`. With no voice
+unit installed the honest answer is `unavailable — no voice unit is installed on this host`, which
+is a refusal, not a failure.
+
+Two halves are still per-host: the voice unit (its `ExecStart` is the host's own server) and the
+`.path`/`.timer` activation. Nothing here stops anything that is not named `agent-radio-tts`.
+
 ## Run it as a service (Linux)
+
 
 ```sh
 ./linux/install-units.sh --dry-run     # what is ready, what is not, and why

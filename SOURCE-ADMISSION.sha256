@@ -1,7 +1,7 @@
 5a1e44ad8056dd0e31e72f915e3ec1ab31606fb2ea32b9ed14c858c4d46a8a2a  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
-4d2f5a6a1b1e17a3152e5a4d5985b5fdcfc825c4376ce7c17eeb428ed9a28c9d  ./README.md
-092bc23bb0891a4bf7d07142bae3b546c5d62fac1fbeed415b89586edc86f3ed  ./SOURCE-ADMISSION.md
+9c3fb5eadcf25c48b6278e768299ee4e9d894617b14ccb21aad82d016c8fd242  ./README.md
+09bfe95335a06da9498ba35b29bb348404430d1eac4639f326467c0246262371  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -21,6 +21,7 @@ cb38e476bb36e5789a4e6d36ba7b6f113ea9faddb68d0908ab2b549c10035526  ./app/agent-ra
 1473dc4f77626b62fa66050713022405296c844a83e477f75431dc31f40231d4  ./app/agent-radio-native-card-engine.source.cjs
 e7cb62e1ffe3bea356fa262fbc8d8c3373699a9e03f59416a8271b2c05e34df0  ./app/agent-radio-native-card-ui.js
 fedb0f9437a8317da8fb517f88ab0402b7dc1634dee72985791b675c7ef24f18  ./app/agent-radio-relay-v11.2.js
+35054d8aa4e462cbdc58f9e2fe33a5813f55fab9745a97a8f0b5041c00849c11  ./app/agent-radio-runtime-controller-browser-v1.js
 f8d38ef367fbd10d862888441a0e79fa50c96548a66bee61e57c74e8faea661c  ./app/agent-radio-story-packet-v1.js
 ec42ec25deb348b51c490969b251272542d889815b56bba0621f5086667dbe6e  ./app/agent-radio-taxonomy-v1.js
 cb38d8aab95fda9f58eecbfb3e6a3c6822abf0bcc72dad0b5bc75c809663ec6c  ./app/agent-radio-v11.2.html

@@ -1,7 +1,7 @@
 # Source admission record
 
 Generated: 20260921T044300Z
-Manifest regenerated: 20261129T012809Z (see Manifest)
+Manifest regenerated: 20261129T014123Z (see Manifest)
 
 ## Manifest
 
@@ -26,7 +26,7 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - Local candidate: `<operator home>/Aether/AgentDJ/Agent-Radio-v11.2-staging/phase5_3/candidates/a5_3r23_orb_strategy_20260921T032955Z`
 - Candidate manifest verified: `A5.3R23-MANIFEST.sha256.txt`
 - Admission policy: explicit allowlist only
-- Deliberately excluded: catalogs, runtime/service controls, model integrations, credentials, logs, PIDs, telemetry, candidate/rehearsal evidence, historic manifests, rollback/deploy scripts, and predecessor copies. Additionally excluded in this admission: third-party images (`art/exclusive/` 86 files, `art/stations/` 324 files), the station-catalog JSON (`agent-radio-stations-v11.2-projected.json`), the runtime-controller browser client, the native authorization helper binary (`native/bin/agent-radio-auth-helper`), the favicon/art build scripts (see Fixtures provenance), and the voice model weights (`kokoro-v1.0.int8.onnx`, `voices-v1.0.bin` — a per-user download, see the Voice note).
+- Deliberately excluded: catalogs, runtime/service controls, model integrations, credentials, logs, PIDs, telemetry, candidate/rehearsal evidence, historic manifests, rollback/deploy scripts, and predecessor copies. Additionally excluded in this admission: third-party images (`art/exclusive/` 86 files, `art/stations/` 324 files), the station-catalog JSON (`agent-radio-stations-v11.2-projected.json`), the native authorization helper binary (`native/bin/agent-radio-auth-helper`), the favicon/art build scripts (see Fixtures provenance), and the voice model weights (`kokoro-v1.0.int8.onnx`, `voices-v1.0.bin` — a per-user download, see the Voice note).
 
 ## Manifest history
 
@@ -94,6 +94,8 @@ Verify with `node tools/admission-manifest.mjs --check`, `sha256sum -c SOURCE-AD
 - `.gitignore`, `LICENSE`, `README.md`, `SOURCE-ADMISSION.md` — repository files, listed in the manifest
 
 ## Runtime-release note
+
+`app/agent-radio-runtime-controller-browser-v1.js` is now admitted, which reverses an earlier exclusion. The reason for the reversal is the operator's: the runtime-release dialog had no half to talk to, so it could only ever report "no local controller connected in this build". The client performs no process, port, PID, unit or credential operation — it asks the relay for a single-use nonce, POSTs one verb, and reports one of the seven states the page already understands. Every effect stays behind the relay and the local controller, which is what actually stops a unit and confirms it by the port closing.
 
 `app/agent-radio-v11.2.html` embeds a runtime-release UI (the "No DJ releases the shared runtime" interaction) and an inline runtime-controller wrapper. That UI is admitted verbatim as part of the HTML. Its companion browser client, `agent-radio-runtime-controller-browser-v1.js`, is deliberately excluded as a runtime/service control; the HTML constructs its controller with a null backend and wires the client only when the (absent) script is present, so the baseline degrades cleanly without it.
 
