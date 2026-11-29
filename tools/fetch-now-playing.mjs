@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
 import tls from 'node:tls';
+import { linkOutForRecord } from './link-out.mjs';
 import { fileURLToPath } from 'node:url';
 import { loadMath, analyseStream } from './analysis.mjs';
 import { buildNativeCard } from './native-card.mjs';
@@ -169,6 +170,22 @@ async function main() {
 
   // only https stations can be played by the page, so only they need metadata
   records = records.filter(r => (r.stream_url || r.streamUrl || '').startsWith('https://'));
+
+  // A link-out station's stream is not ours to fetch: the relay refuses it, and probing it
+  // here would reach their server on every run and record the refusal as an absent track.
+  // The exclusion is a policy of ours, so it is applied here rather than left to the
+  // counterparty's gate to enforce by refusing us.
+  const linkedOut = records.filter(r => linkOutForRecord(r));
+  if (linkedOut.length) {
+    records = records.filter(r => !linkOutForRecord(r));
+    const byService = {};
+    for (const r of linkedOut) {
+      const svc = (linkOutForRecord(r) || {}).service || 'link-out';
+      byService[svc] = (byService[svc] || 0) + 1;
+    }
+    console.log(`  skipped ${linkedOut.length} link-out station(s), not ours to fetch: ${JSON.stringify(byService)}`);
+  }
+
   if (LIMIT) records = records.slice(0, LIMIT);
   console.log(`  probing ${records.length} https stations, concurrency ${CONCURRENCY}`);
 
@@ -285,7 +302,13 @@ async function main() {
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(payload));
   console.log(`\n\n  wrote ${OUT}`);
-  console.log(`  ${hits}/${records.length} stations reported a track (${(100*hits/records.length).toFixed(1)}%)`);
+  // A catalogue that is entirely link-out stations leaves nothing to probe, and "0/0 (NaN%)"
+  // is a division by zero wearing a percentage. Say what happened instead.
+  console.log(
+    records.length
+      ? `  ${hits}/${records.length} stations reported a track (${(100 * hits / records.length).toFixed(1)}%)`
+      : `  nothing to probe: all ${linkedOut.length} station(s) are link-out`,
+  );
   console.log(`  errors:`, errors);
 }
 

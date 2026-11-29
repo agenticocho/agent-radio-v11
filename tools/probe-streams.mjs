@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import https from 'node:https';
 import http from 'node:http';
 import { URL } from 'node:url';
+import { linkOutForRecord } from './link-out.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -107,6 +108,13 @@ async function recover(record) {
 async function check(record) {
   const url = record.stream_url || record.streamUrl;
   if (!url) return { status: 'dead', reason: 'no stream url' };
+  // A link-out station is not probed. Its stream is not ours to fetch, so asking whether it
+  // answers measures the counterparty's gate rather than our policy — and recording the
+  // refusal as `dead` makes a decision of theirs look like a fact about the station. That
+  // label flips to `ok` the moment they tighten or loosen the gate, with no policy change
+  // here, which is exactly why this belongs in our code and not in their 403.
+  const lo = linkOutForRecord(record);
+  if (lo) return { status: 'link-out', reason: `${lo.service} does not permit third-party clients`, linkOut: lo.url };
   const r = await probe(url);
   return r.ok ? { status: 'ok' } : { status: 'dead', reason: r.reason };
 }
@@ -124,7 +132,7 @@ async function main() {
   console.log(`  https (check)  : ${httpsOnes.length}`);
 
   const out = {};
-  let recovered = 0, dead = 0, checked = 0;
+  let recovered = 0, dead = 0, checked = 0, linkedOut = 0;
 
   const run = async (list, fn, label) => {
     for (let i = 0; i < list.length; i += CONC) {
@@ -138,9 +146,10 @@ async function main() {
         checked++;
         if (r.status === 'recovered') { out[id] = r; recovered++; }
         else if (r.status === 'dead') { out[id] = r; dead++; }
+        else if (r.status === 'link-out') { out[id] = r; linkedOut++; }
         // 'ok' https stations are omitted: no news is good news
       }
-      process.stdout.write(`\r  ${label} ${Math.min(i + CONC, list.length)}/${list.length}  recovered=${recovered} dead=${dead}`);
+      process.stdout.write(`\r  ${label} ${Math.min(i + CONC, list.length)}/${list.length}  recovered=${recovered} dead=${dead} link-out=${linkedOut}`);
     }
     console.log();
   };
@@ -151,12 +160,13 @@ async function main() {
   const payload = {
     generated: new Date().toISOString(),
     method: 'scheme-swap probe; a station counts as recovered only if the https twin serves audio (200 + audio content-type or ICY headers)',
-    counts: { catalogue: targets.length, checked, recovered, dead },
+    counts: { catalogue: targets.length, checked, recovered, dead, linkOut: linkedOut },
     stations: out,
   };
   fs.writeFileSync(OUT, JSON.stringify(payload));
   console.log(`\n  recovered : ${recovered} stations now playable over https`);
   console.log(`  dead      : ${dead} stations did not respond`);
+  console.log(`  link-out  : ${linkedOut} stations not ours to fetch (policy, not a probe result)`);
   console.log(`  wrote     : ${OUT} (${fs.statSync(OUT).size} B)`);
 }
 
