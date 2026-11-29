@@ -1850,7 +1850,7 @@ html, body{ overflow-x: hidden !important; max-width: 100% !important; }
  <section class="hero">
   <a class="cover" id="heroCover"><span id="heroIcon" class="mono">◉</span></a>
   <div><span class="live"><span class="dot"></span>LIVE INTERNET RADIO</span><h1 id="heroName">Agent Radio</h1><div id="heroMeta">Loading the full catalog…</div><a class="small" id="trackText">Select a station to begin</a>
-  <div class="hero-actions"><button class="round" id="heroPlay" title="Play">▶</button><button class="pill" id="favHero">♡ Favorite</button><button class="pill" id="arTimerBtn" title="Sleep timer and wake alarm">⏱ Timer</button></div></div>
+  <div class="hero-actions"><button class="round" id="heroPlay" title="Play">▶</button><button class="pill" id="favHero">♡ Favorite</button><button class="pill" id="arTimerBtn" title="Sleep timer and wake alarm">⏱ Timer</button><button class="pill" id="arRelayBtn" title="Use the local relay on this Mac">⚡ Relay</button></div></div>
  </section>
  <div class="grid-title"><div><h2 id="viewTitle">Free stations</h2><div class="small" id="resultCount"></div></div><span class="small">Relay-proxied streams · no account</span></div>
  <div class="cards" id="cards"><div class="loader" id="catalogLoader">Loading catalog…</div></div>
@@ -2087,7 +2087,41 @@ async function loadNowPlaying(){
   }catch(e){ /* absent is normal: fall back to in-browser ICY */ }
 }
 let relayAvailable = false;
+// Local relay use is OPT-IN and remembered.
+// Requesting http://127.0.0.1 on load is what triggers the browser's "access other apps
+// and services on this device" prompt. Nothing on the hosted page needs that asked
+// unprompted: every relay-dependent feature is optional (proxying the plain-http
+// stations, narration, the AI card). So the probe runs only when the listener asks for it,
+// and the answer is remembered.
+const RELAY_OPT_IN_KEY = 'agentRadioUseRelay';
+function relayOptIn(){ try{ return localStorage.getItem(RELAY_OPT_IN_KEY)==='1'; }catch(e){ return false; } }
+async function enableRelay(){
+  try{ localStorage.setItem(RELAY_OPT_IN_KEY, '1'); }catch(e){}
+  const ok = await probeLocalRelay();
+  toast(ok ? 'Local relay connected' : 'No relay found on port 18183');
+  syncRelayButton(); renderVisible();
+  return ok;
+}
+function disableRelay(){
+  try{ localStorage.setItem(RELAY_OPT_IN_KEY, '0'); }catch(e){}
+  relayAvailable = false;
+  toast('Local relay disconnected');
+  syncRelayButton(); renderVisible();
+}
+function syncRelayButton(){
+  const b = document.getElementById('arRelayBtn');
+  if(!b) return;
+  b.textContent = relayAvailable ? '⚡ Relay on' : '⚡ Relay';
+  b.style.borderColor = relayAvailable ? 'rgba(45,212,191,.5)' : '';
+  b.style.color = relayAvailable ? '#2dd4bf' : '';
+  b.title = relayAvailable
+    ? 'Using the local relay on this Mac. Click to disconnect.'
+    : 'Use the local relay on this Mac (needs access to local network services).';
+}
+window.arEnableRelay = enableRelay;
+window.arDisableRelay = disableRelay;
 async function probeLocalRelay(){
+  if(!relayOptIn()){ relayAvailable = false; return false; }   // never prompt uninvited
   try{
     const ctl = new AbortController();
     const timer = setTimeout(()=>ctl.abort(), 1200);
@@ -2906,6 +2940,13 @@ function syncMobileView(){
 // Deferring to a macrotask means `view` and `favorites` are already updated by the time
 // this reads them, whichever handler changed them.
 document.body.addEventListener('click', () => setTimeout(syncMobileView, 0), true);
+
+// Relay toggle: connects on request, disconnects on request.
+document.addEventListener('click', e => {
+  const b = e.target.closest('#arRelayBtn');
+  if(!b) return;
+  if(relayAvailable) disableRelay(); else enableRelay();
+});
 initFavoriteReorder();
 let _searchTimer=null;
 $('#search').oninput=()=>{clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>{filterCache.result=null;renderVisible()},160)};
@@ -3996,6 +4037,7 @@ async function loadCatalogInternal(){
   try{ if(!document.title.includes(String.fromCharCode(9834))) document.title = 'Agent Radio'; }catch(e){}
   startMetadataPoll();
   syncMobileView();
+  syncRelayButton();
 }
 
 /* ═══════════════════ Agent Radio v10 feature layer ═══════════════════ */
