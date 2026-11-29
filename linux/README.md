@@ -92,6 +92,18 @@ Measured on this box, CPU only: Spark generates at **90 tok/s** (771 prompt t/s)
 whole narration is faster than realtime. Output verified as real audio: 24 kHz mono, peak 0.80, RMS
 −21.3 dBFS.
 
+**Serve Q4_K_M, not Q8_0** — measured on this box, same prompt, same seed, CPU only:
+
+| quant | size | generation | prompt |
+| --- | --- | --- | --- |
+| **Q4_K_M** | 3.4 GB | **93.3 tok/s** | 168.9 tok/s |
+| Q8_0 | 4.1 GB | 10.7 tok/s | 66.6 tok/s |
+
+Q8_0 is **nine times slower** — not the modest trade the label suggests, and enough to put a narration
+behind the music instead of in front of it. Q4_K_M is what the narration server runs. Q8_0 stays on
+disk only as a quality reference; no quality evaluation was done beyond reading both outputs, so the
+choice here rests on latency, not on a measured quality difference.
+
 **Two facts about Spark-X2.6 that cost time to find:**
 
 1. **`spark2_5` needs llama.cpp build ≥ b10828.** This host has 10931 and loads it; `llama-cpp-python`
