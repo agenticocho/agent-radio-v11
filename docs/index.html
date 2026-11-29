@@ -1857,6 +1857,10 @@ const STATIC_STREAMS = true;
 // disappear. Absent -> degrade to the 514 direct https streams and say which are
 // scheme-limited.
 const AR_BUILD = '2026-11-29T18:40Z';
+// Live analysis needs readable audio samples, which needs CORS. Asking for CORS stops
+// stations that do not answer it from playing - measured 3 of 6 failing - so this is a
+// preference, persisted, defaulting OFF: sound first.
+let AR_LIVE_ANALYSIS = (() => { try{ return localStorage.getItem('arLiveAnalysis') === '1'; }catch(e){ return false; } })();
 // Shown in the tab title until a station's track replaces it. If a page ever
 // misbehaves, the build stamp says immediately whether it is the version I think
 // it is - which is the single question that wasted an evening of guessing.
@@ -2506,6 +2510,8 @@ async function playCurrent(){
       // loading at all - measured: 3 of 6 stations played with it, versus 5 of 6 without,
       // and the failures stalled about half a second in. One real spectrum is not worth
       // three silent stations. Sound first; the equaliser animates synthetically.
+      // Only ask for CORS when the listener has opted into live analysis.
+      audio.crossOrigin = AR_LIVE_ANALYSIS ? 'anonymous' : null;
       audio.src = _u;
     }
   } else {
@@ -5609,6 +5615,17 @@ window.__agentRadioappleMusicUrlFor = appleMusicUrlFor;
 window.__agentRadioUpdateappleMusicButton = updateappleMusicButton;
 window.__agentRadioCmdPalette = { open: openCmdPalette, close: closeCmdPalette };
 window.__agentRadioToneFor = toneFor;
+// Live-analysis preference, toggled from the analysis deck.
+window.__arSetLiveAnalysis = function(on){
+  AR_LIVE_ANALYSIS = !!on;
+  try{ localStorage.setItem('arLiveAnalysis', on ? '1' : '0'); }catch(e){}
+  toast(on
+    ? 'Live analysis on — stations that refuse CORS may not play'
+    : 'Live analysis off — analysis will be visual only');
+  if(current) playCurrent();
+  return AR_LIVE_ANALYSIS;
+};
+window.__arGetLiveAnalysis = () => AR_LIVE_ANALYSIS;
 
 // --- A5.3R13R9R2 pass 3c: deferred DJ-control initialization ---
 // Browser matrix Case 2 proved the early IIFE reached _narrating (declared
