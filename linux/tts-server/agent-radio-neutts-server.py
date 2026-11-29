@@ -14,8 +14,8 @@ Differences from the Kokoro server, all engine-level and none of them protocol:
 
   * voices are NeuTTS-2E's four fixed speakers (emily, paul, sophie, steven)
   * an `emotion` argument exists (neutral, happy, sad, angry, disgusted, fearful, surprised)
-  * the model is a Qwen3-based 236M-parameter backbone plus the NeuCodec decoder, not a single
-    ONNX graph, so loading costs more and `--check` prints what actually loaded
+  * the backbone is NeuTTS-2E Q8_0 GGUF (Qwen3-based, 236M parameters) run through llama.cpp, with
+    the NeuCodec decoder from the Hub — measured at RTF 0.85 on CPU, faster than realtime
 
 PROVISIONING, and this is the part that is not solved by code: `neuphonic/neutts-2e` is a GATED
 Hugging Face repository. With an accepted gate and a token the files resolve; without one the CDN
@@ -58,7 +58,6 @@ MAX_TEXT_CHARS = 2000
 MAX_BODY_BYTES = 8192
 WARMUP_TEXT = "Agent Radio is on the air."
 SAMPLE_RATE = 24000                       # NeuTTS-2E emits 24 kHz
-REQUIRED_FILES = ("config.json", "tokenizer.json", "model.safetensors")
 
 EMOTION_RE = re.compile(r"^[a-z]+$")
 
@@ -73,30 +72,37 @@ def model_dir_from_env(env=None) -> str:
     explicit = env.get("AGENT_RADIO_NEUTTS_DIR")
     if explicit:
         return os.path.abspath(explicit)
-    return os.path.join(os.path.expanduser("~"), "models", "neutts-2e-torch")
+    return os.path.join(os.path.expanduser("~"), "models", "neutts-2e-gguf")
 
 
 def resolve_model_dir(directory: str) -> dict:
-    """Return {'dir','present','missing','backbone'} — never guesses past one documented default.
+    """Resolve the one supported backbone: NeuTTS-2E Q8_0 GGUF.
 
-    Two shapes are provisioned for NeuTTS-2E and they load differently: a GGUF quantisation is a
-    single file handed to llama.cpp, while the torch release is a directory handed to transformers.
-    A GGUF is preferred when present because it is the faster path on CPU (measured below), and an
-    explicit AGENT_RADIO_NEUTTS_GGUF overrides the search.
+    Q8 is the only variant this server provisions. BF16 torch and Q4_0 were measured and retired by
+    operator decision: the torch release costs 79 s to load and runs at RTF 2.58, and Q4 is within
+    noise of Q8 at a smaller size but a lower-quality quantisation. Keeping one path means the
+    refusal message can name exactly one file to fetch, instead of describing a matrix.
+
+    `AGENT_RADIO_NEUTTS_GGUF` overrides the search; otherwise the directory is scanned for a
+    `*q8*.gguf`, which is what the documented fetch produces.
     """
     explicit = os.environ.get("AGENT_RADIO_NEUTTS_GGUF")
-    if explicit and os.path.isfile(explicit):
-        return {"dir": directory, "present": True, "missing": [], "backbone": os.path.abspath(explicit), "format": "gguf"}
-    ggufs = sorted(
-        os.path.join(directory, name) for name in os.listdir(directory) if name.lower().endswith(".gguf")
-    ) if os.path.isdir(directory) else []
-    if ggufs:
-        # Q8 before Q4: the quality step is worth it and the speed difference was small here.
-        preferred = [g for g in ggufs if "q8" in os.path.basename(g).lower()] or ggufs
-        return {"dir": directory, "present": True, "missing": [], "backbone": preferred[0], "format": "gguf"}
-    missing = [name for name in REQUIRED_FILES if not os.path.exists(os.path.join(directory, name))]
-    return {"dir": directory, "present": not missing, "missing": missing,
-            "backbone": directory, "format": "torch"}
+    if explicit:
+        if os.path.isfile(explicit):
+            return {"dir": os.path.dirname(os.path.abspath(explicit)), "present": True,
+                    "missing": [], "backbone": os.path.abspath(explicit), "format": "gguf"}
+        return {"dir": directory, "present": False, "missing": [explicit], "backbone": None,
+                "format": "gguf"}
+
+    candidates = []
+    if os.path.isdir(directory):
+        candidates = sorted(os.path.join(directory, n) for n in os.listdir(directory)
+                            if n.lower().endswith(".gguf") and "q8" in n.lower())
+    if candidates:
+        return {"dir": directory, "present": True, "missing": [], "backbone": candidates[0],
+                "format": "gguf"}
+    return {"dir": directory, "present": False, "missing": ["neutts-2e-Q8_0.gguf"],
+            "backbone": None, "format": "gguf"}
 
 
 class Engine:
@@ -270,10 +276,11 @@ def main(argv=None) -> int:
 
     paths = resolve_model_dir(model_dir_from_env())
     if not paths["present"]:
-        log(f"model directory {paths['dir']} is incomplete; missing: {', '.join(paths['missing'])}")
-        log("fetch it with an account that has accepted the gate at "
-            "https://huggingface.co/neuphonic/neutts-2e — the GGUF repos are gated manually and "
-            "will answer 403 until access is requested and granted.")
+        log(f"no Q8 GGUF in {paths['dir']} (missing: {', '.join(paths['missing'])})")
+        log("fetch it once with an account that has requested access to the gated repo:")
+        log("  huggingface-cli download neuphonic/neutts-2e-q8-gguf neutts-2e-Q8_0.gguf "
+            f"--local-dir {paths['dir']}")
+        log("a 403 there means access has not been granted yet; the request is on the repo page.")
         return 2
 
     try:

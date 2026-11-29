@@ -79,37 +79,36 @@ controller, the units or the probe:
 | file | engine | port | needs |
 | --- | --- | --- | --- |
 | `linux/tts-server/agent-radio-tts-server.py` | Kokoro (int8 ONNX) | 8091 | `kokoro-onnx`, model + voices in `~/.local/share/agent-radio/tts` |
-| `linux/tts-server/agent-radio-neutts-server.py` | NeuTTS-2E (Qwen3 backbone + NeuCodec) | 8092 | `neutts[llama,onnx]`, weights in `~/models/neutts-2e-torch` |
+| `linux/tts-server/agent-radio-neutts-server.py` | NeuTTS-2E Q8_0 GGUF (llama.cpp + NeuCodec) | 8092 | `neutts[llama,onnx]`, `neutts-2e-Q8_0.gguf` in `~/models/neutts-2e-gguf` |
 
 Both answer `GET /health → {status,model,voices,rtf_last}` and `POST /synthesize → audio/wav` with
 `X-Agent-Radio-*` headers, bind loopback only, and refuse to start when their model is absent
 rather than binding a port and answering 500.
 
-**Measured on this box, CPU only**, same sentence, same voice, through the contract:
+**Measured on this box, CPU only**, same sentence, same voice, through the contract. Three
+backbones were built and measured; **only Q8 is supported**:
 
-| backbone | load | RTF (HTTP) | note |
+| backbone | load | RTF (HTTP) | status |
 | --- | --- | --- | --- |
-| torch BF16 (`model.safetensors`) | 79.3 s | **2.58** | 451 MB, 2.6x slower than realtime |
-| **GGUF Q8_0** | **11.4 s** | **0.85** | 347 MB, faster than realtime — the one to run |
-| GGUF Q4_0 | 11.3 s | 0.80–0.93 | 287 MB, within noise of Q8 and 60 MB smaller |
+| torch BF16 (`model.safetensors`) | 79.3 s | 2.58 | **retired** — 2.6× slower than realtime |
+| **GGUF Q8_0** | **11.4 s** | **0.85** | **the supported path** — faster than realtime |
+| GGUF Q4_0 | 11.3 s | 0.80–0.93 | **retired** — within noise of Q8, lower-quality quant |
 
-The GGUF path is 3x faster than torch at a seventh of the load time, and both quantisations keep up
-with speech; Q4 and Q8 are within noise of each other, so the choice between them is size against
-quality rather than speed. The server prefers a `.gguf` in the model directory (Q8 over Q4, for the
-quality step) and falls back to the torch directory only when there is none;
-`AGENT_RADIO_NEUTTS_GGUF` overrides both.
+Q8 is kept on the quality-per-megabyte argument and because one supported path lets the refusal
+message name exactly one file to fetch instead of describing a matrix. The server scans its model
+directory for `*q8*.gguf`; `AGENT_RADIO_NEUTTS_GGUF` overrides the search; `/health` names the file
+it actually loaded.
 
-**A measurement note, because the first pass got this wrong.** Q4 was first measured at RTF 2.8–3.5
-and read as "smaller is not faster". That run overlapped the torch server's teardown, so it was
-measuring two models competing for the same cores. Re-run alone it is 0.80–0.93. A benchmark taken
-while another engine is shutting down is a benchmark of the shutdown.
+Provisioning is one command, once, with an account that has requested access to the gated repo:
 
-**Provisioning is the open question, not the code.** `neuphonic/neutts-2e` is gated on the Hub. With
-an accepted gate the torch weights resolve (verified: 451 MB `model.safetensors` + 23 MB tokenizer,
-HTTP 200); the **GGUF quantisations are gated manually** and answer `403 — not in the authorized
-list` until someone requests access on the repo page. So NeuTTS is reproducible for an account that
-has accepted the gate, and not reproducible for an unattended fresh clone. Kokoro fetches from
-plain GitHub release URLs. Mirroring the weights behind a plain URL is the way to get both.
+```sh
+huggingface-cli download neuphonic/neutts-2e-q8-gguf neutts-2e-Q8_0.gguf --local-dir ~/models/neutts-2e-gguf
+```
+
+A `403` there means the access request has not been granted yet. **This is the one place the tree is
+not reproducible by an unattended fresh clone** — the gate needs a human, once. Kokoro, by contrast,
+fetches from plain GitHub release URLs; mirroring the Q8 file behind a plain URL is how both
+properties are had.
 
 Two dependency notes for whoever installs this: `torchtune` (pulled by `neutts`) imports
 `torchao.dtypes.nf4tensor`, which torchao 0.18 removed — pin **`torchao==0.9.0`**. That pin
