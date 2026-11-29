@@ -8,8 +8,10 @@
 #
 # Order, and the whole of it:
 #   1. $AGENT_RADIO_NEUTTS_PYTHON, if set — used only if it can import neutts
-#   2. $HOME/.venvs/neutts/bin/python, if it exists and can import neutts
-#   3. python3 on PATH, if it can import neutts
+#   2. $HOME/.local/share/agent-radio/venv/bin/python — the one install-agent.sh
+#      provisions for this engine (never system-wide, never inside the checkout)
+#   3. $HOME/.venvs/neutts/bin/python — an older hand-built venv, still honoured
+#   4. python3 on PATH, if it can import neutts
 # If none works this exits 3 printing each candidate and the reason.
 #
 # The port and the model directory are the server's own env (AGENT_RADIO_NEUTTS_DIR,
@@ -26,6 +28,7 @@ fi
 
 PROBE='import neutts'
 CANDIDATES="${AGENT_RADIO_NEUTTS_PYTHON:-}
+$HOME/.local/share/agent-radio/venv/bin/python
 $HOME/.venvs/neutts/bin/python
 $(command -v python3 2>/dev/null || true)"
 
@@ -53,5 +56,10 @@ if [ -z "$CHOSEN" ]; then
   exit 3
 fi
 
-PORT="${AGENT_RADIO_NEUTTS_PORT:-8091}"
-exec "$CHOSEN" "$SERVER" --port "$PORT"
+# Arguments are passed through, and the env default applies only when the caller named no port.
+# This wrapper used to build its own `--port` and ignore "$@", so `--port 8092` silently bound 8091:
+# two instances then fought over one port, and the winner looked like the one that never started.
+if [ "$#" -gt 0 ]; then
+  exec "$CHOSEN" "$SERVER" "$@"
+fi
+exec "$CHOSEN" "$SERVER" --port "${AGENT_RADIO_NEUTTS_PORT:-8091}"
