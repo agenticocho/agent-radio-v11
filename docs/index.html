@@ -1969,7 +1969,7 @@ async function loadStreamOverrides(){
 }
 function applyStreamOverrides(){
   if(!_streamOverrides) return;
-  let recovered = 0, dead = 0;
+  let recovered = 0, dead = 0, linkOut = 0;
   for(const s of STATIONS){
     const o = _streamOverrides[s.id];
     if(!o) continue;
@@ -1980,6 +1980,15 @@ function applyStreamOverrides(){
     } else if(o.status === 'dead'){
       s._dead = o.reason || 'did not respond';
       dead++;
+    } else if(o.status === 'link-out'){
+      // NOT dead, and not playable: the provider's terms exclude third-party clients, so the
+      // station is opened on their own service instead. The label comes from OUR tooling
+      // (tools/probe-streams.mjs + tools/link-out.mjs), not from the provider's 403 -- a refusal
+      // recorded as "dead" would flip to "available" the day they change the gate, while our
+      // policy stood still.
+      const svc = String(o.reason || '').match(/^(.+?) does not permit/i);
+      s._linkOut = { url: o.linkOut || '', service: svc ? svc[1] : 'this provider' };
+      linkOut++;
     }
   }
   // header honesty: the playable count changed, so the count must change with it
@@ -1988,7 +1997,7 @@ function applyStreamOverrides(){
       const https = STATIONS.filter(x=>x.streamUrl && x.streamUrl.indexOf('https://')===0 && !x._dead).length;
       const http  = STATIONS.length - STATIONS.filter(x=>x.streamUrl && x.streamUrl.indexOf('https://')===0).length;
       _httpBlocked = http; _playableHere = https;
-      console.info('[streams] recovered', recovered, 'dead', dead, '-> playable', https);
+      console.info('[streams] recovered', recovered, 'dead', dead, 'linkOut', linkOut, '-> playable', https);
     }
   }catch(e){}
 }
@@ -2676,6 +2685,15 @@ function select(id, autoplay=true){
 }
 async function playCurrent(){
   if (!current) return;
+  // Link-out stations are played on the provider's own service. Mirrors the relay's rule
+  // (`LINK_OUT_HOSTS` in app/agent-radio-relay-v11.2.js) which this page cannot import; the
+  // annotation arrives in docs/streams.json, produced by our own link-out-aware tooling.
+  // Same shape as the 'unavailable' refusal: say what is true, name the alternative, start no audio.
+  if (current._linkOut && current._linkOut.url) {
+    toast(`${current.name}: opens ${current._linkOut.service} — they don't permit third-party clients`);
+    try { window.open(current._linkOut.url, '_blank', 'noopener,noreferrer'); } catch (_) {}
+    return;
+  }
   setUserVolume(+$('#volume').value, 0);
   // STATIC BUILD: there is no relay to proxy the stream, so play the station's own
   // URL. Only https:// streams work - an https page cannot load http media, and the
