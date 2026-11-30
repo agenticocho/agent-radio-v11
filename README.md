@@ -23,6 +23,16 @@ hear.
 
 Neither one is better than the other. They are for different people.
 
+There is also a hosted copy at <https://agenticocho.github.io/agent-radio-v11/> — no download, no
+Node, and it is the only version that works on a phone. Each of the three has its own README, written
+for whoever is using that one:
+
+| | README |
+| --- | --- |
+| the hosted page | [`docs/README.md`](docs/README.md) |
+| this app on a Mac | [`mac/README.md`](mac/README.md) |
+| the same server on Linux, as a service | [`linux/README.md`](linux/README.md) |
+
 ### The easy way: nothing to install
 
 1. Get `dist.zip` and unzip it — your Desktop is fine.

@@ -198,8 +198,15 @@ preflight() {
   fi
 
   # RAM: the two engines hold their models resident at the same time.
-  local ram_gb
-  ram_gb="$(awk '/MemTotal/ {printf "%d", $2/1024/1024}' /proc/meminfo 2>/dev/null || echo 0)"
+  # /proc/meminfo exists only on Linux. Read unconditionally, it returns 0 and the
+  # installer then reports "0 GB RAM" on a machine with 32 - a wrong measurement is worse
+  # than none, because it sends someone chasing memory that is not the problem.
+  local ram_gb=0
+  if [ -r /proc/meminfo ]; then
+    ram_gb="$(awk '/MemTotal/ {printf "%d", $2/1024/1024}' /proc/meminfo)"
+  elif [ "$(uname -s)" = "Darwin" ] && command -v sysctl >/dev/null 2>&1; then
+    ram_gb="$(sysctl -n hw.memsize 2>/dev/null | awk '{printf "%d", $1/1024/1024/1024}')"
+  fi
   if [ "${ram_gb:-0}" -lt "$RAM_NEEDED_GB" ]; then
     problem "${ram_gb:-?} GB RAM (need $RAM_NEEDED_GB GB to hold both models)" \
             "this machine is below the measured requirement; tier 1 (./run.sh) still works"
