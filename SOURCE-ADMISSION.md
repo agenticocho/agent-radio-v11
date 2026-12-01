@@ -156,6 +156,9 @@ The manifest CSV is admitted from the live candidate named above, with SHA-256 `
 - `tests/tests-tts-server.cjs`
 - `tests/tests-narration-subject.cjs`
 - `tests/tests-admission-manifest.cjs`
+- `tests/tests-hosted-copy.cjs` — the docs/ invariants that four drifts were each found by grepping for:
+  no build stamp, the link-out branch present, no tracked image under `docs/art/`, and no link-out station
+  recorded as anything but `link-out` in the published snapshot
 
 ## Voice (TTS) note
 
