@@ -1,0 +1,110 @@
+name: Refresh now-playing + rotating analysis
+
+# Keeps docs/now-playing.json current: ICY track metadata for every playable station on
+# every run, plus a ROTATING slice of musical analysis.
+#
+# Why two cadences in one job rather than a full analysis pass:
+#   A full pass over 977 stations samples 30s of audio each at concurrency 8 - about 61
+#   minutes, which cannot fit a 20-minute cron. Rotation analyses ~110 per run, oldest
+#   first, so the whole catalogue refreshes roughly every 3 hours while track text stays
+#   fresh every 20 minutes. Track data changes minute to minute; key and tempo do not.
+#
+# Why not in the browser:
+#   - ICY: `Icy-MetaData` is not a CORS-safelisted header, so every browser request needs a
+#     preflight almost no radio server answers. Server-side it is a plain socket read.
+#   - analysis: needs audio samples. captureStream() requires CORS, and asking for CORS
+#     stops stations that do not answer it from playing at all - measured 3 of 6 failing.
+#
+# ffmpeg samples the stream and the page's OWN maths modules (agent-radio-analysis-*.js)
+# produce the numbers, so hosted values match the local app rather than drifting from a
+# second implementation.
+#
+# NOTE: pushing this file over HTTPS required a token with `workflow` scope; over SSH the
+# key is not scoped, which is how it was published. The job itself needs nothing special:
+# it uses the workflow's own GITHUB_TOKEN with `contents: write` declared below.
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Full analysis pass instead of a rotation slice'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: now-playing
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Ensure ffmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -1
+
+      - name: Refresh metadata (all) + analysis (rotation)
+        run: |
+          if [ "${{ inputs.full }}" = "true" ]; then
+            node tools/fetch-now-playing.mjs \
+              --catalog catalog.json --out docs/now-playing.json --analyse
+          else
+            node tools/fetch-now-playing.mjs \
+              --catalog catalog.json --out docs/now-playing.json --analyse-rotate 110
+          fi
+
+      - name: Fail if the output is unusable
+        run: |
+          test -s docs/now-playing.json || { echo "now-playing.json is empty"; exit 1; }
+          node -e "
+            const d = require('./docs/now-playing.json');
+            if (!d.track || typeof d.track !== 'object') { console.error('no track map'); process.exit(1); }
+            const ids = Object.keys(d.track);
+            const analysed = ids.filter(id => d.track[id].analysis).length;
+            console.log('stations with a track :', ids.length, 'of', d.stations);
+            console.log('stations with analysis:', analysed, '(carried', d.carriedForward + ')');
+            // a run that finds almost nothing means the network or the parser broke,
+            // not that no station in the world is playing music
+            if (ids.length < 20) { console.error('suspiciously few tracks - refusing to publish'); process.exit(1); }
+            if (analysed < 20)   { console.error('suspiciously few analyses - refusing to publish'); process.exit(1); }
+            // rotation must never LOSE analysis: carrying forward is what makes the slice safe
+            if (d.rotation && (d.analysed + d.carriedForward) < analysed) {
+              console.error('rotation lost analyses: run', d.analysed, '+ carried', d.carriedForward, '< total', analysed);
+              process.exit(1);
+            }
+            // every analysis must carry provenance; a number with no timestamp is a lie
+            for (const id of ids) {
+              const a = d.track[id].analysis;
+              if (a && !a.measuredAt) { console.error('analysis without measuredAt on', id); process.exit(1); }
+            }
+            console.log('all analyses carry measuredAt');
+          "
+
+      - name: Commit if changed
+        run: |
+          git config user.name  'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- docs/now-playing.json; then
+            echo "no change"
+          else
+            git add docs/now-playing.json
+            git commit -m "chore: refresh now-playing metadata + rotating analysis"
+            git push
+          fi
