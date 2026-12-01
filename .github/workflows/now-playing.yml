@@ -47,6 +47,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -103,8 +105,21 @@ jobs:
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           if git diff --quiet -- docs/now-playing.json; then
             echo "no change"
-          else
-            git add docs/now-playing.json
-            git commit -m "chore: refresh now-playing metadata + rotating analysis"
-            git push
+            exit 0
           fi
+          git add docs/now-playing.json
+          git commit -m "chore: refresh now-playing metadata + rotating analysis"
+          # A refresh takes ~10 minutes, and main is a shared branch: if anything lands in
+          # that window the push is rejected as non-fast-forward and the run is wasted
+          # (observed on the first run). Rebase onto the current tip and retry. This file is
+          # owned by this job alone, so a rebase cannot conflict with anyone else's work.
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin main && git push origin HEAD:main; then
+              echo "published on attempt $attempt"
+              exit 0
+            fi
+            echo "push attempt $attempt rejected - main moved, retrying"
+            sleep 10
+          done
+          echo "could not publish after 3 attempts"
+          exit 1
