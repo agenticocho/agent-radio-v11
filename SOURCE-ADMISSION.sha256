@@ -48,7 +48,7 @@ ce1460ed095ddd8ac96f772194379aa4fede1ddb4908af5e69aac4f0d586f0fe  ./docs/agent-r
 cbf3906fe8094064517203527c10b961d5dea28c0bf241ffd1068081e201913b  ./docs/agent-radio-native-card-browser.js
 cb38e476bb36e5789a4e6d36ba7b6f113ea9faddb68d0908ab2b549c10035526  ./docs/agent-radio-native-card-demo.js
 e7cb62e1ffe3bea356fa262fbc8d8c3373699a9e03f59416a8271b2c05e34df0  ./docs/agent-radio-native-card-ui.js
-b9249a9a98ab3e846845fd3772e793ba920da2923f16fad6650d86e94635497b  ./docs/agent-radio-runtime-controller-browser-v1.js
+cf7384914af4a7cd60c9c58a1b67c068fb45d6a591c671d9ca8f30dfc5b009ea  ./docs/agent-radio-runtime-controller-browser-v1.js
 f8d38ef367fbd10d862888441a0e79fa50c96548a66bee61e57c74e8faea661c  ./docs/agent-radio-story-packet-v1.js
 c7e8a3a872c945654edec8f94bd49866f05f86286d8ffe56a0931c2e461bfb8f  ./docs/art-origins.json
 84b6f73e05288bf8c0ddb0529a30cdef60c51f70d2039bed4bed7fd03266dbfa  ./docs/geo.json
@@ -99,7 +99,7 @@ f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-
 faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-layout-contract.cjs
 feb7d9823cedb47079a41e0f806928fbcab0b85757dd84a6e87a9d63e8ae2752  ./tests/tests-link-out-mirror.cjs
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
-9dd4bf8cdfbc8cf1509853626184a32d70b250a47ec29f162aac16ea951976b1  ./tests/tests-runtime-controller-browser.cjs
+f7cf0282e76fb3e39cc5788e2f4f520bdcc1a30f34f815d65070d40c6a05e033  ./tests/tests-runtime-controller-browser.cjs
 ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-runtime-controller.cjs
 0af3fd59528f53085207e4475f4a294b643b17d0dc3ad43630295f4151761c55  ./tests/tests-static-build.cjs
 2d053e093028cefe7a69fc61744529c1bd587d5d941ed604f9e736695a423952  ./tests/tests-station-triage.cjs
