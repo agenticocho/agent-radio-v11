@@ -2,7 +2,7 @@
 9ae3257ad6f15d239989c9ecff40b897c4643817c46b93519089913528ce8d1d  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
 a2c81c7f765c33a4258fa4fbb4e263407deb269de15829265c126fc0ffe6991b  ./README.md
-eabff10c078de5aec08b436d1d0a241fa86224f4a6befe7bae661dfa6dd5d265  ./SOURCE-ADMISSION.md
+d8ba6034853781a8f656c0b60060f3620d4c1b7c81ea43fdd433a37b756c5c58  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-radio-analysis-provenance-v1.js
@@ -25,7 +25,6 @@ fedb0f9437a8317da8fb517f88ab0402b7dc1634dee72985791b675c7ef24f18  ./app/agent-ra
 35054d8aa4e462cbdc58f9e2fe33a5813f55fab9745a97a8f0b5041c00849c11  ./app/agent-radio-runtime-controller-browser-v1.js
 f8d38ef367fbd10d862888441a0e79fa50c96548a66bee61e57c74e8faea661c  ./app/agent-radio-story-packet-v1.js
 ec42ec25deb348b51c490969b251272542d889815b56bba0621f5086667dbe6e  ./app/agent-radio-taxonomy-v1.js
-37321aaffa7a6df3e8f7f92d30b7467fcb9ed5efb0bc4607dc155b446a46cd25  ./app/agent-radio-v11.2.html
 b5ef84c2d35e3ab1edf3cceb4063a3cb98a97d860b53004ae88266b90aa3b43b  ./app/centroids.js
 a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6  ./app/leaflet.css
 db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a  ./app/leaflet.js
@@ -93,6 +92,7 @@ aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements
 f2276758a5e5ca0b24caf452027fedb1d3f517752760b1019cd359e09a3b987a  ./run.sh
 c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-admission-manifest.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
+9c133de3d6b5ff0913ff11fae7fc453eef43d61df38bcac08b4afba9f9912590  ./tests/tests-gen-app-from-docs.cjs
 be2d4776044d14d1da6bcce8aea0092286898bf67f8b6ff65232da1fdd0e6325  ./tests/tests-hosted-copy.cjs
 20965e8190ba96e4260a6b75d12fcfedf0f33a0e04c1dc48110292b64dde63b0  ./tests/tests-install-agent.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
@@ -105,7 +105,7 @@ ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-
 965118752d1d31e8845d1f9af91bd9feb59751dc3838f26c55740599bd65e242  ./tests/tests-systemd-units.cjs
 987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
 c96ed52f40784234e2c2f56300545a6d2ff97d498f49c65c627443a47a34ee4a  ./tests/tests-tts-server.cjs
-71fdbe93c2dce7ed0d37e599ad05a653c5cdb6b68057d3273358786ecca2d311  ./tools/admission-manifest.mjs
+799cb298e56a252c473b6111a695cedf6a859da235e324fa4f22f50b7c277df0  ./tools/admission-manifest.mjs
 2de350621c17a47c68f6026ab343d40d141a54c2a3b640eda935b6bcd91416cb  ./tools/analysis.mjs
 bb53f6a9fc600f015e8bd9b40db2a31bc4ea0db8830002fc20fa0b5c7be7cf1c  ./tools/build-art-exclusive.mjs
 cc7ab1398bf130dbb1fad9970044900197e01e787a57e7ec5dce37d70151b725  ./tools/build-art-stations.mjs
@@ -115,6 +115,7 @@ e3ad5714f5a71304e55ba3cd1ea63c4d6662c54a31153b296bea2d05bdbde2d1  ./tools/build-
 63be39d46eada5e27c1b0bacd2ebf91e1acc673b411d13767859bb40bea632f9  ./tools/drive-brave.py
 b3f43dbba6df037f41ad5c7d9356c7f4d031b81459bc71fb8f85f86d4fd9d88e  ./tools/fetch-art-origins.mjs
 0d7987a851c9a35d79f1271a1864573330ae843fca662d2c09ef7c6e5c9e8a09  ./tools/fetch-now-playing.mjs
+dbb0541fe788e00bee73bc394cddb8e4778fe0951a0aab1d29c4d004c8993fa7  ./tools/gen-app-from-docs.mjs
 9ec861296695d82479f10196052007e10f4a456dad3a9b67754e1d9f29f91b06  ./tools/link-out.mjs
 a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native-card.mjs
 7a7783fb1539ee70f57d79ebccea22b9e47b7c1db163681e99a0c607e8c76e69  ./tools/probe-streams.mjs

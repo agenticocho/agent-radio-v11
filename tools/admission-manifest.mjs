@@ -32,6 +32,12 @@ const NEVER_ADMITTED = new Set([
   'app/agent-radio-stations.json',
   'app/agent-radio-stations-v11.2-projected.json',
   'app/v9_probe_results.json',
+  // The relay-served page is an artefact of docs/index.html: tools/gen-app-from-docs.mjs
+  // generates it and tests/tests-gen-app-from-docs.cjs asserts the byte equality. A SHA-256
+  // taken from the same working tree the page sits in says nothing about whether the page was
+  // generated, so admitting it would record a fact about the tree, not about the page. The
+  // check that can fail is regeneration, not a hash.
+  'app/agent-radio-v11.2.html',
 ]);
 
 const SKIP_DIRS = new Set(['.git', 'node_modules']);
