@@ -1,4 +1,4 @@
-224c706b560aa108ae0ba5a47f3c70bb8164018248ed2fe988817e4a4fbfeb7e  ./.github/workflows/now-playing.yml
+4a832fb0cfa56b0c4a8695a0416324db5444dfb75cd1418fe8f878e985fe8532  ./.github/workflows/now-playing.yml
 9ae3257ad6f15d239989c9ecff40b897c4643817c46b93519089913528ce8d1d  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
 a2c81c7f765c33a4258fa4fbb4e263407deb269de15829265c126fc0ffe6991b  ./README.md
@@ -48,7 +48,7 @@ ce1460ed095ddd8ac96f772194379aa4fede1ddb4908af5e69aac4f0d586f0fe  ./docs/agent-r
 cbf3906fe8094064517203527c10b961d5dea28c0bf241ffd1068081e201913b  ./docs/agent-radio-native-card-browser.js
 cb38e476bb36e5789a4e6d36ba7b6f113ea9faddb68d0908ab2b549c10035526  ./docs/agent-radio-native-card-demo.js
 e7cb62e1ffe3bea356fa262fbc8d8c3373699a9e03f59416a8271b2c05e34df0  ./docs/agent-radio-native-card-ui.js
-813c7fb26c19a0b0496ae817e803d28ad8ab1f150db09145674f05328e78e184  ./docs/agent-radio-runtime-controller-browser-v1.js
+b9249a9a98ab3e846845fd3772e793ba920da2923f16fad6650d86e94635497b  ./docs/agent-radio-runtime-controller-browser-v1.js
 f8d38ef367fbd10d862888441a0e79fa50c96548a66bee61e57c74e8faea661c  ./docs/agent-radio-story-packet-v1.js
 c7e8a3a872c945654edec8f94bd49866f05f86286d8ffe56a0931c2e461bfb8f  ./docs/art-origins.json
 84b6f73e05288bf8c0ddb0529a30cdef60c51f70d2039bed4bed7fd03266dbfa  ./docs/geo.json
@@ -57,7 +57,7 @@ a443685112b07213c2feab3ffddaa682edc5b9750a47132059f335a5002d8f67  ./docs/icons/i
 831412e1a255144b6a1c7511a0c6434a17bad5d6c5aa0a025f193631a7cf436b  ./docs/icons/icon-maskable-512.png
 7fbf10655416f42d8a7abf05f9abdacf724a8694cbe943fe2561e64f5d0b8ded  ./docs/index.html
 979a6a5c012db7ff2dda32b05b4596e8801d190d826e28436ac9b6cf86f611fb  ./docs/manifest.webmanifest
-8e25899c40c7067a996c3a9ae66f2a7efb264bc3254c6e476b5e1014e7118fab  ./docs/now-playing.json
+7d6fd139eaedb62090b1190dbe34c8005b3ed1605cf5ada0c73e55e863db6794  ./docs/now-playing.json
 df643d9181218b122d4a4a55d6012ee6cdd8261185cb456410e3aa1111874bff  ./docs/streams.json
 7b4ec9b3eaa6ed2918587ff875ecf9eebb1b80685ad81034c1ce6ef4a6742bd2  ./docs/sw.js
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
@@ -99,6 +99,7 @@ f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-
 faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-layout-contract.cjs
 feb7d9823cedb47079a41e0f806928fbcab0b85757dd84a6e87a9d63e8ae2752  ./tests/tests-link-out-mirror.cjs
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
+9dd4bf8cdfbc8cf1509853626184a32d70b250a47ec29f162aac16ea951976b1  ./tests/tests-runtime-controller-browser.cjs
 ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-runtime-controller.cjs
 0af3fd59528f53085207e4475f4a294b643b17d0dc3ad43630295f4151761c55  ./tests/tests-static-build.cjs
 2d053e093028cefe7a69fc61744529c1bd587d5d941ed604f9e736695a423952  ./tests/tests-station-triage.cjs
