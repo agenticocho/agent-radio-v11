@@ -1,5 +1,11 @@
 'use strict';
 // Offline synthetic fixtures only. No application bootstrap, browser or services.
+//
+// NOTE 2026-12-01: the shipped page is generated from docs/index.html by
+// tools/gen-app-from-docs.mjs. The card click on that page calls prewarmAudio() before
+// selecting a station, so the sandbox stubs it and asserts it was called. On a pre-baseline
+// tree (app/ still the hand-maintained page, which has no prewarmAudio call) that one
+// assertion fails by construction; it passes once the generated app/ is the baseline.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'app/agent-radio-v11.2.html'),'utf8');
@@ -31,6 +37,12 @@ function fixture(options={}){
   const ctx=vm.createContext({
     Date:ClockDate,STATIONS:catalog,favorites:new Set(['c','a']),favoriteOrder:Object.freeze(['c','a']),
     recent:Object.freeze([catalog[1]]),current:catalog[0],playing:true,
+    // cardEl asks whether a relay is up before marking a plaintext http stream as unplayable.
+    // On the relay-served page the health probe sets this true, so the fixture matches that.
+    relayAvailable:true,
+    // ...and it marks stations with published track data from the now-playing map, which the
+    // page fills from the relay poll. Empty here: this suite is about triage flags, not tracks.
+    _nowPlaying:{},
     localStorage:{
       getItem(key){if(options.readFail) throw new Error('blocked read');return data.get(key)??null;},
       setItem(key,value){if(options.writeFail) throw new Error('blocked write');data.set(key,value);writes.push([key,value]);}
@@ -38,6 +50,11 @@ function fixture(options={}){
     select(id){calls.select.push(id);},toggleFav(id){calls.favorite.push(id);},
     fetch(){throw new Error('network forbidden');},
     audio:{play(){throw new Error('playback forbidden');},pause(){throw new Error('playback forbidden');}},
+    // The card click calls prewarmAudio() before selecting: the AudioContext must exist inside
+    // the user gesture, or the context is born suspended and playback is silent. The real helper
+    // lives in the same inline script as the click handler and is hoisted there; this sandbox
+    // evaluates those functions in isolation, so the dependency is stubbed and counted.
+    prewarmAudio(){calls.prewarm=(calls.prewarm||0)+1;},
     toast(text){calls.toast.push(text);},
     stationColors(){return ['#000','#111'];},artInner(){calls.art++;return '<span>Fixture</span>';},
     locText(){return 'Synthetic location';}
@@ -229,6 +246,9 @@ test('ordinary card and favorite actions still pass through unchanged',()=>{
   const heart={dataset:{fav:'b'},closest(sel){return sel==='[data-fav]'?heart:null;}};
   f.fire('cards','click',{target:heart});
   assert.deepEqual(f.calls.select,['a']);assert.deepEqual(f.calls.favorite,['b']);
+  // Selecting a station prewarms the AudioContext inside the gesture; without this the context
+  // is created after `await audio.play()` and the station plays silently.
+  assert.equal(f.calls.prewarm,1);
 });
 test('native form submission saves; clear and undo update existing card labels without artwork work',()=>{
   const f=uiFixture();f.open('a');const original=f.node('review-a');

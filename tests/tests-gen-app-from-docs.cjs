@@ -72,7 +72,7 @@ function generate(outPath, { cwd = ROOT } = {}) {
   const bytesA = read(path.join(dirA, 'page.html'));
   const bytesB = read(path.join(dirB, 'page.html'));
   assert.equal(bytesA, bytesB, 'two runs from the same source must be byte-identical');
-  console.log(`PASS deterministic: two runs are byte-identical (${bytesA.length} bytes)`);
+  console.log(`PASS deterministic: two runs are byte-identical (${Buffer.byteLength(bytesA)} bytes)`);
 
   // ── The page is a function of ONE file ─────────────────────────────────────────────────
   // Copy only docs/index.html and the generator into a bare directory: no app/, no catalog,

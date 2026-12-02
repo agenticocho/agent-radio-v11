@@ -92,7 +92,7 @@ aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements
 f2276758a5e5ca0b24caf452027fedb1d3f517752760b1019cd359e09a3b987a  ./run.sh
 c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-admission-manifest.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
-9c133de3d6b5ff0913ff11fae7fc453eef43d61df38bcac08b4afba9f9912590  ./tests/tests-gen-app-from-docs.cjs
+cef05429cce65bbf40c08d7099dd40419259c51c971c62cfaafe6dc39e771f76  ./tests/tests-gen-app-from-docs.cjs
 be2d4776044d14d1da6bcce8aea0092286898bf67f8b6ff65232da1fdd0e6325  ./tests/tests-hosted-copy.cjs
 20965e8190ba96e4260a6b75d12fcfedf0f33a0e04c1dc48110292b64dde63b0  ./tests/tests-install-agent.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
@@ -100,8 +100,8 @@ faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-
 feb7d9823cedb47079a41e0f806928fbcab0b85757dd84a6e87a9d63e8ae2752  ./tests/tests-link-out-mirror.cjs
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
 ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-runtime-controller.cjs
-0af3fd59528f53085207e4475f4a294b643b17d0dc3ad43630295f4151761c55  ./tests/tests-static-build.cjs
-2d053e093028cefe7a69fc61744529c1bd587d5d941ed604f9e736695a423952  ./tests/tests-station-triage.cjs
+a23a9a3c1de2da076b004c65fe96c60fb3142bdbf363f3d14d0f106269967dc7  ./tests/tests-static-build.cjs
+796024ad31cf0b7e7b37edec6f45f812ab6ad9e1f46b0e6e1bc104fc22d59df7  ./tests/tests-station-triage.cjs
 965118752d1d31e8845d1f9af91bd9feb59751dc3838f26c55740599bd65e242  ./tests/tests-systemd-units.cjs
 987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
 c96ed52f40784234e2c2f56300545a6d2ff97d498f49c65c627443a47a34ee4a  ./tests/tests-tts-server.cjs
@@ -115,11 +115,11 @@ e3ad5714f5a71304e55ba3cd1ea63c4d6662c54a31153b296bea2d05bdbde2d1  ./tools/build-
 63be39d46eada5e27c1b0bacd2ebf91e1acc673b411d13767859bb40bea632f9  ./tools/drive-brave.py
 b3f43dbba6df037f41ad5c7d9356c7f4d031b81459bc71fb8f85f86d4fd9d88e  ./tools/fetch-art-origins.mjs
 0d7987a851c9a35d79f1271a1864573330ae843fca662d2c09ef7c6e5c9e8a09  ./tools/fetch-now-playing.mjs
-8ca67c25454b059d1749dc0c64951fc204cf205820c7b79a7c28fa28f3ab2779  ./tools/gen-app-from-docs.mjs
+0c7fb6bc2b34a074dacdda511afec8f1b3a8254c48776e386d9b3c86c348120f  ./tools/gen-app-from-docs.mjs
 9ec861296695d82479f10196052007e10f4a456dad3a9b67754e1d9f29f91b06  ./tools/link-out.mjs
 a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native-card.mjs
 7a7783fb1539ee70f57d79ebccea22b9e47b7c1db163681e99a0c607e8c76e69  ./tools/probe-streams.mjs
-d13a56d2ada0a4b066b75de6e71caf5f74306c0cca8e7fb478f6a6f06a6a477b  ./tools/static-seams.mjs
+681166c6521126eebf75c76fa56e73532ed8dae48695e330a5b2470a4fd0cf06  ./tools/static-seams.mjs
 2545fe0f01de583e71380081a05f45562a5e2722b2a75e66b05f033f6c43f272  ./tools/station-source.mjs
 3acd00649c2fc97c84748b5908fe06905d66a769bfd9a8c7af12dd87fe1687ce  ./tools/zip-writer.mjs
 343052f6f39b722469d595e253eed4facc0d083799b8f881b6af219ebb70d0b8  ./uninstall-agent.sh

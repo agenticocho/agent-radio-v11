@@ -19,8 +19,14 @@ export const SEAMS = [
   ['stream: play the origin directly',
     'audio.src=`${RELAY}/stream/${current.id}`;',
     "audio.src=current.streamUrl || ''; /* static build: no stream proxy */"],
+  // Re-derived 2026-12-01, when the shipped page became the generated one. docs/ no longer
+  // has a one-line relay favUrl: it has one function with a STATIC_FAVICONS branch, and the
+  // generator (R3-artwork) pins that branch off, so the relay page still ends in
+  // `return `${RELAY}/favicon/:id`` on every station — but the block around it is 20 lines,
+  // so the seam has to be the whole block. The replacement is unchanged: the static copy
+  // resolves artwork from the injected __AGENT_RADIO_ART__ map, which build-static.mjs writes.
   ['favicon: bundled art or the origin URL',
-    'function favUrl(id){ return `${RELAY}/favicon/${encodeURIComponent(id)}`; }',
+    "function favUrl(id){ /* STATIC BUILD: no relay to proxy through, so use the */\n  /* station's own favicon URL. <img> is not CORS-constrained, so the host's */\n  /* cooperation is not required; onerror still falls back to the monogram. */\n  if (typeof STATIC_FAVICONS !== 'undefined' && STATIC_FAVICONS){\n    const s = STATIONS.find(x => x.id === id);\n    if (!s || !s.favicon) return null;\n    // art/... entries are files bundled alongside the page; anything else is remote.\n    // Local paths need no scheme and are same-origin, so they always load.\n    if (s.favicon.indexOf('art/') === 0){\n      // The bundled copies were withheld from this repo under the album-art ruling, so\n      // art/... returns 404. art-origins.json carries the broadcaster's own URL for each\n      // of those stations: a URL is metadata, and the image is fetched from their host.\n      if (_artOrigins && _artOrigins[s.id]) return _artOrigins[s.id];\n      return null;   // no origin known: monogram directly, rather than requesting a 404\n    }\n    if (s.favicon.indexOf('https://') === 0) return s.favicon;\n    if (s.favicon.indexOf('http://') === 0) return null;  // mixed content: cannot load\n    return null;\n  }\n  return `${RELAY}/favicon/${encodeURIComponent(id)}`; }",
     "function favUrl(id){ return (window.__AGENT_RADIO_ART__||{})[id] || ''; } /* static build: no favicon proxy */"],
   ['metadata: first now-playing poll',
     'const r = await fetch(`${RELAY}/radio/now-playing?stationId=${encodeURIComponent(s.id)}&force=1`);',
@@ -42,12 +48,21 @@ export const SEAMS = [
   ['CSP: artwork may come from station origins, not just self',
     "img-src 'self' data: https://server.arcgisonline.com",
     "img-src 'self' data: http: https: https://server.arcgisonline.com"],
-  ['audio: drop the CORS-only attribute (it makes origins refuse the request)',
-    '<audio id="audio" preload="none" crossorigin="anonymous"></audio>',
-    '<audio id="audio" preload="none"></audio>'],
-  ['analysis: skip Web Audio, which would silence a cross-origin stream',
-    'sourceNode=audioCtx.createMediaElementSource(audio);',
-    "throw new Error('static build: Web Audio cannot analyse cross-origin streams');"],
+  // Two entries removed 2026-12-01, with the reason written down rather than left as a
+  // silent gap. Both described rewrites that docs/ has since made unconditional, so the
+  // generated page arrives already in the static-safe form and there is nothing to replace:
+  //
+  //   'audio: drop the CORS-only attribute' — the <audio> element no longer carries
+  //     crossorigin="anonymous" at all (docs/index.html:1904; the removal is explained in
+  //     the markup comment above it). That attribute is what made station origins refuse the
+  //     request, so its absence is the behaviour the seam used to produce.
+  //   'analysis: skip Web Audio' — startEQ() no longer calls createMediaElementSource();
+  //     it taps audio.captureStream() and falls back to the synthetic bars when the stream is
+  //     cross-origin (docs/index.html:2919-2960). The rewrite existed to avoid silencing
+  //     playback; the source now avoids it by construction.
+  //
+  // Re-adding either seam would have to put the defect back, not remove it, so
+  // tests/tests-static-build.cjs now asserts both absences directly.
   ['metadata: repeated now-playing poll',
     'const r=await fetch(`${RELAY}/radio/now-playing?stationId=${encodeURIComponent(s.id)}`);',
     "const r=await Promise.reject(new Error('static build: no live metadata'));"],

@@ -2,6 +2,14 @@
 // Static-build contract: every page seam the static build rewrites must still exist exactly
 // once in the shipped page. If someone edits agent-radio-v11.2.html, this fails here rather
 // than at a user's double-click.
+//
+// NOTE 2026-12-01: the shipped page is now generated from docs/index.html by
+// tools/gen-app-from-docs.mjs, so this contract describes the GENERATED page. On a
+// pre-baseline tree (app/ still the hand-maintained page) the favicon seam and the two
+// "absence" checks below fail by construction — the old page has the one-line favUrl, a
+// crossorigin attribute and createMediaElementSource(). They pass once the first generated
+// app/ is committed as the reviewed baseline. That is the intended reading of a red run
+// here, not a regression.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -25,14 +33,28 @@ const builder = fs.readFileSync(path.join(root, 'tools', 'build-static.mjs'), 'u
   // The seams that make relay-free playback possible at all, asserted by name.
   const labels = SEAMS.map(([label]) => label).join(' | ');
   for (const required of [
-    /CSP: media/, /CSP: artwork/, /drop the CORS-only attribute/, /skip Web Audio/,
+    /CSP: media/, /CSP: artwork/,
     /catalog: serve the inlined payload/, /stream: play the origin directly/,
     /favicon: bundled art or the origin URL/, /boot: stop treating file:\/\//,
   ]) assert.match(labels, required);
 
   // The shipped page keeps its relay-safe policy; only the static copy is widened.
   assert.match(page, /media-src 'self' blob:;/);
-  assert.match(page, /crossorigin="anonymous"/);
+
+  // Two former seams are gone because the page now does their job by construction, so the
+  // absence is asserted directly instead of being rewritten. A crossorigin attribute on <audio>
+  // makes station origins refuse the request (806 of the 1,320 records are plaintext), and
+  // createMediaElementSource() takes the element's output away from the speakers, so a broken
+  // AudioContext means a running clock and silence. startEQ() taps captureStream() instead.
+  const audioTag = (page.match(/<audio\b[^>]*>/) || [''])[0];
+  assert.ok(audioTag, 'the shipped page has no <audio> element');
+  assert.doesNotMatch(audioTag, /crossorigin=/,
+    `the shipped page puts crossorigin on <audio> again (${audioTag.trim()}); that makes station origins refuse the request`);
+  assert.match(page, /audio\.captureStream\(\)/, 'startEQ() no longer taps audio.captureStream()');
+  const liveMediaElementSource = page.split('\n')
+    .filter((line) => /\.createMediaElementSource\s*\(/.test(line) && !/^\s*(?:\/\/|\*|\/\*)/.test(line));
+  assert.equal(liveMediaElementSource.length, 0,
+    `a live createMediaElementSource() call is back; it silences playback when the AudioContext graph is wrong: ${liveMediaElementSource[0] || ''}`);
 
   // ...and the negative, because the seam table alone cannot prove it. A seam only asserts that
   // its `from` string is still present: `media-src 'self' blob:;` includes the semicolon, so
