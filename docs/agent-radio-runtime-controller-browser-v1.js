@@ -42,6 +42,10 @@ function createRuntimeControllerBrowserClient(fetcher) {
   const doFetch = fetcher || (typeof fetch !== 'undefined' ? fetch : null);
   if (typeof doFetch !== 'function') throw new TypeError('fetcher must be a function');
 
+  // The last state the broker actually reported. A 409 means "another request is in
+  // flight", so the truthful answer is whatever was true a moment ago - not an error.
+  let lastKnown = { state: 'unknown', detail: '' };
+
   async function requestJson(route, options = {}) {
     const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
     let res;
@@ -50,12 +54,25 @@ function createRuntimeControllerBrowserClient(fetcher) {
     } catch (_) {
       return { state: 'error', detail: 'controller request failed' };
     }
+    // 409 is the broker's `controller_busy` (contract §6): an operation is already in
+    // flight. A status poll landing mid-start, or a second click on Start, is a collision
+    // and not a fault. Reporting it as `error` is what made the app show
+    // "controller request failed with status 409" for an ordinary double-activation.
+    if (res && res.status === 409) {
+      return {
+        state: lastKnown.state,
+        detail: 'another controller request is already in flight; retrying shortly is safe',
+        busy: true,
+      };
+    }
     if (!res || res.ok !== true) {
       return { state: 'error', detail: 'controller request failed' + (res && res.status ? ' with status ' + res.status : '') };
     }
     let body;
     try { body = await res.json(); } catch (_) { body = null; }
-    return normalizeResponse(body);
+    const normalized = normalizeResponse(body);
+    if (normalized.state !== 'error') lastKnown = normalized;
+    return normalized;
   }
 
   async function mintNonce() {
