@@ -64,7 +64,33 @@ const busy = () => reply(409, { ok: false, error: 'controller_busy' });
     console.log('PASS a 409 keeps the last known state ("stopped")');
   }
 
-  // 3. Negative control: a genuine server failure is still an error.
+  // 3. A 409 during a start means the start is in progress - report `starting`, not `stopped`.
+  {
+    const f = fakeFetch([
+      reply(200, { ok: true, nonce: 'a'.repeat(48) }),
+      busy(),
+    ]);
+    const c = createRuntimeControllerBrowserClient(f);
+    const r = await c.requestStart();
+    assert.equal(r.state, 'starting', 'a collision during start must read as starting');
+    assert.equal(r.busy, true);
+    console.log('PASS a 409 during requestStart reports starting');
+  }
+
+  // 4. And during a stop - report `stopping`.
+  {
+    const f = fakeFetch([
+      reply(200, { ok: true, nonce: 'b'.repeat(48) }),
+      busy(),
+    ]);
+    const c = createRuntimeControllerBrowserClient(f);
+    const r = await c.requestStop();
+    assert.equal(r.state, 'stopping', 'a collision during stop must read as stopping');
+    assert.equal(r.busy, true);
+    console.log('PASS a 409 during requestStop reports stopping');
+  }
+
+  // 5. Negative control: a genuine server failure is still an error.
   {
     const f = fakeFetch([reply(500, { ok: false, error: 'boom' })]);
     const c = createRuntimeControllerBrowserClient(f);

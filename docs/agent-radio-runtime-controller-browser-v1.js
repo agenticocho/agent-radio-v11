@@ -59,8 +59,14 @@ function createRuntimeControllerBrowserClient(fetcher) {
     // and not a fault. Reporting it as `error` is what made the app show
     // "controller request failed with status 409" for an ordinary double-activation.
     if (res && res.status === 409) {
+      // A 409 during a start means the start is IN PROGRESS, so report the state the caller
+      // asked for rather than the state before it. Saying "stopped" while the runtime is
+      // coming up reads as failure and invites a second click that collides again.
+      const inFlight = options.intent === 'start' ? 'starting'
+                     : options.intent === 'stop'  ? 'stopping'
+                     : lastKnown.state;
       return {
-        state: lastKnown.state,
+        state: inFlight,
         detail: 'another controller request is already in flight; retrying shortly is safe',
         busy: true,
       };
@@ -95,14 +101,14 @@ function createRuntimeControllerBrowserClient(fetcher) {
       if (arguments.length) throw new TypeError('requestStop() takes no arguments');
       return mintNonce().then(nonce => {
         if (!nonce) return { ok: false, accepted: false, state: 'error', reason: 'authorization_unavailable', detail: 'could not mint a request nonce' };
-        return requestJson('/runtime-controller/request-stop', { headers: { 'X-Agent-Radio-Runtime-Nonce': nonce } });
+        return requestJson('/runtime-controller/request-stop', { intent: 'stop', headers: { 'X-Agent-Radio-Runtime-Nonce': nonce } });
       }).catch(() => ({ ok: false, accepted: false, state: 'error', reason: 'authorization_unavailable', detail: 'could not mint a request nonce' }));
     },
     requestStart: function requestStart() {
       if (arguments.length) throw new TypeError('requestStart() takes no arguments');
       return mintNonce().then(nonce => {
         if (!nonce) return { ok: false, accepted: false, state: 'error', reason: 'authorization_unavailable', detail: 'could not mint a request nonce' };
-        return requestJson('/runtime-controller/request-start', { headers: { 'X-Agent-Radio-Runtime-Nonce': nonce } });
+        return requestJson('/runtime-controller/request-start', { intent: 'start', headers: { 'X-Agent-Radio-Runtime-Nonce': nonce } });
       }).catch(() => ({ ok: false, accepted: false, state: 'error', reason: 'authorization_unavailable', detail: 'could not mint a request nonce' }));
     },
   };
