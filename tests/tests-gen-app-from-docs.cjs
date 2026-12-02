@@ -3,21 +3,23 @@
 // transform(docs/index.html), where the transform is tools/gen-app-from-docs.mjs and its sole
 // input is that one file.
 //
-// THIS CHECK IS A NO-OP UNTIL THE FIRST GENERATED PAGE IS COMMITTED.
-//   The committed app/ page is still the hand-maintained one, and it does not carry the
-//   generator's provenance line, so the equality step below prints "no reviewed generated
-//   baseline yet" and passes WITHOUT COMPARING ANYTHING. A green run here proves the
-//   generator runs offline, is deterministic, and that its output satisfies the invariants
-//   asserted here — it does NOT yet prove that the page the relay serves is that output.
-//   That gap closes only when the reviewed page is committed with its provenance line: from
-//   then on the same test compares bytes and fails on any drift. The no-op is loud on
-//   purpose — a silent green would read as protection this test does not yet provide.
+// THE EQUALITY STEP IS LIVE. The first generated page was reviewed and committed as 31f40f5,
+//   carrying the generator's provenance line, so this test now compares bytes and fails on any
+//   drift: app/agent-radio-v11.2.html cannot differ from transform(docs/index.html) without a
+//   red suite.
+//
+//   The no-op branch below is kept deliberately and is still exercised — it covers the case where
+//   the provenance line has left the page. When that happens the test prints "no reviewed
+//   generated baseline yet" and asserts that it did, so the failure mode is a loud statement of
+//   ignorance rather than a green run that reads as protection. A green run here proves the
+//   generator runs offline, is deterministic, satisfies its invariants, AND that the page the
+//   relay serves is its output; before 31f40f5 it proved only the first three.
 //
 // Why the page left SOURCE-ADMISSION.sha256: a hash recorded by a manifest generated from
 // the same working tree the page sits in says nothing about whether the page was generated.
-// Equality with transform(docs/index.html) is the check that can fail; the honest hash does
-// not exist yet, and until this page is the generator's output it is neither admitted nor
-// regenerated — the review that decides the baseline is on the Kanban card, not here.
+// Equality with transform(docs/index.html) is the check that can fail, and it is now the check
+// that guards the page — the byte test says the file cannot differ from its source, where the
+// admitted hash only ever said a human once looked at a byte string and rotted from there.
 //
 // Offline. No server, no network, no dependencies. Run with: node tests/tests-gen-app-from-docs.cjs
 
@@ -144,7 +146,7 @@ function generate(outPath, { cwd = ROOT } = {}) {
   assert.doesNotMatch(audioTag, /crossorigin/, `the relay page must not request CORS (${audioTag})`);
   console.log('PASS playback element does not request CORS');
 
-  // ── Baseline equality (the no-op until a reviewed page is committed) ──────────────────
+  // ── Baseline equality (live since 31f40f5; the no-op covers a page without provenance) ─
   const committed = read(PAGE);
   const isBaseline = committed.includes(MARKER_PREFIX);
   let out = '';

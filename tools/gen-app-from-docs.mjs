@@ -46,11 +46,16 @@
 //      Left in place deliberately: the day the relay serves those files, the page uses them.
 //
 // REVIEW STATE
-//   The generated page is NOT the committed baseline yet. It replaces the relay-served page
-//   with a ~1,090-line newer revision and the CSP decision below, and that is a review with
-//   an owner, not a build step. Until the first generated page is committed as a reviewed
-//   baseline, --check reports a NO-OP (see below) and tests/tests-gen-app-from-docs.cjs says
-//   so in its header, so a green run is not mistaken for protection it does not yet provide.
+//   The generated page IS the committed baseline — landed in 31f40f5, so `--check` now compares
+//   bytes and fails on any drift rather than reporting a no-op. The pre-landing history is kept
+//   below because it explains the rule table: the page replaced the relay-served copy with a
+//   ~1,090-line newer revision and the CSP decision below, which was a review with an owner and
+//   not a build step.
+//
+//   The no-op branch is still in the code on purpose. If the provenance line ever leaves the
+//   page, --check says "no reviewed generated baseline yet" and tests/tests-gen-app-from-docs.cjs
+//   asserts that it does — so the failure mode is a loud statement of ignorance rather than a
+//   green run that reads as protection it is not providing.
 //
 // CSP — RULE ZERO
 //   app/ keeps its own policy. The two policies differ in both directions and neither is a
@@ -63,11 +68,12 @@
 //   a documentation-side CSP edit must be a decision here, not a silent pass-through.
 //   The CSP reconcile is its own reviewed commit; it does not ride in on this generator.
 //
-// WHAT HAPPENS WHEN THE GENERATED PAGE FIRST BECOMES THE BASELINE — both former blockers were
-// resolved on 2026-12-01, and the suite was rehearsed with the generated page in place: 15/15
-// pass. Read the two entries to see what changed, because on a PRE-baseline tree (app/ still
-// the hand-maintained page) the same two suites fail by construction, and that red run is the
-// expected reading, not a regression:
+// WHAT HAPPENED WHEN THE GENERATED PAGE BECAME THE BASELINE — both former blockers were
+// resolved on 2026-12-01 and the suite was rehearsed with the generated page in place: 15/15
+// pass. That rehearsal mattered, because on the PRE-baseline tree (app/ still the hand-maintained
+// page) the same two suites failed by construction, and that red run was the expected reading,
+// not a regression. The baseline landed in 31f40f5, so "pre-baseline" is now history and not a
+// state this tree can be in. The two entries, for the record:
 //   tests/tests-static-build.cjs       now passes on the generated page. Its seam table
 //       (tools/static-seams.mjs) was re-derived: the favicon seam is the whole STATIC_FAVICONS
 //       block docs/ now ships (same relay `${RELAY}/favicon/:id` result, 20 lines instead of a
@@ -85,7 +91,7 @@
 //   node tools/gen-app-from-docs.mjs                 # write app/agent-radio-v11.2.html
 //   node tools/gen-app-from-docs.mjs --out /tmp/x.html
 //   node tools/gen-app-from-docs.mjs --out -         # stdout
-//   node tools/gen-app-from-docs.mjs --check         # compare; no-op until a baseline exists
+//   node tools/gen-app-from-docs.mjs --check         # compare against the committed baseline
 //   node tools/gen-app-from-docs.mjs --list          # print the rule table
 //
 // No dependencies. Node 18+.
@@ -438,8 +444,8 @@ if (isMain) {
     }
     const baseline = fs.readFileSync(baselinePath, 'utf8');
     if (!baseline.includes(MARKER_PREFIX)) {
-      console.log(`${rel}: no reviewed generated baseline yet (the committed page is the hand-maintained one).`);
-      console.log('   This byte-equality check is a NO-OP until the first generated page is reviewed and committed.');
+      console.log(`${rel}: the committed page carries no generator provenance line, so it is not a generated baseline.`);
+      console.log('   Equality cannot be checked against it — this run is a NO-OP by design, and says so rather than passing quietly.');
       console.log(`   Generated now: ${Buffer.byteLength(result.html)} bytes from ${SOURCE_REL} sha256 ${result.sourceDigest.slice(0, 16)}…`);
       console.log(`   Committed now: ${Buffer.byteLength(baseline)} bytes.`);
       process.exit(0);

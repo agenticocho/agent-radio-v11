@@ -92,7 +92,7 @@ aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements
 f2276758a5e5ca0b24caf452027fedb1d3f517752760b1019cd359e09a3b987a  ./run.sh
 c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-admission-manifest.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
-cef05429cce65bbf40c08d7099dd40419259c51c971c62cfaafe6dc39e771f76  ./tests/tests-gen-app-from-docs.cjs
+208c172f2ee7be066c028d6912378d087040a899d563066526fb71a0b334bf5c  ./tests/tests-gen-app-from-docs.cjs
 be2d4776044d14d1da6bcce8aea0092286898bf67f8b6ff65232da1fdd0e6325  ./tests/tests-hosted-copy.cjs
 20965e8190ba96e4260a6b75d12fcfedf0f33a0e04c1dc48110292b64dde63b0  ./tests/tests-install-agent.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
@@ -115,7 +115,7 @@ e3ad5714f5a71304e55ba3cd1ea63c4d6662c54a31153b296bea2d05bdbde2d1  ./tools/build-
 63be39d46eada5e27c1b0bacd2ebf91e1acc673b411d13767859bb40bea632f9  ./tools/drive-brave.py
 b3f43dbba6df037f41ad5c7d9356c7f4d031b81459bc71fb8f85f86d4fd9d88e  ./tools/fetch-art-origins.mjs
 0d7987a851c9a35d79f1271a1864573330ae843fca662d2c09ef7c6e5c9e8a09  ./tools/fetch-now-playing.mjs
-0c7fb6bc2b34a074dacdda511afec8f1b3a8254c48776e386d9b3c86c348120f  ./tools/gen-app-from-docs.mjs
+4c7d2c737c1181c791428038511fe47ef6548853c9042f9fe9d6cee06799d015  ./tools/gen-app-from-docs.mjs
 9ec861296695d82479f10196052007e10f4a456dad3a9b67754e1d9f29f91b06  ./tools/link-out.mjs
 a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native-card.mjs
 7a7783fb1539ee70f57d79ebccea22b9e47b7c1db163681e99a0c607e8c76e69  ./tools/probe-streams.mjs
