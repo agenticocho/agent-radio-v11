@@ -1907,6 +1907,93 @@ html, body{ overflow-x: hidden !important; max-width: 100% !important; }
 <script src="/agent-radio-llm-bridge.js"></script>
 <script src="/agent-radio-narration-telemetry.js"></script>
 <script src="/agent-radio-narration-output-guard.js"></script>
+<script>
+/* ── narration subject v1 — begin ────────────────────────────────────────────
+   What a station is announcing, and whether it announced a track at all.
+
+   The relay reports the ICY slot verbatim and sets isMusic:true whenever that
+   slot is non-empty. Measured on rb-hu-962cc6df-0601-11e8-ae97-52543be04c81
+   (Dance Wave!):
+     {"strategy":"icy","artist":null,
+      "title":"Tracklist: https://dancewave.online/","isMusic":true}
+
+   isMusic is a statement about the slot, not about its content: a standing
+   promo line and a URL arrive classified as music. The flag is emitted by the
+   relay's parser, which is frozen and not ours to change, so the classification
+   is made here, once — a title carrying a URL, a bare host name, or a promo
+   lead ("Tracklist:", "Listen live", "Follow us") is not a track title.
+   Anything downstream that trusts isMusic alone will talk about a URL as a
+   track, so narration, the now-playing line and every track lookup read the
+   verdict from this object rather than re-deriving it.
+*/
+window.AgentRadioNarrationSubject = (function(){
+  'use strict';
+  var PROMO_LEAD = /^(?:(?:tracklist|playlist|now playing|now on air|on air now|listen live|listen now|listen again|more info|website|visit us|follow us|advert(?:isement|ising)?|commercial|promo(?:tion)?|sponsor(?:ed)?|studio line|request line|call us|text us|whatsapp|subscribe)\s*(?:[:|\-–—·]|$)|follow us on\b|download (?:our|the) app\b)/i;
+  var URL_LIKE = /(?:https?:\/\/|\bwww\.[a-z0-9-]+\.)/i;
+  var BARE_HOST = /^[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.[a-z]{2,24}(?:[\/:?#][^\s]*)?$/i;
+
+  function asText(value){ return String(value == null ? '' : value).trim(); }
+
+  function isPromoTitle(value){
+    var s = asText(value);
+    if (!s) return false;
+    if (URL_LIKE.test(s)) return true;
+    if (BARE_HOST.test(s)) return true;
+    return PROMO_LEAD.test(s);
+  }
+
+  function norm(s){
+    return asText(s).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+  }
+
+  // A placeholder where an artist should be — "ON AIR", "Now playing", a hostname
+  // from an ad block ("humana.com", measured on rb-de-78012206) — is not an
+  // artist, so the pair around it is not a track.
+  var PLACEHOLDER_ARTIST = /^(?:on[\s-]*air|now playing|unknown artist|no artist|not available|n\/a|unknown)$/i;
+  function isPromoArtist(value){
+    var s = asText(value);
+    if (!s) return false;
+    return PROMO_LEAD.test(s) || URL_LIKE.test(s) || BARE_HOST.test(s) || PLACEHOLDER_ARTIST.test(s);
+  }
+
+  function trackKey(np){
+    if (!np) return null;
+    if (isPromoTitle(np.title) || isPromoTitle(np.work)) return null;
+    if (isPromoArtist(np.artist)) return null;
+    if (np.show && np.title) return 'S|'+norm(np.show)+'|'+norm(np.title)+'|'+norm(np.artist||'');
+    if (np.composer && np.work) return 'C|'+norm(np.composer)+'|'+norm(np.work);
+    if (np.artist && np.title) return 'T|'+norm(np.artist)+'|'+norm(np.title);
+    return null;
+  }
+
+  function isIdentified(np){
+    if (!np || np.isMusic === false) return false;
+    if (isPromoTitle(np.title) || isPromoTitle(np.work)) return false;
+    if (isPromoArtist(np.artist)) return false;
+    return !!((np.composer && np.work) || (np.artist && np.title) || (np.show && np.title));
+  }
+
+  function stationKey(station){
+    return station && station.id ? 'ST|' + station.id : null;
+  }
+
+  // The subject of a narration: the identified track, or the station itself.
+  // A station with no track is never "nothing to say" — it still has a name.
+  function subject(np, station){
+    var name = (station && station.name) || null;
+    if (isIdentified(np)){
+      return { kind:'track', key:trackKey(np), artist:(np.artist || np.composer || null),
+               track:(np.title || np.work || null), station:name, promoTitle:false };
+    }
+    return { kind:'station', key:stationKey(station), artist:null, track:null,
+             station:name, promoTitle:isPromoTitle(np && np.title) };
+  }
+
+  return { schemaVersion:1, isPromoTitle:isPromoTitle, isPromoArtist:isPromoArtist, isIdentified:isIdentified,
+           trackKey:trackKey, stationKey:stationKey, subject:subject };
+})();
+/* ── narration subject v1 — end ─────────────────────────────────────────────── */
+</script>
 <!-- analysis stack: the deck renders what these compute. Only provenance was
      shipped before, so AgentRadioAnalysis was undefined and every panel sat at
      "gathering" forever. Order matters: engine first, provenance last. -->
@@ -2753,6 +2840,7 @@ function renderDiag(){
     <div><b>Popularity</b> ${s.popularity!=null?s.popularity:'—'}</div>
     <div><b>Location</b> ${precisionLabel(s)}</div>
     <div><b>Track source</b> <span class="src">${src}</span></div>
+    <div><b>Narration</b> <span class="src">${(s._np && window.AgentRadioNarrationSubject && window.AgentRadioNarrationSubject.isIdentified(s._np)) ? 'track' : (s._np && s._np.title ? 'station name (promo line in the ICY slot is not a track)' : 'station name (no track announced)')}</span></div>
     <div><b>Track art</b> <span class="src">${s._trackArt||'station'}</span></div>
     <div><b>Detail link</b> <span class="src">${detailLabel(s)}</span></div>`;
 }
@@ -3034,13 +3122,21 @@ const TA = (() => {
   const norm = s => (s||'').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
   const https = u => u ? u.replace(/^http:\/\//,'https://') : u;
   const lucene = s => (s||'').replace(/[+\-&|!(){}\[\]^"~*?:\\/]/g,' ').replace(/\s+/g,' ').trim();
-  const trackKey = np => {
+  // v23: track identity is decided once, by the narration-subject module, so the
+  // now-playing line, artwork/detail lookups and narration all agree that a
+  // "Tracklist: https://…" promo is not a track (see that module's header for
+  // the measured record). Falling back to the inline rule only keeps a missing
+  // script from blanking the page; it is not a second opinion on the data.
+  const NS = (typeof window!=='undefined' && window.AgentRadioNarrationSubject) || null;
+  const isPromoTitle = t => !!(NS && NS.isPromoTitle(t));
+  const isPromoArtist = t => !!(NS && NS.isPromoArtist(t));
+  const trackKey = np => NS ? NS.trackKey(np) : (() => {
     if (np && np.show && np.title) return 'S|'+norm(np.show)+'|'+norm(np.title)+'|'+norm(np.artist||'');
     if (np && np.composer && np.work) return 'C|'+norm(np.composer)+'|'+norm(np.work);
     if (np && np.artist && np.title) return 'T|'+norm(np.artist)+'|'+norm(np.title);
     return null;
-  };
-  const isIdentified = np => !!(np && np.isMusic !== false && ((np.composer && np.work) || (np.artist && np.title) || (np.show && np.title)));
+  })();
+  const isIdentified = np => NS ? NS.isIdentified(np) : !!(np && np.isMusic !== false && ((np.composer && np.work) || (np.artist && np.title) || (np.show && np.title)));
 
   // serialized, rate-limited outbound queue (one request at a time, min interval)
   function schedule(job){ return new Promise(resolve => { queue.push({job, resolve}); pump(); }); }
@@ -3262,7 +3358,7 @@ const TA = (() => {
   }
   function clearActive(){ gen++; }                   // discard pending resolves (station switch / no track)
 
-  return { resolve, resolveDetail, detailCandidates, clearActive, trackKey, isIdentified, genericFor,
+  return { resolve, resolveDetail, detailCandidates, clearActive, trackKey, isIdentified, isPromoTitle, isPromoArtist, genericFor,
     reset(){ cache.clear(); inflight.clear(); detailCache.clear(); detailInflight.clear(); queue=[]; busy=false; reqCount=0; mbReqCount=0; wdReqCount=0; gen=0; },
     get cache(){return cache;}, get inflight(){return inflight;},
     get detailCache(){return detailCache;}, get detailInflight(){return detailInflight;},
@@ -3726,10 +3822,14 @@ function applyMetadataInner(s,np){
   let src='catalog';
   if (np.strategy==='icy') src='icy'; else if (np.strategy==='json') src='json-adapter';
   if (np.error){ src = np.error.includes('disabled')||np.error.includes('unavailable') ? 'none' : src; }
-  if (np.show&&np.title) line=`${np.show}: ${np.title}${np.artist?(', '+np.artist):''}`;
-  else if (np.composer){ line=`${np.composer}: ${np.work||''}${np.movement?' — '+np.movement:''}`.trim(); if(np.conductor)line+=' · '+np.conductor; src= src==='catalog'?'icy':src; }
-  else if (np.artist&&np.title) line=`${np.artist} — ${np.title}`;
-  else if (np.title) line=np.title;
+  // v23: a promo line or a URL in the ICY slot is not a track title, so it never
+  // becomes the now-playing line — the honest line there is "live broadcast".
+  const promoTitle = TA.isPromoTitle(np.title) || TA.isPromoTitle(np.work);
+  const promoArtist = TA.isPromoArtist(np.artist);
+  if (!promoTitle && np.show&&np.title) line=`${np.show}: ${np.title}${np.artist?(', '+np.artist):''}`;
+  else if (!promoTitle && np.composer){ line=`${np.composer}: ${np.work||''}${np.movement?' — '+np.movement:''}`.trim(); if(np.conductor)line+=' · '+np.conductor; src= src==='catalog'?'icy':src; }
+  else if (!promoTitle && !promoArtist && np.artist&&np.title) line=`${np.artist} — ${np.title}`;
+  else if (!promoTitle && np.title) line=np.title;
   s._metaSource=src;
   $('#trackText').textContent=line;$('#sideTrack').textContent=line;$('#nowTrack').textContent=line;
   // ── OS media integration ─────────────────────────────────────────────────
@@ -5405,16 +5505,53 @@ function ntCloseRun(run,outcome,data){
   if(_activeNarrationTelemetryRun===id) _activeNarrationTelemetryRun=null;
 }
 
-function narrationTrackKey(){
-  return current && current._np ? TA.trackKey(current._np) : null;
+// v23: the subject of a narration is the identified track, or — when the stream
+// announces no track at all — the station itself. Every gate below keys off the
+// subject, so a station with no track metadata narrates its own name once
+// instead of staying silent: "You're listening to Dance Wave" is a sentence,
+// while silence is indistinguishable from a broken button.
+function narrationSubjectFor(np, s){
+  const module = (typeof window!=='undefined' && window.AgentRadioNarrationSubject) || null;
+  if (module) return module.subject(np||null, s||null);
+  return { kind:'station', key:(s&&s.id?'ST|'+s.id:null), artist:null, track:null,
+           station:(s&&s.name)||null, promoTitle:false };
+}
+function narrationSubjectKey(){
+  return current ? narrationSubjectFor(current._np||null, current).key : null;
 }
 
-function narrationContextIsCurrent(epoch, stationId, trackKey, run){
+// The fact line a narration is built from. Derived from the resolved metadata,
+// never from the on-screen track text: the display line is a UI string, and a
+// narration must be able to state exactly what it was given and nothing else.
+function narrationNowPlayingLine(np, subject){
+  if(!subject || subject.kind !== 'track') return '';
+  if(np && np.show && np.title) return np.artist ? `${np.show}: ${np.title}, ${np.artist}` : `${np.show}: ${np.title}`;
+  if(np && np.composer) return `${np.composer}: ${np.work||''}`.trim();
+  if(subject.artist && subject.track) return `${subject.artist} — ${subject.track}`;
+  return subject.track || '';
+}
+
+// Station facts the catalogue actually carries, for narration that has no track
+// to talk about. Nothing inferred, nothing padded: if a station has no region or
+// no bitrate, the line simply does not claim one.
+function stationFactsFor(s){
+  if(!s) return 'none';
+  const bits=[];
+  if(s.country) bits.push('country '+s.country);
+  if(s.region) bits.push('region '+s.region);
+  if(Array.isArray(s.languages)&&s.languages.length) bits.push('languages '+s.languages.join(', '));
+  const stream=[s.codec, s.bitrate? s.bitrate+' kbps':''].filter(Boolean).join(' ');
+  if(stream) bits.push('stream '+stream);
+  if(s.genreRaw) bits.push('style words from its own listing: '+String(s.genreRaw).toLowerCase());
+  return bits.length? bits.join('; ') : 'the station name only';
+}
+
+function narrationContextIsCurrent(epoch, stationId, subjectKey, run){
   return run === _narrationRun
     && epoch === _stationEpoch
     && !!current
     && current.id === stationId
-    && narrationTrackKey() === trackKey;
+    && narrationSubjectKey() === subjectKey;
 }
 
 function a52r5WordCount(value){
@@ -5486,12 +5623,16 @@ async function doNarrate(auto){
   if(run !== _narrationRun || epoch !== _stationEpoch || !current || current.id !== stationId){ ntCloseRun(run,'cancelled',{cancelReason:'context_changed_after_probe'}); return; }
   if(!online){ ntCloseRun(run,'failed',{errorClass:'llm_offline'}); if(!auto) showAiInline('Local AI not running — start llama-server (port 8081) to enable narration.'); return; }
   const npSnapshot = current._np || null;
-  const trackKey = npSnapshot ? TA.trackKey(npSnapshot) : null;
-  const expectedSnapshot = expectedFactsFor(npSnapshot);
-  const line = expectedSnapshot.artist && expectedSnapshot.track
-    ? `${expectedSnapshot.artist} — ${expectedSnapshot.track}`
-    : ($('#trackText')&&$('#trackText').textContent||'').trim();
-  const st = current.name||'this station', genre = current.genre||'';
+  // v23: what this narration is about. A track when the stream announced one,
+  // the station otherwise — never the raw ICY slot, which can hold a promo line
+  // or a URL ("Tracklist: https://…"), and which is never fed to the model as a
+  // track title.
+  const subject = narrationSubjectFor(npSnapshot, current);
+  const trackKey = subject.key;
+  const stationOnly = subject.kind !== 'track';
+  const expectedSnapshot = { artist: subject.artist || null, track: subject.track || null };
+  const line = stationOnly ? '' : narrationNowPlayingLine(npSnapshot, subject);
+  const st = subject.station || current.name || 'this station', genre = current.genre||'';
   const baseTone = toneFor(genre);
   const personaKey = currentPersonaKey();
   const persona = PERSONAS[personaKey];
@@ -5507,11 +5648,11 @@ async function doNarrate(auto){
   ntMark(telemetryRunId,'contextSnapshot',{stationId:stationId,trackKey:trackKey||'',persona:personaKey,voiceKey:speakerKey});
   // Feature 2: cross-track callback context (session-based, capped by history)
   const curKey = trackKey;
-  const callback = recentCallbackContext(curKey);
+  const callback = stationOnly ? '' : recentCallbackContext(curKey);
   // Feature 7: adaptive length — briefer right at a track transition
   const lenHint = narrationLengthHint();
   const grounding = groundingFactsFor(current);
-  const meta = `Station: ${st}\nGenre (internal tag: informs your tone only, never say this label aloud): ${genre||'unknown'}\nNow playing: ${line||'live broadcast (no track metadata available)'}`
+  const meta = `Station: ${st}\nGenre (internal tag: informs your tone only, never say this label aloud): ${genre||'unknown'}\nStation facts, true and complete (use only these): ${stationFactsFor(current)}${stationOnly ? `\nNow playing: nothing is announced for this stream — no artist and no track title. Do not name or guess a track or an artist, and do not say that information is missing; describe the sound this station plays.` : `\nNow playing: ${line||'live broadcast (no track metadata available)'}`}`
     + (grounding ? `\n${grounding}` : '')
     + (enrichment ? `\nBackground (from Wikipedia, optional — use only if it fits naturally): ${enrichment}` : '')
     + (callback ? `\n${callback}` : '');
@@ -5528,10 +5669,22 @@ async function doNarrate(auto){
   const _expected = expectedSnapshot;
   const firstPersonActive = _firstPersonMode && !!_expected.artist;
   ntMark(telemetryRunId,'firstPersonEligibility',{firstPersonActive:firstPersonActive,identitySource:npSnapshot&&npSnapshot.artist?'artist':npSnapshot&&npSnapshot.composer?'composer':'none'});
-  const sys = firstPersonActive
+  // v23: a station that announces no track still gets narrated. The page owns
+  // the station-name sentence (composed below, after generation); the model
+  // writes one descriptive sentence about the sound. Splitting it this way is
+  // deliberate: the bridge's repeated-word guard truncates at the first repeat
+  // of any non-stopword within 14 words, and a two-sentence answer that says
+  // "Dance Wave! … dance station" trips it — measured twice on Dance Wave!,
+  // 13 and 11 words returned where the model had produced 66 tokens. One
+  // descriptive sentence does not carry the station name, so it does not trip.
+  const sys = stationOnly
+    ? `You are the on-air host for Agent Radio. A listener has just tuned in to this station, which announces no track at all. Write ONE complete sentence, fifteen to twenty words long, describing the sound of the music this station plays right now — its rhythm, its texture, the mood of the room. Never name the station and never name its country: the host's own sentence already does that. Never name or guess a track, an artist, an album, or a year, and never say that any of that is missing or unavailable — do not mention metadata, playlists, track lists, or information at all. Use only the station facts given.${(typeof currentPersonaKey==='function'&&currentPersonaKey()==='shockjock')?'':' Speak in a '+tone.tone+' tone.'}${personaLine} Never a generic verdict that would fit any station. Never use the word absolutely. Do not lean on completely, incredibly, profoundly, truly, utterly, or genuinely.${lenHint.note ? (' '+lenHint.note) : ''}${lingoLine} No questions, no offers of help, no sign-off, no chat-style framing — just the one sentence, in character as the on-air host.`
+    : firstPersonActive
     ? `You are voicing Agent Radio, but for this segment you speak AS the artist/composer of the piece now playing. Your name, as the artist, is exactly "${_expected.artist}" — this is YOUR name, never confuse it with the piece's title, and you must never introduce, greet as, or refer to yourself using ANY other name, alias, nickname, or stage persona under any circumstance.${_expected.track ? ` The piece itself is called "${_expected.track}" — that is the WORK you made, not your own name; never introduce yourself using the track title.` : ''} Introduce and describe your OWN work in first person ("I wrote this...", "This piece of mine..."). Speak in a ${tone.tone} tone.${personaLine} Write ${lenHint.sentences} short spoken sentences.${lenHint.note ? (' '+lenHint.note) : ''} Use ONLY the facts provided about yourself and this piece — never invent biographical details, quotes, dates, or backstory beyond what is explicitly given. CRITICAL: Do not invent ANY specific biographical detail not explicitly given — this includes not just concrete anecdotes/incidents (a specific occasion, health issue, argument, place) but also invented relationships or people (a spouse, family member, collaborator, phone call, conversation with someone), invented timeframes ("after twelve years," "since 2005"), invented creative process claims (what inspired it, how long it took, what it riffs on or responds to), and invented references to other artists, other songs, or real-world events — none of these may be stated unless the detail is explicitly given to you above. You may speak generally about feeling, craft, or intention using YOUR OWN WORDS each time — vary your phrasing across tracks rather than repeating the same stock expression (e.g. do not default to "I wanted this to feel raw" or "this one means a lot to me" as a fallback every time); there are many honest ways to describe feeling, craft, or intention without inventing a concrete story, person, timeframe, or process detail to justify it. If you don't have a specific detail about yourself or the work, speak generally rather than inventing it, and keep that general language fresh rather than reused. Stay fully in character as the artist for the whole response; do not break character to speak as a third-party host.${lingoLine}`
     : `You are a radio host for Agent Radio.${(typeof currentPersonaKey==='function'&&currentPersonaKey()==='shockjock')?'':' Speak in a '+tone.tone+' tone.'}${personaLine} Write exactly two complete spoken sentences, each one roughly fifteen to twenty words long. Name the artist exactly as written above in the first sentence, and name the track title exactly as written above once. Aim your verdict at how the music sounds — the instrument, the playing, the tempo, the texture, the era. Never mock or question the wording of the title itself; the title is metadata, not a claim anyone made. Never a generic judgement that would fit any track. Never use the word absolutely. Do not lean on completely, incredibly, profoundly, truly, utterly, or genuinely. ${(typeof arExampleBlockForRender==='function')?arExampleBlockForRender():''}${lenHint.note ? (' '+lenHint.note) : ''} Use ONLY the facts provided — never invent song titles, artists, years, or chart facts that are not given. If no track metadata is provided, talk about the station and its genre only.${lingoLine} Always speak as the on-air host addressing listeners — never break character into a conversational assistant tone (no "let me know if you have questions," no "happy listening," no chat-style sign-offs).`;
-  const a52r3BoundedNarrationSystem = sys + '\n\nOUTPUT LENGTH: Exactly two complete sentences, each roughly fifteen to twenty words, like the example above. Never more than 50 words in total. Preserve the selected on-air persona.';
+  const a52r3BoundedNarrationSystem = sys + (stationOnly
+    ? '\n\nOUTPUT LENGTH: Exactly one complete sentence, fifteen to twenty words, ending with a full stop. Never more than 25 words in total. Preserve the selected on-air persona.'
+    : '\n\nOUTPUT LENGTH: Exactly two complete sentences, each roughly fifteen to twenty words, like the example above. Never more than 50 words in total. Preserve the selected on-air persona.');
   const btn=$('#narrateNow'); _narrating=true; setAiBadge('busy');
   if(btn){ btn.classList.add('busy'); btn.textContent='■ Stop'; }
   if(!auto) showAiInline('<span class="spin"></span> Narrating…');
@@ -5553,6 +5706,18 @@ async function doNarrate(auto){
   }
   setAiBadge('connected');
   text=(text||'').trim();
+  // v23: the page owns the station-name sentence when the stream announced no
+  // track. It is composed here rather than asked of the model because (a) the
+  // button's promise — narration on every station — must not depend on a 4B
+  // model remembering to name the station, and (b) the bridge's repeated-word
+  // guard truncates at the first repeat of a non-stopword within 14 words, so a
+  // model sentence naming "Dance Wave!" and then "dance" came back as 13 and 11
+  // words against a 66-token generation. The model describes the sound; the page
+  // states the name, once, before it.
+  // "Dance Wave!" already ends in punctuation and "87.8\tMix FM" carries a tab in
+  // the catalogue — the opener is spoken, so collapse whitespace and drop the
+  // trailing punctuation instead of doubling it.
+  if(stationOnly && text){ const stationName=String(st).replace(/\s+/g,' ').replace(/[\s.!?,;:…-]+$/,'').trim(); text=`You're listening to ${stationName}. ${text}`; }
   const outputGuard=window.AgentRadioNarrationOutputGuard;
   const outputVerdict=outputGuard&&outputGuard.detect?outputGuard.detect(text):{rejected:false,rule:null};
   const metadataContradiction=narrationMetadataContradiction(text,_expected.track);
@@ -5674,7 +5839,7 @@ function autoNarrationItemIsCurrent(item){
     current.id===item.stationId &&
     _stationEpoch===item.epoch &&
     !!current._np &&
-    TA.trackKey(current._np)===item.key
+    narrationSubjectKey()===item.key
   );
 }
 
@@ -5723,9 +5888,11 @@ function maybeAutoNarrate(np, s){
   if(!djEnabled()) return;
   if(!current || current.id!==s.id) return;
   if(_narrating&&_speechOwner==='story') return;
-  if(!TA.isIdentified(np)) return;
-
-  const key=TA.trackKey(np);
+  // v23: no identified track is not "nothing to say" — the station is the
+  // subject and it has a name. Returning here on !isIdentified is what made a
+  // silence that was indistinguishable from a broken button on every stream
+  // that announces no artist or title.
+  const key=narrationSubjectFor(np, s).key;
   if(!key || key===_autoNarrateKey) return;
   if(_autoNarrateActiveKey===key) return;
 

@@ -23,25 +23,27 @@
 // WHAT THIS FILE DELIBERATELY DOES NOT DO
 //   It does not "keep" any line from the old app/ page. app-only behaviour is preserved in
 //   this direction only where docs/ already carries the same code path (the relay branches
-//   behind STATIC_FAVICONS / STATIC_STREAMS / probeLocalRelay). Everything else that existed
-//   only in app/ is deleted by this direction, and the deletions are listed below with the
-//   reason, because a keep-list would make the output a function of two inputs.
+//   behind STATIC_FAVICONS / STATIC_STREAMS / probeLocalRelay), or where the behaviour was
+//   moved into docs/ itself rather than copied from the output. Everything else that existed
+//   only in app/ is deleted by this direction; the review that lands the baseline carries the
+//   line-by-line ledger, because a keep-list would make the output a function of two inputs.
 //
-// DELETED BY THIS DIRECTION (app/ had it, docs/ does not) — each needs an owner's decision
-//   1. Narration subject v1 (the inline `window.AgentRadioNarrationSubject` module and its
-//      consumers: the promo-title/promo-artist gates in applyMetadataInner and the
-//      "Narration" row in the inspector). Landed in app/ on 2026-11-29; docs/ never received
-//      it. Generating app/ from docs/ therefore drops it. To keep the behaviour, land it in
-//      docs/index.html first and regenerate — not here.
-//   2. Station-only narration (v23): narrationSubjectFor / narrationSubjectKey /
-//      narrationNowPlayingLine / stationFactsFor, the station-only system prompt, the
-//      page-owned "You're listening to <station>." opener, and the auto-narrate and takedown
-//      gates that keyed off the subject. Same provenance and the same conclusion as (1).
-//   3. The hosted page's four data side-loads (geo.json, art-origins.json, streams.json,
-//      now-playing.json) are NOT deleted: they are kept as written, and under the relay they
-//      404 into their own catch blocks. The relay's /catalog.json already carries resolvedLat,
-//      streamUrl and favicon for every station, so the page degrades to the relay data. Left
-//      in place deliberately: the day the relay serves those files, the page starts using them.
+// PORTED INTO THE SOURCE — these used to be deleted by this direction, and no longer are
+//   1. Narration subject v1 and station-only narration (v23): the inline
+//      `window.AgentRadioNarrationSubject` module, its helpers (narrationSubjectFor /
+//      narrationSubjectKey / narrationNowPlayingLine / stationFactsFor), the station-only
+//      system prompt, the page-owned "You're listening to <station>." opener, the
+//      promo-title/promo-artist gates in applyMetadataInner, the "Narration" row in the
+//      inspector, and the auto-narrate gate that decides "track or only a station".
+//      Landed in app/ on 2026-11-29 and never reached docs/. Ported into docs/index.html on
+//      review, so the behaviour survives by being part of the source of truth and this
+//      generator still needs no rule for it. A rule that copied the block across would make
+//      app/ a merge of two inputs again and the byte-equality test would prove nothing.
+//   2. NOT deleted: the hosted page's four data side-loads (geo.json, art-origins.json,
+//      streams.json, now-playing.json) are kept as written, and under the relay they 404
+//      into their own catch blocks. The relay's /catalog.json already carries resolvedLat,
+//      streamUrl and favicon for every station, so the page degrades to the relay data.
+//      Left in place deliberately: the day the relay serves those files, the page uses them.
 //
 // REVIEW STATE
 //   The generated page is NOT the committed baseline yet. It replaces the relay-served page
@@ -61,18 +63,19 @@
 //   a documentation-side CSP edit must be a decision here, not a silent pass-through.
 //   The CSP reconcile is its own reviewed commit; it does not ride in on this generator.
 //
-// WHAT BREAKS WHEN THE GENERATED PAGE FIRST BECOMES THE BASELINE — three suites, each for a
+// WHAT BREAKS WHEN THE GENERATED PAGE FIRST BECOMES THE BASELINE — two suites, each for a
 // reason worth reading before approving the commit:
-//   tests/tests-narration-subject.cjs  FAILS. It loads the page's inline block and requires
-//       window.AgentRadioNarrationSubject. Deletion 1 above. The test is the honest alarm.
 //   tests/tests-static-build.cjs       FAILS. Its seam table (tools/static-seams.mjs) describes
-//       the hand-maintained page; the generated one no longer has those seams. Either re-derive
-//       the table from the generated page, or accept that docs/ is now the only static artefact
-//       and retire the relay→dist build — a decision this card does not make.
+//       the hand-maintained page; the generated one no longer has those seams ("favicon:
+//       bundled art or the origin URL" matches 0 times). Either re-derive the table from the
+//       generated page, or accept that docs/ is now the only static artefact and retire the
+//       relay→dist build — a decision this card does not make.
 //   tests/tests-station-triage.cjs     FAILS. Its sandbox evals the card click handler, which now
 //       calls prewarmAudio(); the harness needs that stub. The page is fine; the test is narrow.
-//   The other twelve suites pass against the generated bytes, including tests-favorites-order and
-//   tests-hosted-copy (which reads docs/ and only requires docs ≥ app in line count).
+//   The other thirteen suites pass against the generated bytes (rehearsed in a worktree with
+//   the generated page in place), including tests-narration-subject — the subject module is now
+//   part of docs/, so it is emitted rather than deleted — and tests-hosted-copy, which reads
+//   docs/ and only requires docs ≥ app in line count.
 //
 // USAGE
 //   node tools/gen-app-from-docs.mjs                 # write app/agent-radio-v11.2.html
