@@ -372,9 +372,17 @@ const STREAM_UA   = 'AgentRadio/10.0 (stream proxy; local)';
 //
 // Keyed on the upstream HOST, not on station id: ids come from third-party catalogues and
 // are not stable, while the host is the party whose terms apply.
-const LINK_OUT_HOSTS = Object.freeze([
-  { match: /(^|\.)somafm\.com$/i, service: 'SomaFM', url: 'https://somafm.com/' },
-]);
+// VACATED 2026-12-01 by owner decision (Mike Bird): SomaFM plays inside Agent Radio, not
+// by opening somafm.com. Recorded so the reasoning is not lost:
+//   - the station gate is a User-Agent check, not a refusal of browsers or players: measured
+//     200 + icy-metaint 45000 for 13 of 13 SomaFM streams with a Chrome UA, and 403 for our
+//     own 'AgentRadio/...' string. tools/station-source.mjs already sends a UA they accept
+//     and reads their published song API for titles.
+//   - the earlier link-out was a ToS judgement, not a technical limit. The owner, who runs
+//     this for himself and sells nothing, has ruled the workaround is the provider's to patch.
+// The mechanism is kept, empty, so a future policy change is a one-line edit and not a
+// rediscovery.
+const LINK_OUT_HOSTS = Object.freeze([]);
 
 function linkOutForStream(streamUrl) {
   let host;
