@@ -502,7 +502,15 @@ function loadCatalog() {
       if (!prev || parseCheckedAt(r.checked_at) >= parseCheckedAt(prev.checked_at)) byUuid.set(r.station_uuid, r);
     } else noUuid.push(r);
   }
-  const deduped = [...byUuid.values(), ...noUuid];
+  // Dedupe keeps one winner per station_uuid, but assembling the result as
+  // [...byUuid.values(), ...noUuid] moved every record WITHOUT a station_uuid - which is every
+  // curated station, since they carry no upstream directory identity - to the end of the served
+  // catalog. An alphabetised genre therefore arrived in the app scrambled: sorted in the file,
+  // unsorted on screen. Restore the order the catalogue file declares.
+  const fileOrder = new Map();
+  records.forEach((r, i) => fileOrder.set(r, i));
+  const deduped = [...byUuid.values(), ...noUuid]
+    .sort((a, b) => (fileOrder.get(a) ?? 0) - (fileOrder.get(b) ?? 0));
   CATALOG_STATS.dropped = dropped;   // A5.3R22
 
   // Merge probe results (v6_probe_results.json) for honest availability flags.

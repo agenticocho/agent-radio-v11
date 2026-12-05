@@ -21,7 +21,7 @@ cbf3906fe8094064517203527c10b961d5dea28c0bf241ffd1068081e201913b  ./app/agent-ra
 cb38e476bb36e5789a4e6d36ba7b6f113ea9faddb68d0908ab2b549c10035526  ./app/agent-radio-native-card-demo.js
 1473dc4f77626b62fa66050713022405296c844a83e477f75431dc31f40231d4  ./app/agent-radio-native-card-engine.source.cjs
 e7cb62e1ffe3bea356fa262fbc8d8c3373699a9e03f59416a8271b2c05e34df0  ./app/agent-radio-native-card-ui.js
-6906baa70aca7ecf9858ef5f7bf10f9147d3f9a8f88d03874c4276871ec1eb54  ./app/agent-radio-relay-v11.2.js
+882463e0c1bb64cf6e2f567cd7c09aafbfa4e1f8f802a8b79ab2bcc38caa207a  ./app/agent-radio-relay-v11.2.js
 35054d8aa4e462cbdc58f9e2fe33a5813f55fab9745a97a8f0b5041c00849c11  ./app/agent-radio-runtime-controller-browser-v1.js
 f8d38ef367fbd10d862888441a0e79fa50c96548a66bee61e57c74e8faea661c  ./app/agent-radio-story-packet-v1.js
 ec42ec25deb348b51c490969b251272542d889815b56bba0621f5086667dbe6e  ./app/agent-radio-taxonomy-v1.js
