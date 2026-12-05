@@ -1819,11 +1819,11 @@ function viewModel(state) {
    <button class="iconbtn" id="next" title="Next favorite station">▶▶</button>
    <button class="iconbtn record" id="record" title="Record the live stream">●</button>
  </div><div class="progress"><span id="progress"></span></div></div>
- <div class="volume"><span id="recTimer" class="rec-timer" hidden></span><span>▥</span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"><button class="iconbtn" id="mute">🔊</button></div>
+ <div class="volume"><span id="recTimer" class="rec-timer" hidden></span><span>▥</span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"><button class="iconbtn" id="mute">🔊</button><button class="iconbtn" id="overlayBtn" title="Overlay: keep this station playing, then pick another">⧉</button></div><div class="volume" id="overlayWrap" hidden><span title="Overlay station">⧉</span><span id="overlayName" class="small"></span><input id="volume2" type="range" min="0" max="1" step=".01" value=".35" title="Overlay volume"><button class="iconbtn" id="overlayStop" title="Stop overlay">×</button></div>
 </footer>
 <div class="resize-handle" id="resizeLeft" title="Drag to resize"></div>
 <div class="resize-handle" id="resizeRight" title="Drag to resize"></div>
-</div><div class="toast" id="toast"></div><audio id="audio" preload="none" crossorigin="anonymous"></audio>
+</div><div class="toast" id="toast"></div><audio id="audio" preload="none" crossorigin="anonymous"></audio><audio id="audio2" preload="none" crossorigin="anonymous"></audio>
 <script>window.AGENT_RADIO_LLM_BASE = "http://127.0.0.1:19081";</script>
 <script src="/hls.min.js"></script>
 <script src="/agent-radio-llm-bridge.js"></script>
@@ -2551,7 +2551,46 @@ initFavoriteReorder();
 let _searchTimer=null;
 $('#search').oninput=()=>{clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>{filterCache.result=null;renderVisible()},160)};
 $('#genre').onchange=$('#country').onchange=()=>{filterCache.result=null;renderVisible()};
-$('#play').onclick=$('#heroPlay').onclick=togglePlay;$('#favHero').onclick=$('#playerHeart').onclick=()=>toggleFav();$('#volume').oninput=e=>setUserVolume(+e.target.value, 0);$('#mute').onclick=()=>{audio.muted=!audio.muted;$('#mute').textContent=audio.muted?'🔇':'🔊'};
+// ── Overlay: a second station at the same time ──────────────────────────────
+// Two <audio> elements are two independent streams and the OS mixes them, which is exactly the
+// trick of running a station in the browser alongside one in the app. The overlay is kept
+// outside everything else on purpose: it has its own volume, because a mix where both sit at
+// the same level is a fight for the same space, and it is invisible to the analyser, the OS
+// media card and the sleep timer, which all stay with the main station.
+const audio2 = $('#audio2');
+let overlayStation = null;
+function overlayActive(){ return !!overlayStation; }
+function overlayRemember(){
+  try{ localStorage.setItem('arOverlayVolume', String($('#volume2').value)); }catch(e){}
+}
+function startOverlay(st){
+  if(!st) return;
+  overlayStation = st;
+  try{
+    audio2.volume = +$('#volume2').value;
+    audio2.src = `${RELAY}/stream/${encodeURIComponent(st.id)}`;
+    audio2.play().catch(function(){});
+  }catch(e){}
+  $('#overlayWrap').hidden = false;
+  $('#overlayName').textContent = st.name;
+}
+function stopOverlay(silent){
+  try{ audio2.pause(); audio2.removeAttribute('src'); }catch(e){}
+  overlayStation = null;
+  $('#overlayWrap').hidden = true;
+  $('#overlayName').textContent = '';
+  if(!silent) toast('Overlay stopped');
+}
+function toggleOverlay(){
+  if(overlayActive()){ stopOverlay(); return; }
+  if(!current){ toast('Pick a station first'); return; }
+  if(current.streamUrl && isHlsUrl(current.streamUrl)){ toast('HLS stations cannot be the overlay'); return; }
+  startOverlay(current);
+  toast(`${current.name} is now the overlay — pick another station for the main player`);
+}
+try{ const v = localStorage.getItem('arOverlayVolume'); if(v !== null) $('#volume2').value = v; }catch(e){}
+
+$('#play').onclick=$('#heroPlay').onclick=togglePlay;$('#favHero').onclick=$('#playerHeart').onclick=()=>toggleFav();$('#volume').oninput=e=>setUserVolume(+e.target.value, 0);$('#mute').onclick=()=>{audio.muted=!audio.muted;$('#mute').textContent=audio.muted?'🔇':'🔊'};$('#overlayBtn').onclick=toggleOverlay;$('#overlayStop').onclick=()=>stopOverlay();$('#volume2').oninput=e=>{try{audio2.volume=+e.target.value;}catch(_){}overlayRemember();};
 // v10 Feature 6: Previous/Next cycle FAVORITES only (wrap; disabled < 2 favorites)
 $('#next').onclick=()=>cycleFav(1); $('#prev').onclick=()=>cycleFav(-1);
 $('#copyNow').onclick=copyNowPlaying; $('#retryNow').onclick=retryNowPlaying;
