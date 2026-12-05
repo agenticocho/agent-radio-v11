@@ -76379,67 +76379,6 @@
   }
  },
  {
-  "id": "ar-nl-ham-pi6nos-repeater-hilversum-01",
-  "station_uuid": null,
-  "name": "PI6NOS Repeater Hilversum",
-  "network": null,
-  "homepage": null,
-  "stream_url": "http://stream.hobbyscoop.nl:80/pi6nos",
-  "stream_url_original": "http://stream.hobbyscoop.nl:80/pi6nos",
-  "favicon": null,
-  "genre": "Amateur Radio",
-  "tags": [
-   "amateur radio",
-   "ham radio",
-   "repeater",
-   "vhf",
-   "uhf"
-  ],
-  "country": "Netherlands",
-  "country_code": "nl",
-  "region": "The Netherlands",
-  "city": null,
-  "latitude": null,
-  "longitude": null,
-  "location_precision": "region",
-  "languages": [],
-  "codec": "MP3",
-  "bitrate_kbps": null,
-  "stream_type": "icecast",
-  "metadata_support": null,
-  "playback_mode": "direct",
-  "cors_status": "unknown",
-  "popularity": 0,
-  "directory_source": "curated",
-  "source_url": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-05T20:17:32Z",
-  "notes": "Live amateur radio repeater. Measured 59.9s at peak -23.5 dBFS with 7 transmission gaps. Repeaters are idle most of the time: a quiet minute means the repeater is working, not that the feed is broken. Host note (stream.hobbyscoop.nl): the mount carries strong audio - verified at peak -13 to -24 dBFS with dozens of transmission gaps - but this host silences connections after a burst of probes from one address, the same behaviour LiveATC shows. If it plays silence, wait rather than conclude the mount is dead; a single listener is well inside its limits.",
-  "measured": {
-   "peak_dbfs": -23.5,
-   "quiet_fraction": 0.93,
-   "gaps": 7,
-   "verified_at": "2026-12-05T20:17:32Z",
-   "seconds": 59.9
-  },
-  "favicon_source": null,
-  "taxonomy": {
-   "genreRaw": "Amateur Radio",
-   "tagsRaw": [
-    "amateur radio",
-    "ham radio",
-    "repeater",
-    "vhf",
-    "uhf"
-   ],
-   "genreParent": "Scanners — Amateur & Repeaters",
-   "stylesCanonical": [
-    "Amateur Radio"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
-  }
- },
- {
   "id": "ar-nl-ham-pi3utr-repeater-01",
   "station_uuid": null,
   "name": "PI3UTR Repeater",
@@ -76480,67 +76419,6 @@
    "peak_dbfs": -17.9,
    "quiet_fraction": 0.9,
    "gaps": 12,
-   "verified_at": "2026-12-05T20:17:32Z",
-   "seconds": 59.9
-  },
-  "favicon_source": null,
-  "taxonomy": {
-   "genreRaw": "Amateur Radio",
-   "tagsRaw": [
-    "amateur radio",
-    "ham radio",
-    "repeater",
-    "vhf",
-    "uhf"
-   ],
-   "genreParent": "Scanners — Amateur & Repeaters",
-   "stylesCanonical": [
-    "Amateur Radio"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
-  }
- },
- {
-  "id": "ar-nl-ham-pi2nos-repeater-01",
-  "station_uuid": null,
-  "name": "PI2NOS Repeater",
-  "network": null,
-  "homepage": null,
-  "stream_url": "http://stream.hobbyscoop.nl:80/pi2nos",
-  "stream_url_original": "http://stream.hobbyscoop.nl:80/pi2nos",
-  "favicon": null,
-  "genre": "Amateur Radio",
-  "tags": [
-   "amateur radio",
-   "ham radio",
-   "repeater",
-   "vhf",
-   "uhf"
-  ],
-  "country": "Netherlands",
-  "country_code": "nl",
-  "region": "The Netherlands",
-  "city": null,
-  "latitude": null,
-  "longitude": null,
-  "location_precision": "region",
-  "languages": [],
-  "codec": "MP3",
-  "bitrate_kbps": null,
-  "stream_type": "icecast",
-  "metadata_support": null,
-  "playback_mode": "direct",
-  "cors_status": "unknown",
-  "popularity": 0,
-  "directory_source": "curated",
-  "source_url": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-05T20:17:32Z",
-  "notes": "Live amateur radio repeater. Measured 59.9s at peak -14.5 dBFS with 43 transmission gaps. Repeaters are idle most of the time: a quiet minute means the repeater is working, not that the feed is broken. Host note (stream.hobbyscoop.nl): the mount carries strong audio - verified at peak -13 to -24 dBFS with dozens of transmission gaps - but this host silences connections after a burst of probes from one address, the same behaviour LiveATC shows. If it plays silence, wait rather than conclude the mount is dead; a single listener is well inside its limits.",
-  "measured": {
-   "peak_dbfs": -14.5,
-   "quiet_fraction": 0.5,
-   "gaps": 43,
    "verified_at": "2026-12-05T20:17:32Z",
    "seconds": 59.9
   },
