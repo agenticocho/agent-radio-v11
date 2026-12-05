@@ -877,7 +877,21 @@ a#nowTrack,#nowTrack{font-size:15px!important;font-weight:700;color:var(--text)!
 .hero #trackText{font-size:20px;font-weight:700;color:var(--text);display:block;margin-top:4px}
 @media(max-width:720px){a#nowTrack,#nowTrack{font-size:13px!important}a#sideTrack,#sideTrack{font-size:16px!important}}
 @media(max-width:1050px){.resize-handle{display:none}}
-.hist-story-text{margin-top:5px;color:#aeb8c2;font:11px/1.4 "EB Garamond",serif;max-width:34ch}.hist-story:disabled{opacity:.28;cursor:not-allowed}</style>
+.hist-story-text{margin-top:5px;color:#aeb8c2;font:11px/1.4 "EB Garamond",serif;max-width:34ch}.hist-story:disabled{opacity:.28;cursor:not-allowed}
+/* The overlay row sits directly under the volume row. The player footer is a three-column grid
+   (.now / .transport / .volume), so a second volume row added as a sibling became a FOURTH cell
+   and auto-placed into row 2 column 1 - the bottom left of the page.
+   Both rows are grids sharing the same column tracks, so the two sliders line up exactly
+   instead of wherever their labels happen to end. */
+.volstack{display:grid;grid-template-columns:auto 110px auto auto;column-gap:8px;row-gap:6px;
+          align-items:center;grid-column:3;justify-self:end}
+.volrow{display:contents}
+.volstack input[type=range]{width:110px;accent-color:var(--accent)}
+.volstack .ovname{max-width:150px;justify-self:end;overflow:hidden;text-overflow:ellipsis;
+                  white-space:nowrap;font-size:11px;opacity:.75}
+#overlayWrap[hidden]{display:none}
+@media(max-width:760px){.volstack .volrow:not(#overlayWrap){display:none}}
+</style>
   <script>
 (function (root, factory) {
   const api = factory();
@@ -1819,7 +1833,7 @@ function viewModel(state) {
    <button class="iconbtn" id="next" title="Next favorite station">▶▶</button>
    <button class="iconbtn record" id="record" title="Record the live stream">●</button>
  </div><div class="progress"><span id="progress"></span></div></div>
- <div class="volume"><span id="recTimer" class="rec-timer" hidden></span><span>▥</span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"><button class="iconbtn" id="mute">🔊</button><button class="iconbtn" id="overlayBtn" title="Overlay: keep this station playing, then pick another">⧉</button></div><div class="volume" id="overlayWrap" hidden><span title="Overlay station">⧉</span><span id="overlayName" class="small"></span><input id="volume2" type="range" min="0" max="1" step=".01" value=".35" title="Overlay volume"><button class="iconbtn" id="overlayStop" title="Stop overlay">×</button></div>
+ <div class="volstack"><div class="volrow"><span><span id="recTimer" class="rec-timer" hidden></span>▥</span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"><button class="iconbtn" id="mute">🔊</button><button class="iconbtn" id="overlayBtn" title="Overlay: keep this station playing, then pick another">⧉</button></div><div class="volrow" id="overlayWrap" hidden><span id="overlayName" class="ovname" title="Overlay station"></span><input id="volume2" type="range" min="0" max="1" step=".01" value=".35" title="Overlay volume"><button class="iconbtn" id="overlayStop" title="Stop overlay">×</button><span></span></div></div>
 </footer>
 <div class="resize-handle" id="resizeLeft" title="Drag to resize"></div>
 <div class="resize-handle" id="resizeRight" title="Drag to resize"></div>
