@@ -152,7 +152,7 @@
     "rey",
     "reyfm"
    ],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [
     "#Original"
    ],
@@ -7781,7 +7781,7 @@
   "taxonomy": {
    "genreRaw": "Other",
    "tagsRaw": [],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-generic",
@@ -11157,7 +11157,7 @@
   "taxonomy": {
    "genreRaw": "Other",
    "tagsRaw": [],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-generic",
@@ -13713,7 +13713,7 @@
     "anonymous",
     "various"
    ],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-generic",
@@ -26045,7 +26045,7 @@
   "taxonomy": {
    "genreRaw": "Other",
    "tagsRaw": [],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-generic",
@@ -26684,7 +26684,7 @@
   "taxonomy": {
    "genreRaw": "Other",
    "tagsRaw": [],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-generic",
@@ -33995,7 +33995,7 @@
    "tagsRaw": [
     "new york city"
    ],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-geographic",
@@ -38926,7 +38926,7 @@
   "taxonomy": {
    "genreRaw": "Other",
    "tagsRaw": [],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-generic",
@@ -46553,7 +46553,7 @@
   "taxonomy": {
    "genreRaw": "Other",
    "tagsRaw": [],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-generic",
@@ -47055,7 +47055,7 @@
   "taxonomy": {
    "genreRaw": "Other",
    "tagsRaw": [],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-generic",
@@ -47252,7 +47252,7 @@
     "lviv",
     "львівська хвиля"
    ],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-geographic",
@@ -53115,7 +53115,7 @@
   "taxonomy": {
    "genreRaw": "Other",
    "tagsRaw": [],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-generic",
@@ -54422,7 +54422,7 @@
   "taxonomy": {
    "genreRaw": "Other",
    "tagsRaw": [],
-   "genreParent": "Other / Unclassified",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-generic",
@@ -73513,7 +73513,7 @@
   "stream_url": "https://ice4.somafm.com/scanner-128-mp3",
   "stream_url_original": "https://api.somafm.com/scanner.pls",
   "favicon": "https://api.somafm.com/logos/120/sf1033120.png?v=1781039188",
-  "genre": "Mixed / Variety",
+  "genre": "Police Scanner",
   "tags": [
    "live",
    "news"
@@ -73542,12 +73542,12 @@
   "notes": "Imported from SomaFM channels.json; direct stream resolved from the channel's own .pls playlist.",
   "favicon_source": "provider",
   "taxonomy": {
-   "genreRaw": "live / news",
+   "genreRaw": "Police Scanner",
    "tagsRaw": [
     "live",
     "news"
    ],
-   "genreParent": "Mixed / Variety",
+   "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Live",
     "News"
