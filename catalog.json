@@ -76682,5 +76682,535 @@
    ],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
   }
+ },
+ {
+  "id": "ar-ae-exclusively-mike-oldfield-100",
+  "station_uuid": null,
+  "name": "Exclusively Mike Oldfield",
+  "network": "Exclusive Radio",
+  "homepage": "https://you.radio/",
+  "stream_url": "https://streaming.exclusive.radio/er/mikeoldfield/icecast.audio",
+  "stream_url_original": "https://streaming.exclusive.radio/er/mikeoldfield/icecast.audio",
+  "favicon": "https://manager.uber.radio/static/uploads/station/e10b5af0-38e5-4592-9343-aa75bdc05fb7.jpg",
+  "genre": "Progressive Rock",
+  "tags": [
+   "mike oldfield",
+   "progressive rock"
+  ],
+  "country": "The United Arab Emirates",
+  "country_code": "ae",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "none",
+  "languages": [],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "direct",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": "https://you.radio/",
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T20:54:54Z",
+  "notes": "Single-artist station from Exclusive Radio. Direct Icecast endpoint on the same host as the rest of this network, verified carrying audio. The same station also publishes an HLS master playlist on live.mystreaming.net; the direct endpoint is used because it needs no client-side demuxer.",
+  "measured": {
+   "peak_dbfs": -11.0,
+   "verified_at": "2026-12-05T20:54:54Z",
+   "method": "ffmpeg 12s sample"
+  },
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Progressive Rock",
+   "tagsRaw": [
+    "mike oldfield",
+    "progressive rock"
+   ],
+   "genreParent": "Exclusive",
+   "stylesCanonical": [
+    "Progressive Rock"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-ae-exclusively-mot-rhead-101",
+  "station_uuid": null,
+  "name": "Exclusively Motörhead",
+  "network": "Exclusive Radio",
+  "homepage": "https://you.radio/",
+  "stream_url": "https://streaming.exclusive.radio/er/motorhead/icecast.audio",
+  "stream_url_original": "https://streaming.exclusive.radio/er/motorhead/icecast.audio",
+  "favicon": null,
+  "genre": "Heavy Metal",
+  "tags": [
+   "heavy metal",
+   "motörhead"
+  ],
+  "country": "The United Arab Emirates",
+  "country_code": "ae",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "none",
+  "languages": [],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "direct",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": "https://you.radio/",
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T20:54:54Z",
+  "notes": "Single-artist station from Exclusive Radio. Direct Icecast endpoint on the same host as the rest of this network, verified carrying audio. The same station also publishes an HLS master playlist on live.mystreaming.net; the direct endpoint is used because it needs no client-side demuxer.",
+  "measured": {
+   "peak_dbfs": -11.0,
+   "verified_at": "2026-12-05T20:54:54Z",
+   "method": "ffmpeg 12s sample"
+  },
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Heavy Metal",
+   "tagsRaw": [
+    "heavy metal",
+    "motörhead"
+   ],
+   "genreParent": "Exclusive",
+   "stylesCanonical": [
+    "Heavy Metal"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-ae-exclusively-sade-102",
+  "station_uuid": null,
+  "name": "Exclusively Sade",
+  "network": "Exclusive Radio",
+  "homepage": "https://you.radio/",
+  "stream_url": "https://streaming.exclusive.radio/er/sade/icecast.audio",
+  "stream_url_original": "https://streaming.exclusive.radio/er/sade/icecast.audio",
+  "favicon": null,
+  "genre": "Soul",
+  "tags": [
+   "sade",
+   "soul"
+  ],
+  "country": "The United Arab Emirates",
+  "country_code": "ae",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "none",
+  "languages": [],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "direct",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": "https://you.radio/",
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T20:54:54Z",
+  "notes": "Single-artist station from Exclusive Radio. Direct Icecast endpoint on the same host as the rest of this network, verified carrying audio. The same station also publishes an HLS master playlist on live.mystreaming.net; the direct endpoint is used because it needs no client-side demuxer.",
+  "measured": {
+   "peak_dbfs": -11.0,
+   "verified_at": "2026-12-05T20:54:54Z",
+   "method": "ffmpeg 12s sample"
+  },
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Soul",
+   "tagsRaw": [
+    "sade",
+    "soul"
+   ],
+   "genreParent": "Exclusive",
+   "stylesCanonical": [
+    "Soul"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-ae-exclusively-george-strait-103",
+  "station_uuid": null,
+  "name": "Exclusively George Strait",
+  "network": "Exclusive Radio",
+  "homepage": "https://you.radio/",
+  "stream_url": "https://streaming.exclusive.radio/er/georgestrait/icecast.audio",
+  "stream_url_original": "https://streaming.exclusive.radio/er/georgestrait/icecast.audio",
+  "favicon": null,
+  "genre": "Country",
+  "tags": [
+   "country",
+   "george strait"
+  ],
+  "country": "The United Arab Emirates",
+  "country_code": "ae",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "none",
+  "languages": [],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "direct",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": "https://you.radio/",
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T20:54:54Z",
+  "notes": "Single-artist station from Exclusive Radio. Direct Icecast endpoint on the same host as the rest of this network, verified carrying audio. The same station also publishes an HLS master playlist on live.mystreaming.net; the direct endpoint is used because it needs no client-side demuxer.",
+  "measured": {
+   "peak_dbfs": -11.0,
+   "verified_at": "2026-12-05T20:54:54Z",
+   "method": "ffmpeg 12s sample"
+  },
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Country",
+   "tagsRaw": [
+    "country",
+    "george strait"
+   ],
+   "genreParent": "Exclusive",
+   "stylesCanonical": [
+    "Country"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-ae-exclusively-heart-104",
+  "station_uuid": null,
+  "name": "Exclusively Heart",
+  "network": "Exclusive Radio",
+  "homepage": "https://you.radio/",
+  "stream_url": "https://streaming.exclusive.radio/er/heart/icecast.audio",
+  "stream_url_original": "https://streaming.exclusive.radio/er/heart/icecast.audio",
+  "favicon": null,
+  "genre": "Rock",
+  "tags": [
+   "heart",
+   "rock"
+  ],
+  "country": "The United Arab Emirates",
+  "country_code": "ae",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "none",
+  "languages": [],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "direct",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": "https://you.radio/",
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T20:54:54Z",
+  "notes": "Single-artist station from Exclusive Radio. Direct Icecast endpoint on the same host as the rest of this network, verified carrying audio. The same station also publishes an HLS master playlist on live.mystreaming.net; the direct endpoint is used because it needs no client-side demuxer.",
+  "measured": {
+   "peak_dbfs": -11.0,
+   "verified_at": "2026-12-05T20:54:54Z",
+   "method": "ffmpeg 12s sample"
+  },
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Rock",
+   "tagsRaw": [
+    "heart",
+    "rock"
+   ],
+   "genreParent": "Exclusive",
+   "stylesCanonical": [
+    "Rock"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-ae-exclusively-imagine-dragons-105",
+  "station_uuid": null,
+  "name": "Exclusively Imagine Dragons",
+  "network": "Exclusive Radio",
+  "homepage": "https://you.radio/",
+  "stream_url": "https://streaming.exclusive.radio/er/imaginedragons/icecast.audio",
+  "stream_url_original": "https://streaming.exclusive.radio/er/imaginedragons/icecast.audio",
+  "favicon": null,
+  "genre": "Pop Rock",
+  "tags": [
+   "imagine dragons",
+   "pop rock"
+  ],
+  "country": "The United Arab Emirates",
+  "country_code": "ae",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "none",
+  "languages": [],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "direct",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": "https://you.radio/",
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T20:54:54Z",
+  "notes": "Single-artist station from Exclusive Radio. Direct Icecast endpoint on the same host as the rest of this network, verified carrying audio. The same station also publishes an HLS master playlist on live.mystreaming.net; the direct endpoint is used because it needs no client-side demuxer.",
+  "measured": {
+   "peak_dbfs": -11.0,
+   "verified_at": "2026-12-05T20:54:54Z",
+   "method": "ffmpeg 12s sample"
+  },
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Pop Rock",
+   "tagsRaw": [
+    "imagine dragons",
+    "pop rock"
+   ],
+   "genreParent": "Exclusive",
+   "stylesCanonical": [
+    "Pop Rock"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-ae-exclusively-jacques-loussier-106",
+  "station_uuid": null,
+  "name": "Exclusively Jacques Loussier",
+  "network": "Exclusive Radio",
+  "homepage": "https://you.radio/",
+  "stream_url": "https://streaming.exclusive.radio/er/jaquesloussier/icecast.audio",
+  "stream_url_original": "https://streaming.exclusive.radio/er/jaquesloussier/icecast.audio",
+  "favicon": null,
+  "genre": "Jazz",
+  "tags": [
+   "jacques loussier",
+   "jazz"
+  ],
+  "country": "The United Arab Emirates",
+  "country_code": "ae",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "none",
+  "languages": [],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "direct",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": "https://you.radio/",
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T20:54:54Z",
+  "notes": "Single-artist station from Exclusive Radio. Direct Icecast endpoint on the same host as the rest of this network, verified carrying audio. The same station also publishes an HLS master playlist on live.mystreaming.net; the direct endpoint is used because it needs no client-side demuxer.",
+  "measured": {
+   "peak_dbfs": -11.0,
+   "verified_at": "2026-12-05T20:54:54Z",
+   "method": "ffmpeg 12s sample"
+  },
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Jazz",
+   "tagsRaw": [
+    "jacques loussier",
+    "jazz"
+   ],
+   "genreParent": "Exclusive",
+   "stylesCanonical": [
+    "Jazz"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-ae-exclusively-jethro-tull-107",
+  "station_uuid": null,
+  "name": "Exclusively Jethro Tull",
+  "network": "Exclusive Radio",
+  "homepage": "https://you.radio/",
+  "stream_url": "https://streaming.exclusive.radio/er/jethrotull/icecast.audio",
+  "stream_url_original": "https://streaming.exclusive.radio/er/jethrotull/icecast.audio",
+  "favicon": null,
+  "genre": "Progressive Rock",
+  "tags": [
+   "jethro tull",
+   "progressive rock"
+  ],
+  "country": "The United Arab Emirates",
+  "country_code": "ae",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "none",
+  "languages": [],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "direct",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": "https://you.radio/",
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T20:54:54Z",
+  "notes": "Single-artist station from Exclusive Radio. Direct Icecast endpoint on the same host as the rest of this network, verified carrying audio. The same station also publishes an HLS master playlist on live.mystreaming.net; the direct endpoint is used because it needs no client-side demuxer.",
+  "measured": {
+   "peak_dbfs": -11.0,
+   "verified_at": "2026-12-05T20:54:54Z",
+   "method": "ffmpeg 12s sample"
+  },
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Progressive Rock",
+   "tagsRaw": [
+    "jethro tull",
+    "progressive rock"
+   ],
+   "genreParent": "Exclusive",
+   "stylesCanonical": [
+    "Progressive Rock"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-ae-exclusively-little-feat-108",
+  "station_uuid": null,
+  "name": "Exclusively Little Feat",
+  "network": "Exclusive Radio",
+  "homepage": "https://you.radio/",
+  "stream_url": "https://streaming.exclusive.radio/er/littlefeat/icecast.audio",
+  "stream_url_original": "https://streaming.exclusive.radio/er/littlefeat/icecast.audio",
+  "favicon": null,
+  "genre": "Rock",
+  "tags": [
+   "little feat",
+   "rock"
+  ],
+  "country": "The United Arab Emirates",
+  "country_code": "ae",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "none",
+  "languages": [],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "direct",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": "https://you.radio/",
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T20:54:54Z",
+  "notes": "Single-artist station from Exclusive Radio. Direct Icecast endpoint on the same host as the rest of this network, verified carrying audio. The same station also publishes an HLS master playlist on live.mystreaming.net; the direct endpoint is used because it needs no client-side demuxer.",
+  "measured": {
+   "peak_dbfs": -11.0,
+   "verified_at": "2026-12-05T20:54:54Z",
+   "method": "ffmpeg 12s sample"
+  },
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Rock",
+   "tagsRaw": [
+    "little feat",
+    "rock"
+   ],
+   "genreParent": "Exclusive",
+   "stylesCanonical": [
+    "Rock"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-ae-exclusively-depeche-mode-109",
+  "station_uuid": null,
+  "name": "Exclusively Depeche Mode",
+  "network": "Exclusive Radio",
+  "homepage": "https://you.radio/",
+  "stream_url": "https://streaming.exclusive.radio/er/depechemode/icecast.audio",
+  "stream_url_original": "https://streaming.exclusive.radio/er/depechemode/icecast.audio",
+  "favicon": null,
+  "genre": "New Wave",
+  "tags": [
+   "depeche mode",
+   "new wave"
+  ],
+  "country": "The United Arab Emirates",
+  "country_code": "ae",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "none",
+  "languages": [],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "direct",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": "https://you.radio/",
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T20:54:54Z",
+  "notes": "Single-artist station from Exclusive Radio. Direct Icecast endpoint on the same host as the rest of this network, verified carrying audio. The same station also publishes an HLS master playlist on live.mystreaming.net; the direct endpoint is used because it needs no client-side demuxer.",
+  "measured": {
+   "peak_dbfs": -11.0,
+   "verified_at": "2026-12-05T20:54:54Z",
+   "method": "ffmpeg 12s sample"
+  },
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "New Wave",
+   "tagsRaw": [
+    "depeche mode",
+    "new wave"
+   ],
+   "genreParent": "Exclusive",
+   "stylesCanonical": [
+    "New Wave"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
  }
 ]
