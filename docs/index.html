@@ -3657,7 +3657,10 @@ async function startMetadataPoll(){
       if (gen !== _pollGen) return;
       if (live) { applyMetadata(s, live); served = true; }
     }
-    if(_nowPlayingIdle){
+    // `&& !served` is load-bearing: without it this block overwrites a live answer with
+    // "no track published" for exactly the stations the live read just succeeded on, because
+    // it was written when this was the FIRST source and nothing could have served.
+    if(_nowPlayingIdle && !served){
       const e = _nowPlaying ? _nowPlaying[s.id] : null;
       if(gen===_pollGen && e && (e.artist||e.title)){
         applyMetadata(s,{artist:e.artist||null,title:e.title||null,strategy:'icy'});
