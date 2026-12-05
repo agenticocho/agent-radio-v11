@@ -1901,7 +1901,7 @@ html, body{ overflow-x: hidden !important; max-width: 100% !important; }
      request, which blocks every station that does not send Access-Control-Allow-Origin
      (Classic Vinyl HD, Christmas Vinyl HD and others). <audio> playback does not need
      CORS - only reading decoded samples does, and this page never does that. -->
-  <audio id="audio" preload="none"></audio>
+  <audio id="audio" preload="none" referrerpolicy="no-referrer"></audio>
 
 <script>window.AGENT_RADIO_LLM_BASE = "http://127.0.0.1:19081";</script>
 <script src="/agent-radio-llm-bridge.js"></script>
