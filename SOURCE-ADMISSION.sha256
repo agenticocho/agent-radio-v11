@@ -25,7 +25,7 @@ e7cb62e1ffe3bea356fa262fbc8d8c3373699a9e03f59416a8271b2c05e34df0  ./app/agent-ra
 35054d8aa4e462cbdc58f9e2fe33a5813f55fab9745a97a8f0b5041c00849c11  ./app/agent-radio-runtime-controller-browser-v1.js
 f8d38ef367fbd10d862888441a0e79fa50c96548a66bee61e57c74e8faea661c  ./app/agent-radio-story-packet-v1.js
 ec42ec25deb348b51c490969b251272542d889815b56bba0621f5086667dbe6e  ./app/agent-radio-taxonomy-v1.js
-4453789dda541db46ec46e7842d21f1f4cd3c9fb16bbea43b49f70b770b8624d  ./app/agent-radio-v11.2.html
+9b302e73250e1926b91fe9a0dbaa607c2223bd26188b28e5535c83619c42314d  ./app/agent-radio-v11.2.html
 b5ef84c2d35e3ab1edf3cceb4063a3cb98a97d860b53004ae88266b90aa3b43b  ./app/centroids.js
 a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6  ./app/leaflet.css
 db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a  ./app/leaflet.js
@@ -59,7 +59,7 @@ a443685112b07213c2feab3ffddaa682edc5b9750a47132059f335a5002d8f67  ./docs/icons/i
 831412e1a255144b6a1c7511a0c6434a17bad5d6c5aa0a025f193631a7cf436b  ./docs/icons/icon-maskable-512.png
 66e8e1837e568eb5503f8d67a9f7f5a20d0ae7e0d747d32dd5984eb00c758e8e  ./docs/index.html
 979a6a5c012db7ff2dda32b05b4596e8801d190d826e28436ac9b6cf86f611fb  ./docs/manifest.webmanifest
-66df07ce7832758d7ef0db01ac4a94c271dda927b032ea6ace36fb3a9310ba39  ./docs/now-playing.json
+5a55ed9fa035e845ac64e14cf80ef1d927a9ca723ab33c37a298a6a59af8e4a2  ./docs/now-playing.json
 ab5597967801b8201b8b818a44016cd75441e61a43c9062ccd00ee00cb8a8b1e  ./docs/streams.json
 7b4ec9b3eaa6ed2918587ff875ecf9eebb1b80685ad81034c1ce6ef4a6742bd2  ./docs/sw.js
 ca3f329e9c20b51f1b81a99d2a76fe5d3fbe61b8bf9cbd2eb6f55d6331fe9cbe  ./docs/vendor/NOTICE.md
