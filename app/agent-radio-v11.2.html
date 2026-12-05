@@ -3048,6 +3048,12 @@ async function retryNowPlaying(){
   const beforeKey = s._lastTrackKey;
   const btn = $('#retryNow'); if (btn) btn.disabled = true;
   try {
+    // SomaFM answers its own song API with CORS `*`, so read it directly before asking
+    // the relay: the relay has to proxy the stream for these channels and the answer is
+    // the same, but this path needs nothing running.
+    const soma = await readSomaFmLive(s);
+    if (gen !== _pollGen) return;
+    if (soma) { applyMetadata(s, soma); return; }
     const r = await fetch(`${RELAY}/radio/now-playing?stationId=${encodeURIComponent(s.id)}&force=1`);
     if (!r.ok){ toast('Retry failed — relay error'); return; }
     const j = await r.json();
@@ -3067,6 +3073,34 @@ async function retryNowPlaying(){
 // ── Relay: single-chain metadata poll with generation guard ──────────────────
 let _pollTimer=null, _pollGen=0;
 function stopPoll(){_pollGen++;if(_pollTimer){clearTimeout(_pollTimer);_pollTimer=null}}
+// ── SomaFM live track data ────────────────────────────────────────────────────
+// SomaFM answers its per-channel song API with `access-control-allow-origin: *`, so a
+// browser can read the current track directly - no relay, no snapshot, no stream reading.
+// It is the one provider in this catalogue whose titles a page is allowed to fetch, and it
+// covers the channels whose streams refuse our user agent. Everything else still needs the
+// relay or the published snapshot; this is a real exception, not a general technique.
+function somafmChannelOf(url){
+  const u = String(url || '');
+  if (!/somafm\.com/i.test(u)) return null;
+  // ice5.somafm.com/groovesalad-128-mp3 · api.somafm.com/beatblender.pls · somafm.com/groovesalad
+  let p = u.split('?')[0].split(/somafm\.com/i)[1] || '';
+  p = p.replace(/^\/+/, '').replace(/\.pls$/i, '');
+  const m = p.match(/^([a-z0-9]+?)(?:-\d+-(?:mp3|aacp?))?$/i);
+  return m ? m[1].toLowerCase() : null;
+}
+async function readSomaFmLive(s){
+  const ch = somafmChannelOf(s && s.streamUrl);
+  if (!ch) return null;
+  try{
+    const r = await fetch(`https://somafm.com/songs/${ch}.json`, { cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const song = (j && j.songs && j.songs[0]) || null;
+    if (!song || (!song.artist && !song.title)) return null;
+    return { artist: song.artist || null, title: song.title || null, album: song.album || null,
+             artwork: song.albumArt || null, strategy: 'json' };
+  }catch(_){ return null; }
+}
 async function startMetadataPoll(){
   stopPoll();const gen=_pollGen;const s=current;
   const tick=async()=>{

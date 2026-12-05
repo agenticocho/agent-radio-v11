@@ -3609,6 +3609,34 @@ async function readIcyCached(station){
   return np;
 }
 
+// ── SomaFM live track data ────────────────────────────────────────────────────
+// SomaFM answers its per-channel song API with `access-control-allow-origin: *`, so a
+// browser can read the current track directly - no relay, no snapshot, no stream reading.
+// It is the one provider in this catalogue whose titles a page is allowed to fetch, and it
+// covers the channels whose streams refuse our user agent. Everything else still needs the
+// relay or the published snapshot; this is a real exception, not a general technique.
+function somafmChannelOf(url){
+  const u = String(url || '');
+  if (!/somafm\.com/i.test(u)) return null;
+  // ice5.somafm.com/groovesalad-128-mp3 · api.somafm.com/beatblender.pls · somafm.com/groovesalad
+  let p = u.split('?')[0].split(/somafm\.com/i)[1] || '';
+  p = p.replace(/^\/+/, '').replace(/\.pls$/i, '');
+  const m = p.match(/^([a-z0-9]+?)(?:-\d+-(?:mp3|aacp?))?$/i);
+  return m ? m[1].toLowerCase() : null;
+}
+async function readSomaFmLive(s){
+  const ch = somafmChannelOf(s && s.streamUrl);
+  if (!ch) return null;
+  try{
+    const r = await fetch(`https://somafm.com/songs/${ch}.json`, { cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const song = (j && j.songs && j.songs[0]) || null;
+    if (!song || (!song.artist && !song.title)) return null;
+    return { artist: song.artist || null, title: song.title || null, album: song.album || null,
+             artwork: song.albumArt || null, strategy: 'json' };
+  }catch(_){ return null; }
+}
 async function startMetadataPoll(){
   stopPoll();const gen=_pollGen;const s=current;
   const tick=async()=>{
@@ -3622,6 +3650,13 @@ async function startMetadataPoll(){
     // throw into an empty catch and the JSON branch would never be reached. That is
     // exactly what happened on the one machine where the relay happened to be running.
     let served = false;
+    // SomaFM first: live and CORS-open, so it beats a snapshot that may be twenty
+    // minutes old and beats ICY this browser is not allowed to read.
+    {
+      const live = await readSomaFmLive(s);
+      if (gen !== _pollGen) return;
+      if (live) { applyMetadata(s, live); served = true; }
+    }
     if(_nowPlayingIdle){
       const e = _nowPlaying ? _nowPlaying[s.id] : null;
       if(gen===_pollGen && e && (e.artist||e.title)){
