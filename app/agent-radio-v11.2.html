@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://somafm.com https://*.somafm.com http://127.0.0.1:8081 http://127.0.0.1:8090 http://127.0.0.1:8091 http://127.0.0.1:19081 https://musicbrainz.org https://coverartarchive.org https://www.wikidata.org https://*.wikipedia.org https://archive.org https://*.archive.org; img-src 'self' data: https://server.arcgisonline.com https://upload.wikimedia.org https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob:; object-src 'none'; frame-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://somafm.com https://*.somafm.com https://stream.pbs.gov.tw http://127.0.0.1:8081 http://127.0.0.1:8090 http://127.0.0.1:8091 http://127.0.0.1:19081 https://musicbrainz.org https://coverartarchive.org https://www.wikidata.org https://*.wikipedia.org https://archive.org https://*.archive.org; img-src 'self' data: https://server.arcgisonline.com https://upload.wikimedia.org https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob:; object-src 'none'; frame-src 'none';">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- A media element has no referrerPolicy of its own - HTMLMediaElement exposes no such
      property, measured - so a station that refuses our origin by Referer can only be
@@ -1825,6 +1825,7 @@ function viewModel(state) {
 <div class="resize-handle" id="resizeRight" title="Drag to resize"></div>
 </div><div class="toast" id="toast"></div><audio id="audio" preload="none" crossorigin="anonymous"></audio>
 <script>window.AGENT_RADIO_LLM_BASE = "http://127.0.0.1:19081";</script>
+<script src="/hls.min.js"></script>
 <script src="/agent-radio-llm-bridge.js"></script>
 <script src="/agent-radio-narration-telemetry.js"></script>
 <script src="/agent-radio-narration-output-guard.js"></script>
@@ -2490,6 +2491,34 @@ function select(id, autoplay=true){
   if (s.available===false){ toast(`${s.name}: unavailable — ${s.unavailableReason||'stream not proxiable'}`); return; }
   if (autoplay) playCurrent(); startMetadataPoll();
 }
+// ── HLS (vendored hls.js) ────────────────────────────────────────────────────
+// An .m3u8 cannot be given to <audio> in Chromium: the element asks for a media file and
+// receives text, so it stalls with no error. Safari plays HLS natively and does it better than
+// any script, so it is tried first; elsewhere hls.js demuxes the segments into a MediaSource.
+// Stations that publish only HLS are otherwise dead entries.
+let _hls = null;
+function isHlsUrl(u){ return /\.m3u8(\?|#|$)/i.test(String(u || '')); }
+function destroyHls(){ try{ if(_hls){ _hls.destroy(); _hls = null; } }catch(e){} }
+function playHls(url){
+  destroyHls();
+  // hls.js FIRST, native second - not the other way round. Chromium reports
+  // canPlayType('application/vnd.apple.mpegurl') as "maybe" and then fails the source with
+  // MEDIA_ERR_SRC_NOT_SUPPORTED (measured, error 4), so a truthy canPlayType is not evidence.
+  // MSE support is: where hls.js can run, it is the only thing that actually plays an .m3u8.
+  // Native is the fallback for iOS Safari, which has no MSE for audio.
+  if (window.Hls && window.Hls.isSupported()){
+    _hls = new window.Hls({ enableWorker: true });
+    _hls.on(window.Hls.Events.MANIFEST_PARSED, function(){ audio.play().catch(function(){}); });
+    _hls.on(window.Hls.Events.ERROR, function(evt, d){
+      if (d && d.fatal) { try{ toast('HLS error (' + d.type + ') — try another station'); }catch(e){} }
+    });
+    _hls.loadSource(url);
+    _hls.attachMedia(audio);
+    return 'hlsjs';
+  }
+  if (audio.canPlayType('application/vnd.apple.mpegurl')) { audio.src = url; return 'native'; }
+  return 'unsupported';
+}
 async function playCurrent(){
   if (!current) return;
   // Link-out stations are played on the provider's own service; this station does not proxy
@@ -2501,6 +2530,12 @@ async function playCurrent(){
     return;
   }
   setUserVolume(+$('#volume').value, 0);
+  if (current.streamUrl && isHlsUrl(current.streamUrl)) {
+    const _mode = playHls(current.streamUrl);
+    if (_mode === 'unsupported') { toast(`${current.name}: HLS stream — this browser cannot play it`); return; }
+    playing = true; setPlayState(); startEQ(); toast(`Playing ${current.name}`);
+    return;
+  }
   audio.src=`${RELAY}/stream/${current.id}`;
   try{ await audio.play(); playing=true; setPlayState(); startEQ(); toast(`Playing ${current.name}`) }
   catch(e){ playing=false; setPlayState(); toast('Stream could not start — try another station') }

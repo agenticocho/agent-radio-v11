@@ -1903,6 +1903,17 @@ const server = http.createServer((req, res) => {
     });
   }
 
+  // HLS player (hls.js, Apache-2.0, vendored under vendor/). This server serves an explicit
+  // allowlist rather than arbitrary paths, so the file needs its own route like the other
+  // client modules. An .m3u8 cannot be played by <audio> on its own in Chromium.
+  if (method === 'GET' && (route === '/hls.min.js' || route === '/vendor/hls.min.js')) {
+    return fs.readFile(path.join(__dirname, 'vendor', 'hls.min.js'), (err, data) => {
+      if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('hls player not found'); return; }
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(data);
+    });
+  }
+
   if (method === 'GET' && route === '/agent-radio-llm-bridge.js') {
     return fs.readFile(path.join(__dirname, 'agent-radio-llm-bridge-v11.2.js'), (err, data) => {
       if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('bridge not found'); return; }

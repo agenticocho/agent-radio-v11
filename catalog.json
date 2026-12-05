@@ -73404,7 +73404,7 @@
   "stream_url": "https://ice4.somafm.com/sf1033-128-mp3",
   "stream_url_original": "https://api.somafm.com/sf1033.pls",
   "favicon": "https://api.somafm.com/logos/120/sf1033120.png?v=1781039119",
-  "genre": "ambient / news",
+  "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "ambient",
    "news"
@@ -73438,7 +73438,7 @@
     "ambient",
     "news"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Ambient",
     "News"
@@ -73503,7 +73503,7 @@
   "stream_url": "https://ice4.somafm.com/scanner-128-mp3",
   "stream_url_original": "https://api.somafm.com/scanner.pls",
   "favicon": "https://api.somafm.com/logos/120/sf1033120.png?v=1781039188",
-  "genre": "live / news",
+  "genre": "Mixed / Variety",
   "tags": [
    "live",
    "news"
@@ -73537,7 +73537,7 @@
     "live",
     "news"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Mixed / Variety",
    "stylesCanonical": [
     "Live",
     "News"
@@ -73998,7 +73998,7 @@
   "stream_url": "https://stream.warsug.info/WARSUG",
   "stream_url_original": "https://stream.warsug.info/WARSUG",
   "favicon": null,
-  "genre": "Scanner",
+  "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "fire",
    "scanner",
@@ -74036,7 +74036,7 @@
     "emergency",
     "dispatch"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Scanner"
    ],
@@ -74052,7 +74052,7 @@
   "stream_url": "https://ice23.securenetsystems.net/VOV1650",
   "stream_url_original": "https://ice23.securenetsystems.net/VOV1650",
   "favicon": null,
-  "genre": "Emergency & Public Safety",
+  "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "emergency",
    "public safety",
@@ -74088,7 +74088,7 @@
     "public safety",
     "alerts"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Scanner"
    ],
@@ -74104,7 +74104,7 @@
   "stream_url": "https://ice6.securenetsystems.net:80/WPSBLP",
   "stream_url_original": "https://ice6.securenetsystems.net:80/WPSBLP",
   "favicon": null,
-  "genre": "Emergency & Public Safety",
+  "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "emergency",
    "public safety",
@@ -74140,7 +74140,7 @@
     "public safety",
     "advisory"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Scanner"
    ],
@@ -74156,7 +74156,7 @@
   "stream_url": "http://audio1.radioreference.com/907330774",
   "stream_url_original": "http://audio1.radioreference.com/907330774",
   "favicon": null,
-  "genre": "Police Scanner",
+  "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "police",
    "scanner",
@@ -74192,7 +74192,7 @@
     "scanner",
     "dispatch"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Scanner"
    ],
@@ -74208,7 +74208,7 @@
   "stream_url": "https://cast1.sql2.smrn.com/7401/",
   "stream_url_original": "https://cast1.sql2.smrn.com/7401/",
   "favicon": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE%2CSIZE%2CURL&url=http%3A%2F%2Fcast1.sql2.smrn.com&size=128",
-  "genre": "Dispatch",
+  "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "scanner",
    "dispatch",
@@ -74246,7 +74246,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Dispatch"
    ],
@@ -74262,7 +74262,7 @@
   "stream_url": "http://icecast0.scanbc.com/kamloops",
   "stream_url_original": "http://icecast0.scanbc.com/kamloops",
   "favicon": null,
-  "genre": "Dispatch",
+  "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "scanner",
    "dispatch",
@@ -74300,7 +74300,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Dispatch"
    ],
@@ -74316,7 +74316,7 @@
   "stream_url": "http://feeds.baycountyscanner.org:8010/scanner.mp3",
   "stream_url_original": "http://feeds.baycountyscanner.org:8010/scanner.mp3",
   "favicon": null,
-  "genre": "Dispatch",
+  "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "scanner",
    "dispatch",
@@ -74354,7 +74354,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Dispatch"
    ],
@@ -74370,7 +74370,7 @@
   "stream_url": "http://philipiptv.freeddns.org:8082/ZTSCANNER",
   "stream_url_original": "http://philipiptv.freeddns.org:8082/ZTSCANNER",
   "favicon": null,
-  "genre": "Dispatch",
+  "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "scanner",
    "dispatch",
@@ -74408,7 +74408,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Dispatch"
    ],
@@ -74424,7 +74424,7 @@
   "stream_url": "https://wxr.gwes-cdn.net/KDO89-Alt2",
   "stream_url_original": "https://wxr.gwes-cdn.net/KDO89-Alt2",
   "favicon": "https://www.weather.gov/bundles/templating/images/header/header.png",
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -74462,7 +74462,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -74478,7 +74478,7 @@
   "stream_url": "https://wxradio.org/PA-Pittsburgh-KIH35",
   "stream_url_original": "https://wxradio.org/PA-Pittsburgh-KIH35",
   "favicon": "https://www.weather.gov/bundles/templating/images/header/header.png",
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -74516,7 +74516,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -74532,7 +74532,7 @@
   "stream_url": "https://wxradio.org/GA-Athens-WXK56",
   "stream_url_original": "https://wxradio.org/GA-Athens-WXK56",
   "favicon": null,
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -74570,7 +74570,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -74586,7 +74586,7 @@
   "stream_url": "https://wxradio.org/TX-Dallas-KEC56",
   "stream_url_original": "https://wxradio.org/TX-Dallas-KEC56",
   "favicon": "https://wxradio.org/TX-Dallas-KEC56",
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -74624,7 +74624,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -74640,7 +74640,7 @@
   "stream_url": "https://wxradio.org/CA-Monterey-KEC49",
   "stream_url_original": "https://wxradio.org/CA-Monterey-KEC49",
   "favicon": "https://wxradio.org/favicon.ico",
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -74678,7 +74678,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -74694,7 +74694,7 @@
   "stream_url": "https://wxradio.bobc.io/stream/KHB60",
   "stream_url_original": "https://wxradio.bobc.io/stream/KHB60",
   "favicon": "https://wxradio.bobc.io/noaa.png",
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -74732,7 +74732,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -74748,7 +74748,7 @@
   "stream_url": "https://wxradio.org/NY-NewYorkCity-KWO35",
   "stream_url_original": "https://wxradio.org/NY-NewYorkCity-KWO35",
   "favicon": null,
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -74786,7 +74786,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -74802,7 +74802,7 @@
   "stream_url": "https://usa10.fastcast4u.com:3210/1",
   "stream_url_original": "https://usa10.fastcast4u.com:3210/1",
   "favicon": null,
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -74840,7 +74840,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -74856,7 +74856,7 @@
   "stream_url": "https://wxradio.bobc.io/stream/WWG24",
   "stream_url_original": "https://wxradio.bobc.io/stream/WWG24",
   "favicon": "https://wxradio.bobc.io/noaa.png",
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -74894,7 +74894,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -74910,7 +74910,7 @@
   "stream_url": "https://wxradio.org/OK-Stillwater-WNG654",
   "stream_url_original": "https://wxradio.org/OK-Stillwater-WNG654",
   "favicon": null,
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -74948,7 +74948,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -74964,7 +74964,7 @@
   "stream_url": "https://wxr.gwes-cdn.net/WNG706",
   "stream_url_original": "https://wxr.gwes-cdn.net/WNG706",
   "favicon": null,
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -75002,7 +75002,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -75018,7 +75018,7 @@
   "stream_url": "https://wxradio.org/IL-Peoria-WXJ71",
   "stream_url_original": "https://wxradio.org/IL-Peoria-WXJ71",
   "favicon": "https://www.weather.gov/images/nwr/AllHazardsNWR.jpg",
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -75056,7 +75056,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -75072,7 +75072,7 @@
   "stream_url": "https://wxradio.org/KY-Frankfort-WZ2523",
   "stream_url_original": "https://wxradio.org/KY-Frankfort-WZ2523",
   "favicon": "https://frankfortweather.us/favicon.ico",
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -75110,7 +75110,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -75126,7 +75126,7 @@
   "stream_url": "https://lhttp.qtfm.cn/live/20500176/64k.mp3",
   "stream_url_original": "https://lhttp.qtfm.cn/live/20500176/64k.mp3",
   "favicon": "https://pic.qtfm.cn/sso/48/1679640382475_91nNw0Shg.png",
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -75164,7 +75164,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -75180,7 +75180,7 @@
   "stream_url": "http://streams.prosaic-expressions.com/wng589.mp3",
   "stream_url_original": "http://streams.prosaic-expressions.com/wng589.mp3",
   "favicon": null,
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -75218,7 +75218,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -75234,7 +75234,7 @@
   "stream_url": "http://stream.mikev.com/khb36.mp3",
   "stream_url_original": "http://stream.mikev.com/khb36.mp3",
   "favicon": null,
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -75272,7 +75272,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -75288,7 +75288,7 @@
   "stream_url": "http://wxradio.org:8000/IN-Indianapolis-KEC74",
   "stream_url_original": "http://wxradio.org:8000/IN-Indianapolis-KEC74",
   "favicon": null,
-  "genre": "Weather Radio",
+  "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
    "noaa",
@@ -75326,7 +75326,7 @@
     "public safety",
     "emergency"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Weather",
    "stylesCanonical": [
     "Weather Radio"
    ],
@@ -75342,7 +75342,7 @@
   "stream_url": "https://d.liveatc.net/katl_gnd",
   "stream_url_original": "https://d.liveatc.net/katl_gnd",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75380,7 +75380,7 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
    ],
@@ -75396,7 +75396,7 @@
   "stream_url": "https://d.liveatc.net/katl_twr",
   "stream_url_original": "https://d.liveatc.net/katl_twr",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75434,7 +75434,7 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
    ],
@@ -75450,7 +75450,7 @@
   "stream_url": "https://d.liveatc.net/kewr_twr",
   "stream_url_original": "https://d.liveatc.net/kewr_twr",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75488,7 +75488,7 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
    ],
@@ -75504,7 +75504,7 @@
   "stream_url": "https://d.liveatc.net/kjfk_gnd",
   "stream_url_original": "https://d.liveatc.net/kjfk_gnd",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75542,7 +75542,7 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
    ],
@@ -75558,7 +75558,7 @@
   "stream_url": "https://d.liveatc.net/kjfk_twr",
   "stream_url_original": "https://d.liveatc.net/kjfk_twr",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75596,7 +75596,7 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
    ],
@@ -75612,7 +75612,7 @@
   "stream_url": "https://d.liveatc.net/klax_gnd",
   "stream_url_original": "https://d.liveatc.net/klax_gnd",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75650,7 +75650,7 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
    ],
@@ -75666,7 +75666,7 @@
   "stream_url": "https://d.liveatc.net/klax_twr",
   "stream_url_original": "https://d.liveatc.net/klax_twr",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75704,7 +75704,7 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
    ],
@@ -75720,7 +75720,7 @@
   "stream_url": "https://d.liveatc.net/koak_app",
   "stream_url_original": "https://d.liveatc.net/koak_app",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75758,7 +75758,7 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
    ],
@@ -75774,7 +75774,7 @@
   "stream_url": "https://d.liveatc.net/ksfo_gnd",
   "stream_url_original": "https://d.liveatc.net/ksfo_gnd",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75812,7 +75812,7 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
    ],
@@ -75828,7 +75828,7 @@
   "stream_url": "https://d.liveatc.net/ksfo_twr",
   "stream_url_original": "https://d.liveatc.net/ksfo_twr",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75866,7 +75866,7 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
    ],
@@ -75882,7 +75882,7 @@
   "stream_url": "https://d.liveatc.net/kstl_app",
   "stream_url_original": "https://d.liveatc.net/kstl_app",
   "favicon": null,
-  "genre": "Air Traffic Control",
+  "genre": "Scanners — Aviation",
   "tags": [
    "aviation",
    "atc",
@@ -75920,9 +75920,513 @@
     "airband",
     "scanner"
    ],
-   "genreParent": "Scanners",
+   "genreParent": "Scanners — Aviation",
    "stylesCanonical": [
     "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-tw-scanner-tw-police-pbs-01",
+  "station_uuid": null,
+  "name": "警察廣播電臺 — 全國治安交通網 FM 104.9",
+  "network": "警察廣播電臺",
+  "homepage": "https://www.pbs.gov.tw/",
+  "stream_url": "https://stream.pbs.gov.tw/live/PBS/playlist.m3u8",
+  "stream_url_original": "https://stream.pbs.gov.tw/live/PBS/playlist.m3u8",
+  "favicon": null,
+  "genre": "Police Dispatch",
+  "tags": [
+   "police",
+   "dispatch",
+   "public safety",
+   "taiwan",
+   "hls"
+  ],
+  "country": "Taiwan, Republic Of China",
+  "country_code": "tw",
+  "region": "national",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "chinese"
+  ],
+  "codec": "AAC",
+  "bitrate_kbps": 128,
+  "stream_type": "hls",
+  "metadata_support": null,
+  "playback_mode": "hls",
+  "cors_status": "allowed",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:42:46Z",
+  "notes": "Police broadcasting network regional feed; HLS master playlist, CORS *, played via hls.js.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Police Dispatch",
+   "tagsRaw": [
+    "police",
+    "dispatch",
+    "public safety",
+    "taiwan",
+    "hls"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Police Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-tw-scanner-tw-police-els-01",
+  "station_uuid": null,
+  "name": "警察廣播電臺 — 宜蘭分臺 FM 101.3",
+  "network": "警察廣播電臺",
+  "homepage": "https://www.pbs.gov.tw/",
+  "stream_url": "https://stream.pbs.gov.tw/live/ELS/playlist.m3u8",
+  "stream_url_original": "https://stream.pbs.gov.tw/live/ELS/playlist.m3u8",
+  "favicon": null,
+  "genre": "Police Dispatch",
+  "tags": [
+   "police",
+   "dispatch",
+   "public safety",
+   "taiwan",
+   "hls"
+  ],
+  "country": "Taiwan, Republic Of China",
+  "country_code": "tw",
+  "region": "Yilan",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "chinese"
+  ],
+  "codec": "AAC",
+  "bitrate_kbps": 128,
+  "stream_type": "hls",
+  "metadata_support": null,
+  "playback_mode": "hls",
+  "cors_status": "allowed",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:42:46Z",
+  "notes": "Police broadcasting network regional feed; HLS master playlist, CORS *, played via hls.js.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Police Dispatch",
+   "tagsRaw": [
+    "police",
+    "dispatch",
+    "public safety",
+    "taiwan",
+    "hls"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Police Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-tw-scanner-tw-police-scs-01",
+  "station_uuid": null,
+  "name": "警察廣播電臺 — 新竹分臺 AM 1512",
+  "network": "警察廣播電臺",
+  "homepage": "https://www.pbs.gov.tw/",
+  "stream_url": "https://stream.pbs.gov.tw/live/SCS/playlist.m3u8",
+  "stream_url_original": "https://stream.pbs.gov.tw/live/SCS/playlist.m3u8",
+  "favicon": null,
+  "genre": "Police Dispatch",
+  "tags": [
+   "police",
+   "dispatch",
+   "public safety",
+   "taiwan",
+   "hls"
+  ],
+  "country": "Taiwan, Republic Of China",
+  "country_code": "tw",
+  "region": "Hsinchu",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "chinese"
+  ],
+  "codec": "AAC",
+  "bitrate_kbps": 128,
+  "stream_type": "hls",
+  "metadata_support": null,
+  "playback_mode": "hls",
+  "cors_status": "allowed",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:42:46Z",
+  "notes": "Police broadcasting network regional feed; HLS master playlist, CORS *, played via hls.js.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Police Dispatch",
+   "tagsRaw": [
+    "police",
+    "dispatch",
+    "public safety",
+    "taiwan",
+    "hls"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Police Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-tw-scanner-tw-police-tcs-01",
+  "station_uuid": null,
+  "name": "警察廣播電臺 — 臺中分臺 FM 94.5",
+  "network": "警察廣播電臺",
+  "homepage": "https://www.pbs.gov.tw/",
+  "stream_url": "https://stream.pbs.gov.tw/live/TCS/playlist.m3u8",
+  "stream_url_original": "https://stream.pbs.gov.tw/live/TCS/playlist.m3u8",
+  "favicon": null,
+  "genre": "Police Dispatch",
+  "tags": [
+   "police",
+   "dispatch",
+   "public safety",
+   "taiwan",
+   "hls"
+  ],
+  "country": "Taiwan, Republic Of China",
+  "country_code": "tw",
+  "region": "Taichung",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "chinese"
+  ],
+  "codec": "AAC",
+  "bitrate_kbps": 128,
+  "stream_type": "hls",
+  "metadata_support": null,
+  "playback_mode": "hls",
+  "cors_status": "allowed",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:42:46Z",
+  "notes": "Police broadcasting network regional feed; HLS master playlist, CORS *, played via hls.js.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Police Dispatch",
+   "tagsRaw": [
+    "police",
+    "dispatch",
+    "public safety",
+    "taiwan",
+    "hls"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Police Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-tw-scanner-tw-police-tps-01",
+  "station_uuid": null,
+  "name": "警察廣播電臺 — 臺北分臺 FM 94.3",
+  "network": "警察廣播電臺",
+  "homepage": "https://www.pbs.gov.tw/",
+  "stream_url": "https://stream.pbs.gov.tw/live/TPS/playlist.m3u8",
+  "stream_url_original": "https://stream.pbs.gov.tw/live/TPS/playlist.m3u8",
+  "favicon": null,
+  "genre": "Police Dispatch",
+  "tags": [
+   "police",
+   "dispatch",
+   "public safety",
+   "taiwan",
+   "hls"
+  ],
+  "country": "Taiwan, Republic Of China",
+  "country_code": "tw",
+  "region": "Taipei",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "chinese"
+  ],
+  "codec": "AAC",
+  "bitrate_kbps": 128,
+  "stream_type": "hls",
+  "metadata_support": null,
+  "playback_mode": "hls",
+  "cors_status": "allowed",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:42:46Z",
+  "notes": "Police broadcasting network regional feed; HLS master playlist, CORS *, played via hls.js.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Police Dispatch",
+   "tagsRaw": [
+    "police",
+    "dispatch",
+    "public safety",
+    "taiwan",
+    "hls"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Police Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-tw-scanner-tw-police-tns-01",
+  "station_uuid": null,
+  "name": "警察廣播電臺 — 臺南分臺 AM 1314",
+  "network": "警察廣播電臺",
+  "homepage": "https://www.pbs.gov.tw/",
+  "stream_url": "https://stream.pbs.gov.tw/live/TNS/playlist.m3u8",
+  "stream_url_original": "https://stream.pbs.gov.tw/live/TNS/playlist.m3u8",
+  "favicon": null,
+  "genre": "Police Dispatch",
+  "tags": [
+   "police",
+   "dispatch",
+   "public safety",
+   "taiwan",
+   "hls"
+  ],
+  "country": "Taiwan, Republic Of China",
+  "country_code": "tw",
+  "region": "Tainan",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "chinese"
+  ],
+  "codec": "AAC",
+  "bitrate_kbps": 128,
+  "stream_type": "hls",
+  "metadata_support": null,
+  "playback_mode": "hls",
+  "cors_status": "allowed",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:42:46Z",
+  "notes": "Police broadcasting network regional feed; HLS master playlist, CORS *, played via hls.js.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Police Dispatch",
+   "tagsRaw": [
+    "police",
+    "dispatch",
+    "public safety",
+    "taiwan",
+    "hls"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Police Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-tw-scanner-tw-police-tts-01",
+  "station_uuid": null,
+  "name": "警察廣播電臺 — 臺東分臺 FM 94.3",
+  "network": "警察廣播電臺",
+  "homepage": "https://www.pbs.gov.tw/",
+  "stream_url": "https://stream.pbs.gov.tw/live/TTS/playlist.m3u8",
+  "stream_url_original": "https://stream.pbs.gov.tw/live/TTS/playlist.m3u8",
+  "favicon": null,
+  "genre": "Police Dispatch",
+  "tags": [
+   "police",
+   "dispatch",
+   "public safety",
+   "taiwan",
+   "hls"
+  ],
+  "country": "Taiwan, Republic Of China",
+  "country_code": "tw",
+  "region": "Taitung",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "chinese"
+  ],
+  "codec": "AAC",
+  "bitrate_kbps": 128,
+  "stream_type": "hls",
+  "metadata_support": null,
+  "playback_mode": "hls",
+  "cors_status": "allowed",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:42:46Z",
+  "notes": "Police broadcasting network regional feed; HLS master playlist, CORS *, played via hls.js.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Police Dispatch",
+   "tagsRaw": [
+    "police",
+    "dispatch",
+    "public safety",
+    "taiwan",
+    "hls"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Police Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-tw-scanner-tw-police-hls-01",
+  "station_uuid": null,
+  "name": "警察廣播電臺 — 花蓮分臺 FM 94.3",
+  "network": "警察廣播電臺",
+  "homepage": "https://www.pbs.gov.tw/",
+  "stream_url": "https://stream.pbs.gov.tw/live/HLS/playlist.m3u8",
+  "stream_url_original": "https://stream.pbs.gov.tw/live/HLS/playlist.m3u8",
+  "favicon": null,
+  "genre": "Police Dispatch",
+  "tags": [
+   "police",
+   "dispatch",
+   "public safety",
+   "taiwan",
+   "hls"
+  ],
+  "country": "Taiwan, Republic Of China",
+  "country_code": "tw",
+  "region": "Hualien",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "chinese"
+  ],
+  "codec": "AAC",
+  "bitrate_kbps": 128,
+  "stream_type": "hls",
+  "metadata_support": null,
+  "playback_mode": "hls",
+  "cors_status": "allowed",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:42:46Z",
+  "notes": "Police broadcasting network regional feed; HLS master playlist, CORS *, played via hls.js.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Police Dispatch",
+   "tagsRaw": [
+    "police",
+    "dispatch",
+    "public safety",
+    "taiwan",
+    "hls"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Police Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-tw-scanner-tw-police-kss-01",
+  "station_uuid": null,
+  "name": "警察廣播電臺 — 高雄分臺 FM 93.1",
+  "network": "警察廣播電臺",
+  "homepage": "https://www.pbs.gov.tw/",
+  "stream_url": "https://stream.pbs.gov.tw/live/KSS/playlist.m3u8",
+  "stream_url_original": "https://stream.pbs.gov.tw/live/KSS/playlist.m3u8",
+  "favicon": null,
+  "genre": "Police Dispatch",
+  "tags": [
+   "police",
+   "dispatch",
+   "public safety",
+   "taiwan",
+   "hls"
+  ],
+  "country": "Taiwan, Republic Of China",
+  "country_code": "tw",
+  "region": "Kaohsiung",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "chinese"
+  ],
+  "codec": "AAC",
+  "bitrate_kbps": 128,
+  "stream_type": "hls",
+  "metadata_support": null,
+  "playback_mode": "hls",
+  "cors_status": "allowed",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:42:46Z",
+  "notes": "Police broadcasting network regional feed; HLS master playlist, CORS *, played via hls.js.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Police Dispatch",
+   "tagsRaw": [
+    "police",
+    "dispatch",
+    "public safety",
+    "taiwan",
+    "hls"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Police Dispatch"
    ],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
   }
