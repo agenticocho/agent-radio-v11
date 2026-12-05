@@ -74537,7 +74537,7 @@
   "homepage": "https://warsug.info/",
   "stream_url": "https://stream.warsug.info/WARSUG",
   "stream_url_original": "https://stream.warsug.info/WARSUG",
-  "favicon": null,
+  "favicon": "https://stream.warsug.info/favicon.ico",
   "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "fire",
@@ -74567,7 +74567,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:09:17Z",
   "notes": "Emergency / dispatch feed added for the Scanners genre; verified to answer audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Scanner",
    "tagsRaw": [
@@ -74591,7 +74591,7 @@
   "homepage": "https://vashonalerts.org/",
   "stream_url": "https://ice23.securenetsystems.net/VOV1650",
   "stream_url_original": "https://ice23.securenetsystems.net/VOV1650",
-  "favicon": null,
+  "favicon": "https://www.securenetsystems.net/favicon.ico",
   "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "emergency",
@@ -74620,7 +74620,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:09:17Z",
   "notes": "Emergency / dispatch feed added for the Scanners genre; verified to answer audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Emergency & Public Safety",
    "tagsRaw": [
@@ -74643,7 +74643,7 @@
   "homepage": "https://oceancitymd.gov/",
   "stream_url": "https://ice6.securenetsystems.net:80/WPSBLP",
   "stream_url_original": "https://ice6.securenetsystems.net:80/WPSBLP",
-  "favicon": null,
+  "favicon": "https://www.securenetsystems.net/favicon.ico",
   "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "emergency",
@@ -74672,7 +74672,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:09:17Z",
   "notes": "Emergency / dispatch feed added for the Scanners genre; verified to answer audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Emergency & Public Safety",
    "tagsRaw": [
@@ -74695,7 +74695,7 @@
   "homepage": "https://www.radioreference.com/",
   "stream_url": "http://audio1.radioreference.com/907330774",
   "stream_url_original": "http://audio1.radioreference.com/907330774",
-  "favicon": null,
+  "favicon": "https://www.radioreference.com/apple-touch-icon.png",
   "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "police",
@@ -74724,7 +74724,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:09:17Z",
   "notes": "Emergency / dispatch feed added for the Scanners genre; verified to answer audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Police Scanner",
    "tagsRaw": [
@@ -74801,7 +74801,7 @@
   "homepage": "https://www.scanbc.com/",
   "stream_url": "http://icecast0.scanbc.com/kamloops",
   "stream_url_original": "http://icecast0.scanbc.com/kamloops",
-  "favicon": null,
+  "favicon": "https://www.scanbc.com/apple-touch-icon.png",
   "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "scanner",
@@ -74831,7 +74831,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Dispatch",
    "tagsRaw": [
@@ -74855,7 +74855,7 @@
   "homepage": "http://baycountyscanner.org/",
   "stream_url": "http://feeds.baycountyscanner.org:8010/scanner.mp3",
   "stream_url_original": "http://feeds.baycountyscanner.org:8010/scanner.mp3",
-  "favicon": null,
+  "favicon": "https://feeds.baycountyscanner.org/favicon.ico",
   "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "scanner",
@@ -74885,7 +74885,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Dispatch",
    "tagsRaw": [
@@ -74909,7 +74909,7 @@
   "homepage": "https://www.zapstech.net/feed",
   "stream_url": "http://philipiptv.freeddns.org:8082/ZTSCANNER",
   "stream_url_original": "http://philipiptv.freeddns.org:8082/ZTSCANNER",
-  "favicon": null,
+  "favicon": "https://agenticocho.github.io/agent-radio-v11/assets/scanner.svg",
   "genre": "Scanners — Police, Fire & Rescue",
   "tags": [
    "scanner",
@@ -74939,7 +74939,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "authored",
   "taxonomy": {
    "genreRaw": "Dispatch",
    "tagsRaw": [
@@ -75071,7 +75071,7 @@
   "homepage": "https://www.weatherusa.net/radio",
   "stream_url": "https://wxradio.org/GA-Athens-WXK56",
   "stream_url_original": "https://wxradio.org/GA-Athens-WXK56",
-  "favicon": null,
+  "favicon": "https://wxradio.org/favicon.ico",
   "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
@@ -75101,7 +75101,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Weather Radio",
    "tagsRaw": [
@@ -75287,7 +75287,7 @@
   "homepage": "https://www.weather.gov/okx/NYCtransmitterwebpage",
   "stream_url": "https://wxradio.org/NY-NewYorkCity-KWO35",
   "stream_url_original": "https://wxradio.org/NY-NewYorkCity-KWO35",
-  "favicon": null,
+  "favicon": "https://wxradio.org/favicon.ico",
   "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
@@ -75317,7 +75317,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Weather Radio",
    "tagsRaw": [
@@ -75341,7 +75341,7 @@
   "homepage": "https://memphisweatherradio.com/",
   "stream_url": "https://usa10.fastcast4u.com:3210/1",
   "stream_url_original": "https://usa10.fastcast4u.com:3210/1",
-  "favicon": null,
+  "favicon": "https://usa10.fastcast4u.com/favicon.ico",
   "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
@@ -75371,7 +75371,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Weather Radio",
    "tagsRaw": [
@@ -75449,7 +75449,7 @@
   "homepage": "https://stillwaterweather.com/wxradio",
   "stream_url": "https://wxradio.org/OK-Stillwater-WNG654",
   "stream_url_original": "https://wxradio.org/OK-Stillwater-WNG654",
-  "favicon": null,
+  "favicon": "https://wxradio.org/favicon.ico",
   "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
@@ -75479,7 +75479,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Weather Radio",
    "tagsRaw": [
@@ -75503,7 +75503,7 @@
   "homepage": "https://www.weather.gov/nwr/sites?site=WNG706",
   "stream_url": "https://wxr.gwes-cdn.net/WNG706",
   "stream_url_original": "https://wxr.gwes-cdn.net/WNG706",
-  "favicon": null,
+  "favicon": "https://wxr.gwes-cdn.net/favicon.ico",
   "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
@@ -75533,7 +75533,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Weather Radio",
    "tagsRaw": [
@@ -75719,7 +75719,7 @@
   "homepage": "http://streams.prosaic-expressions.com/wng589.mp3",
   "stream_url": "http://streams.prosaic-expressions.com/wng589.mp3",
   "stream_url_original": "http://streams.prosaic-expressions.com/wng589.mp3",
-  "favicon": null,
+  "favicon": "https://www.weather.gov/favicon.ico",
   "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
@@ -75749,7 +75749,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Weather Radio",
    "tagsRaw": [
@@ -75773,7 +75773,7 @@
   "homepage": "http://www.nws.noaa.gov/nwr/coverage/site2.php?State=VA&Site=KHB36",
   "stream_url": "http://stream.mikev.com/khb36.mp3",
   "stream_url_original": "http://stream.mikev.com/khb36.mp3",
-  "favicon": null,
+  "favicon": "https://www.weather.gov/favicon.ico",
   "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
@@ -75803,7 +75803,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Weather Radio",
    "tagsRaw": [
@@ -75827,7 +75827,7 @@
   "homepage": "https://www.weather.gov/nwr/sites?site=KEC74",
   "stream_url": "http://wxradio.org:8000/IN-Indianapolis-KEC74",
   "stream_url_original": "http://wxradio.org:8000/IN-Indianapolis-KEC74",
-  "favicon": null,
+  "favicon": "https://wxradio.org/favicon.ico",
   "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
@@ -75857,7 +75857,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:24:57Z",
   "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Weather Radio",
    "tagsRaw": [
@@ -75881,7 +75881,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/katl_gnd",
   "stream_url_original": "https://d.liveatc.net/katl_gnd",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -75911,7 +75911,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -75935,7 +75935,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/katl_twr",
   "stream_url_original": "https://d.liveatc.net/katl_twr",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -75965,7 +75965,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -75989,7 +75989,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/kewr_twr",
   "stream_url_original": "https://d.liveatc.net/kewr_twr",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -76019,7 +76019,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -76043,7 +76043,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/kjfk_gnd",
   "stream_url_original": "https://d.liveatc.net/kjfk_gnd",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -76073,7 +76073,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -76097,7 +76097,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/kjfk_twr",
   "stream_url_original": "https://d.liveatc.net/kjfk_twr",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -76127,7 +76127,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -76151,7 +76151,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/klax_gnd",
   "stream_url_original": "https://d.liveatc.net/klax_gnd",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -76181,7 +76181,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -76205,7 +76205,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/klax_twr",
   "stream_url_original": "https://d.liveatc.net/klax_twr",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -76235,7 +76235,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -76259,7 +76259,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/koak_app",
   "stream_url_original": "https://d.liveatc.net/koak_app",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -76289,7 +76289,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -76313,7 +76313,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/ksfo_gnd",
   "stream_url_original": "https://d.liveatc.net/ksfo_gnd",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -76343,7 +76343,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -76367,7 +76367,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/ksfo_twr",
   "stream_url_original": "https://d.liveatc.net/ksfo_twr",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -76397,7 +76397,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -76421,7 +76421,7 @@
   "homepage": "https://www.liveatc.net/",
   "stream_url": "https://d.liveatc.net/kstl_app",
   "stream_url_original": "https://d.liveatc.net/kstl_app",
-  "favicon": null,
+  "favicon": "https://www.liveatc.net/favicon.ico",
   "genre": "Air Traffic Control",
   "tags": [
    "aviation",
@@ -76451,7 +76451,7 @@
   "verification_status": "accepted",
   "checked_at": "2026-12-05T17:05:19Z",
   "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Air Traffic Control",
    "tagsRaw": [
@@ -76475,7 +76475,7 @@
   "homepage": "https://icecast.wren.digital/",
   "stream_url": "http://icecast.wren.digital:8000/MonroeCountyFire",
   "stream_url_original": "http://icecast.wren.digital:8000/MonroeCountyFire",
-  "favicon": null,
+  "favicon": "https://icecast.wren.digital/favicon.ico",
   "genre": "Fire Dispatch",
   "tags": [
    "police",
@@ -76512,7 +76512,7 @@
    "verified_at": "2026-12-05T18:32:41Z",
    "method": "ffmpeg 20-60s sample, RMS gap analysis"
   },
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Fire Dispatch",
    "tagsRaw": [
@@ -76538,7 +76538,7 @@
   "homepage": null,
   "stream_url": "http://fra-pioneer08.dedicateware.com:1770/stream",
   "stream_url_original": "http://fra-pioneer08.dedicateware.com:1770/stream",
-  "favicon": null,
+  "favicon": "https://fra-pioneer08.dedicateware.com/favicon.ico",
   "genre": "Fire Dispatch",
   "tags": [
    "police",
@@ -76575,7 +76575,7 @@
    "verified_at": "2026-12-05T18:32:41Z",
    "method": "ffmpeg 20-60s sample, RMS gap analysis"
   },
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Fire Dispatch",
    "tagsRaw": [
@@ -76601,7 +76601,7 @@
   "homepage": null,
   "stream_url": "http://52.73.63.36:8000/charlotte",
   "stream_url_original": "http://52.73.63.36:8000/charlotte",
-  "favicon": null,
+  "favicon": "https://agenticocho.github.io/agent-radio-v11/assets/scanner.svg",
   "genre": "Fire Dispatch",
   "tags": [
    "police",
@@ -76638,7 +76638,7 @@
    "verified_at": "2026-12-05T18:32:41Z",
    "method": "ffmpeg 20-60s sample, RMS gap analysis"
   },
-  "favicon_source": null,
+  "favicon_source": "authored",
   "taxonomy": {
    "genreRaw": "Fire Dispatch",
    "tagsRaw": [
@@ -76664,7 +76664,7 @@
   "homepage": null,
   "stream_url": "http://52.73.63.36:8000/hamiltonfd",
   "stream_url_original": "http://52.73.63.36:8000/hamiltonfd",
-  "favicon": null,
+  "favicon": "https://agenticocho.github.io/agent-radio-v11/assets/scanner.svg",
   "genre": "Fire Dispatch",
   "tags": [
    "police",
@@ -76701,7 +76701,7 @@
    "verified_at": "2026-12-05T18:32:41Z",
    "method": "ffmpeg 20-60s sample, RMS gap analysis"
   },
-  "favicon_source": null,
+  "favicon_source": "authored",
   "taxonomy": {
    "genreRaw": "Fire Dispatch",
    "tagsRaw": [
@@ -76727,7 +76727,7 @@
   "homepage": "http://icecast.kb2ear.net/",
   "stream_url": "http://icecast.kb2ear.net:8000/sobruns.mp3",
   "stream_url_original": "http://icecast.kb2ear.net:8000/sobruns.mp3",
-  "favicon": null,
+  "favicon": "https://agenticocho.github.io/agent-radio-v11/assets/scanner.svg",
   "genre": "Public Safety Dispatch",
   "tags": [
    "police",
@@ -76764,7 +76764,7 @@
    "verified_at": "2026-12-05T18:32:41Z",
    "method": "ffmpeg 20-60s sample, RMS gap analysis"
   },
-  "favicon_source": null,
+  "favicon_source": "authored",
   "taxonomy": {
    "genreRaw": "Public Safety Dispatch",
    "tagsRaw": [
@@ -76790,7 +76790,7 @@
   "homepage": "https://icecast.wren.digital/",
   "stream_url": "http://icecast.wren.digital:8000/AlbanyCountyFire",
   "stream_url_original": "http://icecast.wren.digital:8000/AlbanyCountyFire",
-  "favicon": null,
+  "favicon": "https://icecast.wren.digital/favicon.ico",
   "genre": "Fire Dispatch",
   "tags": [
    "police",
@@ -76827,7 +76827,7 @@
    "verified_at": "2026-12-05T18:32:41Z",
    "method": "ffmpeg 20-60s sample, RMS gap analysis"
   },
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Fire Dispatch",
    "tagsRaw": [
@@ -76853,7 +76853,7 @@
   "homepage": "http://audio.moses.bz/",
   "stream_url": "http://audio.moses.bz:80/76f911-vhf",
   "stream_url_original": "http://audio.moses.bz:80/76f911-vhf",
-  "favicon": null,
+  "favicon": "https://agenticocho.github.io/agent-radio-v11/assets/scanner.svg",
   "genre": "Fire Dispatch",
   "tags": [
    "police",
@@ -76890,7 +76890,7 @@
    "verified_at": "2026-12-05T18:32:41Z",
    "method": "ffmpeg 20-60s sample, RMS gap analysis"
   },
-  "favicon_source": null,
+  "favicon_source": "authored",
   "taxonomy": {
    "genreRaw": "Fire Dispatch",
    "tagsRaw": [
@@ -76916,7 +76916,7 @@
   "homepage": null,
   "stream_url": "http://stream.hobbyscoop.nl:80/pi6nos",
   "stream_url_original": "http://stream.hobbyscoop.nl:80/pi6nos",
-  "favicon": null,
+  "favicon": "https://www.hobbyscoop.nl/favicon.ico",
   "genre": "Amateur Radio",
   "tags": [
    "amateur radio",
@@ -76952,7 +76952,7 @@
    "verified_at": "2026-12-05T20:17:32Z",
    "seconds": 59.9
   },
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Amateur Radio",
    "tagsRaw": [
@@ -76977,7 +76977,7 @@
   "homepage": null,
   "stream_url": "http://stream.hobbyscoop.nl:80/pi3utr",
   "stream_url_original": "http://stream.hobbyscoop.nl:80/pi3utr",
-  "favicon": null,
+  "favicon": "https://www.hobbyscoop.nl/favicon.ico",
   "genre": "Amateur Radio",
   "tags": [
    "amateur radio",
@@ -77013,7 +77013,7 @@
    "verified_at": "2026-12-05T20:17:32Z",
    "seconds": 59.9
   },
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Amateur Radio",
    "tagsRaw": [
@@ -77038,7 +77038,7 @@
   "homepage": null,
   "stream_url": "http://stream.hobbyscoop.nl:80/pi2nos",
   "stream_url_original": "http://stream.hobbyscoop.nl:80/pi2nos",
-  "favicon": null,
+  "favicon": "https://www.hobbyscoop.nl/favicon.ico",
   "genre": "Amateur Radio",
   "tags": [
    "amateur radio",
@@ -77074,7 +77074,7 @@
    "verified_at": "2026-12-05T20:17:32Z",
    "seconds": 59.9
   },
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Amateur Radio",
    "tagsRaw": [
@@ -77099,7 +77099,7 @@
   "homepage": null,
   "stream_url": "http://stream.hobbyscoop.nl:80/meetnet",
   "stream_url_original": "http://stream.hobbyscoop.nl:80/meetnet",
-  "favicon": null,
+  "favicon": "https://www.hobbyscoop.nl/favicon.ico",
   "genre": "Amateur Radio",
   "tags": [
    "amateur radio",
@@ -77135,7 +77135,7 @@
    "verified_at": "2026-12-05T20:17:32Z",
    "seconds": 59.9
   },
-  "favicon_source": null,
+  "favicon_source": "provider",
   "taxonomy": {
    "genreRaw": "Amateur Radio",
    "tagsRaw": [
@@ -77160,7 +77160,7 @@
   "homepage": null,
   "stream_url": "http://audio.warn.org:8000/warn",
   "stream_url_original": "http://audio.warn.org:8000/warn",
-  "favicon": null,
+  "favicon": "https://agenticocho.github.io/agent-radio-v11/assets/scanner.svg",
   "genre": "Amateur Radio",
   "tags": [
    "amateur radio",
@@ -77196,7 +77196,7 @@
    "verified_at": "2026-12-05T20:17:32Z",
    "seconds": 59.9
   },
-  "favicon_source": null,
+  "favicon_source": "authored",
   "taxonomy": {
    "genreRaw": "Amateur Radio",
    "tagsRaw": [
