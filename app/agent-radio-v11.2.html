@@ -1833,7 +1833,7 @@ function viewModel(state) {
    <button class="iconbtn" id="next" title="Next favorite station">▶▶</button>
    <button class="iconbtn record" id="record" title="Record the live stream">●</button>
  </div><div class="progress"><span id="progress"></span></div></div>
- <div class="volstack"><div class="volrow"><span><span id="recTimer" class="rec-timer" hidden></span><span id="volName" class="ovname"></span></span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"><button class="iconbtn" id="mute">🔊</button><button class="iconbtn" id="overlayBtn" title="Overlay: keep this station playing, then pick another">⧉</button></div><div class="volrow" id="overlayWrap" hidden><span id="overlayName" class="ovname" title="Overlay station"></span><input id="volume2" type="range" min="0" max="1" step=".01" value=".35" title="Overlay volume"><button class="iconbtn" id="overlayStop" title="Stop overlay">×</button><span></span></div></div>
+ <div class="volstack"><div class="volrow"><span><span id="recTimer" class="rec-timer" hidden></span><span id="volName" class="ovname"></span></span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"><button class="iconbtn" id="mute">🔊</button><button class="iconbtn" id="overlayBtn" title="Overlay: keep this station playing, then pick another">⧉</button></div><div class="volrow" id="overlayWrap" hidden><span id="overlayName" class="ovname" title="Overlay station"></span><input id="volume2" type="range" min="0" max="1" step=".01" value=".35" title="Overlay volume"><button class="iconbtn" id="overlayStop" title="Stop overlay">×</button><button class="iconbtn" id="overlayDuck" aria-pressed="false" title="Duck the main station while the overlay has traffic">⤓</button></div></div>
 </footer>
 <div class="resize-handle" id="resizeLeft" title="Drag to resize"></div>
 <div class="resize-handle" id="resizeRight" title="Drag to resize"></div>
@@ -2590,14 +2590,96 @@ function startOverlay(st){
   }catch(e){}
   $('#overlayWrap').hidden = false;
   $('#overlayName').textContent = st.name;
+  if(ovDuckWanted()) ovDuckStart();
 }
 function stopOverlay(silent){
+  ovDuckStop();
   try{ audio2.pause(); audio2.removeAttribute('src'); }catch(e){}
   overlayStation = null;
   $('#overlayWrap').hidden = true;
   $('#overlayName').textContent = '';
   if(!silent) toast('Overlay stopped');
 }
+// ── Overlay ducking ─────────────────────────────────────────────────────────
+// SomaFM's SF 10-33 is a produced mix: ambient bed with scanner traffic riding over it, ducked
+// automatically. Our overlay is two live streams, so the balance is normally a hand-set fader.
+// This automates it using the app's own duck-token machinery (beginAudioDuck/endAudioDuck), which
+// already fades the main station under narration - an overlay with traffic is the same problem.
+// The level is measured from the overlay element's own waveform, so a quiet channel never ducks.
+let _ovNode=null, _ovAnalyser=null, _ovTimer=null, _ovBuf=null, _ovDuckToken=null;
+let _ovLoud=0, _ovQuiet=0;
+const OV_DUCK_CEILING=0.3, OV_ON_DB=0.02, OV_OFF_FRAMES=12, OV_ON_FRAMES=2;
+function ovDuckWanted(){ try{ return localStorage.getItem('arOverlayDuck')==='1'; }catch(e){ return false; } }
+function ovDuckMark(on){
+  const b=$('#overlayDuck');
+  if(!b) return;
+  b.setAttribute('aria-pressed', on?'true':'false');
+  b.style.color = on ? 'var(--accent)' : '';
+}
+function ovDuckEngage(active){
+  // hysteresis: two loud frames to duck, a dozen quiet ones to release, so the bed does not pump
+  // between syllables and does not stay down through a pause between transmissions.
+  if(active){
+    _ovLoud++; _ovQuiet=0;
+    if(_ovLoud>=OV_ON_FRAMES && _ovDuckToken==null) _ovDuckToken=beginAudioDuck('overlay-traffic',OV_DUCK_CEILING,220);
+  } else {
+    _ovQuiet++; _ovLoud=0;
+    if(_ovQuiet>=OV_OFF_FRAMES && _ovDuckToken!=null){ endAudioDuck(_ovDuckToken,600); _ovDuckToken=null; }
+  }
+}
+function ovDuckStop(){
+  if(_ovTimer){ clearInterval(_ovTimer); _ovTimer=null; }
+  if(_ovDuckToken!=null){ endAudioDuck(_ovDuckToken,300); _ovDuckToken=null; }
+  _ovLoud=0; _ovQuiet=0;
+  ovDuckMark(false);
+}
+function ovSameOrigin(u){ try{ return new URL(u, location.href).origin === location.origin; }catch(e){ return false; } }
+function ovDuckStart(){
+  // createMediaElementSource on a cross-origin element does NOT throw - it succeeds and the
+  // element goes silent, because the graph is tainted. So this is refused up front; a try/catch
+  // around the call would never fire and the overlay would simply stop making sound.
+  if(!ovSameOrigin(audio2.currentSrc || audio2.src || '')){
+    toast('Ducking needs the relay — this overlay is cross-origin.');
+    try{ localStorage.setItem('arOverlayDuck','0'); }catch(e){}   // do not nag on every overlay
+    ovDuckStop(); return false;
+  }
+  // An element can be bound to a MediaElementSource exactly once. The node is therefore created
+  // once and kept for the life of the page - tearing it down would silence the overlay for good.
+  try{
+    audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    if(!_ovNode){
+      _ovNode=audioCtx.createMediaElementSource(audio2);
+      _ovAnalyser=audioCtx.createAnalyser();
+      _ovAnalyser.fftSize=1024;
+      _ovNode.connect(_ovAnalyser);
+      _ovAnalyser.connect(audioCtx.destination);
+    }
+    _ovBuf=new Float32Array(_ovAnalyser.fftSize);
+    if(!_ovTimer){
+      _ovTimer=setInterval(function(){
+        if(!_ovAnalyser||!_ovBuf) return;
+        _ovAnalyser.getFloatTimeDomainData(_ovBuf);
+        let sum=0; for(let i=0;i<_ovBuf.length;i++){ const v=_ovBuf[i]; sum+=v*v; }
+        ovDuckEngage(Math.sqrt(sum/_ovBuf.length) > OV_ON_DB);
+      },100);
+    }
+    ovDuckMark(true);
+    return true;
+  }catch(e){
+    // Most likely cause: the overlay is cross-origin, which taints the graph and would silence it.
+    toast('Ducking needs the relay — the overlay stream is cross-origin.');
+    ovDuckStop();
+    return false;
+  }
+}
+function ovDuckToggle(){
+  if(!overlayActive()){ toast('Start an overlay first'); return; }
+  const on = !ovDuckWanted();
+  try{ localStorage.setItem('arOverlayDuck', on?'1':'0'); }catch(e){}
+  if(on) ovDuckStart(); else ovDuckStop();
+}
+
 function toggleOverlay(){
   if(overlayActive()){ stopOverlay(); return; }
   if(!current){ toast('Pick a station first'); return; }
@@ -2607,7 +2689,7 @@ function toggleOverlay(){
 }
 try{ const v = localStorage.getItem('arOverlayVolume'); if(v !== null) $('#volume2').value = v; }catch(e){}
 
-$('#play').onclick=$('#heroPlay').onclick=togglePlay;$('#favHero').onclick=$('#playerHeart').onclick=()=>toggleFav();$('#volume').oninput=e=>setUserVolume(+e.target.value, 0);$('#mute').onclick=()=>{audio.muted=!audio.muted;$('#mute').textContent=audio.muted?'🔇':'🔊'};$('#overlayBtn').onclick=toggleOverlay;$('#overlayStop').onclick=()=>stopOverlay();$('#volume2').oninput=e=>{try{audio2.volume=+e.target.value;}catch(_){}overlayRemember();};
+$('#play').onclick=$('#heroPlay').onclick=togglePlay;$('#favHero').onclick=$('#playerHeart').onclick=()=>toggleFav();$('#volume').oninput=e=>setUserVolume(+e.target.value, 0);$('#mute').onclick=()=>{audio.muted=!audio.muted;$('#mute').textContent=audio.muted?'🔇':'🔊'};$('#overlayBtn').onclick=toggleOverlay;$('#overlayStop').onclick=()=>stopOverlay();$('#overlayDuck').onclick=ovDuckToggle;$('#volume2').oninput=e=>{try{audio2.volume=+e.target.value;}catch(_){}overlayRemember();};
 // v10 Feature 6: Previous/Next cycle FAVORITES only (wrap; disabled < 2 favorites)
 $('#next').onclick=()=>cycleFav(1); $('#prev').onclick=()=>cycleFav(-1);
 $('#copyNow').onclick=copyNowPlaying; $('#retryNow').onclick=retryNowPlaying;
@@ -4565,6 +4647,8 @@ let _duckTokenSeq=0;
 const _duckTokens=new Map();
 let _userVolumeTarget=Math.max(0,Math.min(1,Number($('#volume')&&$('#volume').value)||1));
 function clampVolume(v){ return Math.max(0,Math.min(1,Number(v)||0)); }
+// If the page is hidden mid-fade the rAF chain stops part-written; land on the computed level.
+document.addEventListener('visibilitychange',function(){ try{ audio.volume=managedVolumeTarget(); }catch(e){} });
 function managedVolumeTarget(){
   let target=_userVolumeTarget;
   for(const d of _duckTokens.values()) target=Math.min(target,d.ceiling);
@@ -4609,7 +4693,11 @@ function armNarrationWatchdog(ms=90000){
 function fadeVolume(target, ms, done){
   if(_duckRAF){ cancelAnimationFrame(_duckRAF); _duckRAF=null; }
   target=clampVolume(target);
-  if(ms<=0||_prefersReduce()){ audio.volume=target; if(done)done(); return; }
+  // A hidden tab gets no animation frames at all (measured: 0 rAF ticks in 500ms), so an
+  // animated fade never progresses and the volume simply stays where it was. Ducking then
+  // silently fails exactly when someone is listening without looking at the page. Snap to the
+  // target instead: the fade is a nicety, arriving at the right level is not.
+  if(ms<=0||_prefersReduce()||document.hidden){ audio.volume=target; if(done)done(); return; }
   const start=audio.volume, t0=performance.now();
   (function step(t){ const k=Math.min(1,(t-t0)/ms); audio.volume=clampVolume(start+(target-start)*k); if(k<1){_duckRAF=requestAnimationFrame(step)} else { _duckRAF=null; if(done)done(); } })(performance.now());
 }

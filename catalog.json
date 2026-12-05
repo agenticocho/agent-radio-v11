@@ -73404,10 +73404,15 @@
   "stream_url": "https://ice4.somafm.com/sf1033-128-mp3",
   "stream_url_original": "https://api.somafm.com/sf1033.pls",
   "favicon": "https://api.somafm.com/logos/120/sf1033120.png?v=1781039119",
-  "genre": "Scanners — Police, Fire & Rescue",
+  "genre": "Scanner Mix",
   "tags": [
+   "scanner",
+   "fire",
+   "ems",
+   "police",
    "ambient",
-   "news"
+   "san francisco",
+   "mixed"
   ],
   "country": "The United States Of America",
   "country_code": "us",
@@ -73430,18 +73435,23 @@
   "source_url": "https://somafm.com/channels.json",
   "verification_status": "accepted",
   "checked_at": "2026-12-05T16:09:17Z",
-  "notes": "Imported from SomaFM channels.json; direct stream resolved from the channel's own .pls playlist.",
+  "notes": "SomaFM's produced scanner mix: San Francisco Fire/EMS radio traffic processed and mixed under ambient and experimental music, published as one balanced stream. Note that most SFPD traffic is now encrypted - the city moved police, fire and EMS to a new digital system and only initial dispatch/response remains public, so this stream is mostly fire and non-police emergency services. Filed under Scanners because it is scanner audio, even though its top-level formatting is ambient.",
   "favicon_source": "provider",
   "taxonomy": {
-   "genreRaw": "ambient / news",
+   "genreRaw": "Scanner Mix",
    "tagsRaw": [
+    "scanner",
+    "fire",
+    "ems",
+    "police",
     "ambient",
-    "news"
+    "san francisco",
+    "mixed"
    ],
    "genreParent": "Scanners — Police, Fire & Rescue",
    "stylesCanonical": [
     "Ambient",
-    "News"
+    "Scanner"
    ],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
   }
