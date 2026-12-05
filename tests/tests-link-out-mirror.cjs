@@ -30,7 +30,11 @@ function relayRules() {
   while ((m = line.exec(block)) !== null) {
     rules.push({ source: m[1], flags: m[2], service: m[3], url: m[4] });
   }
-  assert.ok(rules.length > 0, 'parsed zero rules out of LINK_OUT_HOSTS — the parser, not the policy, is broken');
+  // Zero rules is a legitimate policy (no provider is link-out-only), so the guard is that
+  // the parser saw every rule the block declares - not that there is at least one.
+  const declared = (block.match(/match\s*:/g) || []).length;
+  assert.equal(rules.length, declared,
+    `parsed ${rules.length} rule(s) but the block declares ${declared} — the parser, not the policy, is broken`);
   return rules;
 }
 

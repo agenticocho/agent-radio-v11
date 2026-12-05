@@ -16,9 +16,11 @@
 // not by us. A refusal recorded as "dead" flips to "available" the moment SomaFM changes
 // its gate, and their terms did not change with it.
 
-export const LINK_OUT_HOSTS = Object.freeze([
-  { match: /(^|\.)somafm\.com$/i, service: 'SomaFM', url: 'https://somafm.com/' },
-]);
+// EMPTY since 2026-12-01 (owner decision, recorded in full in the relay): SomaFM plays inside
+// Agent Radio rather than opening somafm.com. The mirror is kept - and kept empty - so the
+// rule has one home and `tests/tests-link-out-mirror.cjs` still guards the agreement between
+// this file and the relay. A future policy change is one rule in two places, not a rediscovery.
+export const LINK_OUT_HOSTS = Object.freeze([]);
 
 export function linkOutForStream(streamUrl) {
   let host;
