@@ -97,7 +97,7 @@ ffc04d36ec5d5bc1c81b9565b5c36bd4ce33580d687cd8f2d16914dbec92baa6  ./tests/tests-
 20965e8190ba96e4260a6b75d12fcfedf0f33a0e04c1dc48110292b64dde63b0  ./tests/tests-install-agent.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
 faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-layout-contract.cjs
-7302dce49fb31e3dc0546ca0ca09803e05aa51116a15714479ce8d14f383121e  ./tests/tests-link-out-mirror.cjs
+58a81d237e8dc91d50420fd2b431226054a8655b69d296b3a7d6a4e68ec53f2a  ./tests/tests-link-out-mirror.cjs
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
 f7cf0282e76fb3e39cc5788e2f4f520bdcc1a30f34f815d65070d40c6a05e033  ./tests/tests-runtime-controller-browser.cjs
 ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-runtime-controller.cjs
