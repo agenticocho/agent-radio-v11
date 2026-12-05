@@ -72850,7 +72850,7 @@
   "homepage": "https://somafm.com/beatblender/",
   "stream_url": "https://ice4.somafm.com/beatblender-128-mp3",
   "stream_url_original": "https://api.somafm.com/beatblender.pls",
-  "favicon": "https://api.somafm.com/logos/120/beatblender120.png?v=1781039119",
+  "favicon": "https://somafm.com/logos/120/beatblender120.png?v=1781039119",
   "genre": "electronic",
   "tags": [
    "electronic"
@@ -72898,7 +72898,7 @@
   "homepage": "https://somafm.com/brfm/",
   "stream_url": "https://ice4.somafm.com/brfm-128-mp3",
   "stream_url_original": "https://api.somafm.com/brfm.pls",
-  "favicon": "https://api.somafm.com/logos/120/brfm120.jpg?v=1674955621",
+  "favicon": "https://somafm.com/logos/120/brfm120.jpg?v=1674955621",
   "genre": "eclectic",
   "tags": [
    "eclectic"
@@ -72946,7 +72946,7 @@
   "homepage": "https://somafm.com/bootliquor/",
   "stream_url": "https://ice4.somafm.com/bootliquor-320-mp3",
   "stream_url_original": "https://api.somafm.com/bootliquor.pls",
-  "favicon": "https://api.somafm.com/logos/120/bootliquor120.jpg?v=1781039119",
+  "favicon": "https://somafm.com/logos/120/bootliquor120.jpg?v=1781039119",
   "genre": "americana",
   "tags": [
    "americana"
@@ -72994,7 +72994,7 @@
   "homepage": "https://somafm.com/bossa/",
   "stream_url": "https://ice4.somafm.com/bossa-256-mp3",
   "stream_url_original": "https://api.somafm.com/bossa.pls",
-  "favicon": "https://api.somafm.com/logos/120/bossa120.jpg?v=1781039370",
+  "favicon": "https://somafm.com/logos/120/bossa120.jpg?v=1781039370",
   "genre": "bossanova / world",
   "tags": [
    "bossanova",
@@ -73045,7 +73045,7 @@
   "homepage": "https://somafm.com/chillits/",
   "stream_url": "https://ice4.somafm.com/chillits-256-mp3",
   "stream_url_original": "https://api.somafm.com/chillits.pls",
-  "favicon": "https://api.somafm.com/logos/120/chillits120.png?v=1772560617",
+  "favicon": "https://somafm.com/logos/120/chillits120.png?v=1772560617",
   "genre": "chill / live",
   "tags": [
    "chill",
@@ -73096,7 +73096,7 @@
   "homepage": "https://somafm.com/cliqhop/",
   "stream_url": "https://ice4.somafm.com/cliqhop-256-mp3",
   "stream_url_original": "https://api.somafm.com/cliqhop.pls",
-  "favicon": "https://api.somafm.com/logos/120/cliqhop120.png?v=1674955401",
+  "favicon": "https://somafm.com/logos/120/cliqhop120.png?v=1674955401",
   "genre": "electronic",
   "tags": [
    "electronic"
@@ -73144,7 +73144,7 @@
   "homepage": "https://somafm.com/covers/",
   "stream_url": "https://ice4.somafm.com/covers-128-mp3",
   "stream_url_original": "https://api.somafm.com/covers.pls",
-  "favicon": "https://api.somafm.com/logos/120/covers120.jpg?v=1781039119",
+  "favicon": "https://somafm.com/logos/120/covers120.jpg?v=1781039119",
   "genre": "eclectic",
   "tags": [
    "eclectic"
@@ -73192,7 +73192,7 @@
   "homepage": "https://somafm.com/darkzone/",
   "stream_url": "https://ice4.somafm.com/darkzone-256-mp3",
   "stream_url_original": "https://api.somafm.com/darkzone.pls",
-  "favicon": "https://api.somafm.com/logos/120/darkzone120.jpg?v=1674958826",
+  "favicon": "https://somafm.com/logos/120/darkzone120.jpg?v=1674958826",
   "genre": "ambient",
   "tags": [
    "ambient"
@@ -73240,7 +73240,7 @@
   "homepage": "https://somafm.com/deepspaceone/",
   "stream_url": "https://ice4.somafm.com/deepspaceone-128-mp3",
   "stream_url_original": "https://api.somafm.com/deepspaceone.pls",
-  "favicon": "https://api.somafm.com/logos/120/deepspaceone120.gif?v=1674955392",
+  "favicon": "https://somafm.com/logos/120/deepspaceone120.gif?v=1674955392",
   "genre": "ambient",
   "tags": [
    "ambient"
@@ -73288,7 +73288,7 @@
   "homepage": "https://somafm.com/defcon/",
   "stream_url": "https://ice4.somafm.com/defcon-256-mp3",
   "stream_url_original": "https://api.somafm.com/defcon.pls",
-  "favicon": "https://api.somafm.com/logos/120/defcon120.png?v=1781243226",
+  "favicon": "https://somafm.com/logos/120/defcon120.png?v=1781243226",
   "genre": "electronic / specials",
   "tags": [
    "electronic",
@@ -73339,7 +73339,7 @@
   "homepage": "https://somafm.com/digitalis/",
   "stream_url": "https://ice4.somafm.com/digitalis-256-mp3",
   "stream_url_original": "https://api.somafm.com/digitalis.pls",
-  "favicon": "https://api.somafm.com/logos/120/digitalis120.png?v=1781039119",
+  "favicon": "https://somafm.com/logos/120/digitalis120.png?v=1781039119",
   "genre": "electronic / alternative",
   "tags": [
    "electronic",
@@ -73390,7 +73390,7 @@
   "homepage": "https://somafm.com/doomed/",
   "stream_url": "https://ice4.somafm.com/doomed-256-mp3",
   "stream_url_original": "https://api.somafm.com/doomed.pls",
-  "favicon": "https://api.somafm.com/logos/120/doomed120.png?v=1781039119",
+  "favicon": "https://somafm.com/logos/120/doomed120.png?v=1781039119",
   "genre": "ambient / industrial",
   "tags": [
    "ambient",
@@ -73441,7 +73441,7 @@
   "homepage": "https://somafm.com/dz2/",
   "stream_url": "https://ice4.somafm.com/dz2-128-mp3",
   "stream_url_original": "https://api.somafm.com/dz2.pls",
-  "favicon": "https://api.somafm.com/logos/120/dz2120.jpg?v=1781038238",
+  "favicon": "https://somafm.com/logos/120/dz2120.jpg?v=1781038238",
   "genre": "ambient",
   "tags": [
    "ambient"
@@ -73489,7 +73489,7 @@
   "homepage": "https://somafm.com/dubstep/",
   "stream_url": "https://ice4.somafm.com/dubstep-256-mp3",
   "stream_url_original": "https://api.somafm.com/dubstep.pls",
-  "favicon": "https://api.somafm.com/logos/120/dubstep120.png?v=1781039119",
+  "favicon": "https://somafm.com/logos/120/dubstep120.png?v=1781039119",
   "genre": "electronic",
   "tags": [
    "electronic"
@@ -73537,7 +73537,7 @@
   "homepage": "https://somafm.com/folkfwd/",
   "stream_url": "https://ice4.somafm.com/folkfwd-128-mp3",
   "stream_url_original": "https://api.somafm.com/folkfwd.pls",
-  "favicon": "https://api.somafm.com/logos/120/folkfwd120.jpg?v=1674955396",
+  "favicon": "https://somafm.com/logos/120/folkfwd120.jpg?v=1674955396",
   "genre": "folk / alternative",
   "tags": [
    "folk",
@@ -73588,7 +73588,7 @@
   "homepage": "https://somafm.com/groovesalad2/",
   "stream_url": "https://ice4.somafm.com/groovesalad2-256-mp3",
   "stream_url_original": "https://api.somafm.com/groovesalad2.pls",
-  "favicon": "https://api.somafm.com/logos/120/groovesalad2120.png?v=1779933336",
+  "favicon": "https://somafm.com/logos/120/groovesalad2120.png?v=1779933336",
   "genre": "ambient / electronic",
   "tags": [
    "ambient",
@@ -73639,7 +73639,7 @@
   "homepage": "https://somafm.com/gsclassic/",
   "stream_url": "https://ice4.somafm.com/gsclassic-128-mp3",
   "stream_url_original": "https://api.somafm.com/gsclassic.pls",
-  "favicon": "https://api.somafm.com/logos/120/gsclassic120.jpg?v=1747344773",
+  "favicon": "https://somafm.com/logos/120/gsclassic120.jpg?v=1747344773",
   "genre": "ambient / electronic",
   "tags": [
    "ambient",
@@ -73690,7 +73690,7 @@
   "homepage": "https://somafm.com/illstreet/",
   "stream_url": "https://ice4.somafm.com/illstreet-128-mp3",
   "stream_url_original": "https://api.somafm.com/illstreet.pls",
-  "favicon": "https://api.somafm.com/logos/120/illstreet120.jpg?v=1747344746",
+  "favicon": "https://somafm.com/logos/120/illstreet120.jpg?v=1747344746",
   "genre": "lounge",
   "tags": [
    "lounge"
@@ -73738,7 +73738,7 @@
   "homepage": "https://somafm.com/insound/",
   "stream_url": "https://ice4.somafm.com/insound-256-mp3",
   "stream_url_original": "https://api.somafm.com/insound.pls",
-  "favicon": "https://api.somafm.com/logos/120/insound120.jpg?v=1781039370",
+  "favicon": "https://somafm.com/logos/120/insound120.jpg?v=1781039370",
   "genre": "oldies",
   "tags": [
    "oldies"
@@ -73786,7 +73786,7 @@
   "homepage": "https://somafm.com/missioncontrol/",
   "stream_url": "https://ice4.somafm.com/missioncontrol-128-mp3",
   "stream_url_original": "https://api.somafm.com/missioncontrol.pls",
-  "favicon": "https://api.somafm.com/logos/120/missioncontrol120.jpg?v=1674955397",
+  "favicon": "https://somafm.com/logos/120/missioncontrol120.jpg?v=1674955397",
   "genre": "ambient / electronic",
   "tags": [
    "ambient",
@@ -73837,7 +73837,7 @@
   "homepage": "https://somafm.com/n5md/",
   "stream_url": "https://ice4.somafm.com/n5md-128-mp3",
   "stream_url_original": "https://api.somafm.com/n5md.pls",
-  "favicon": "https://api.somafm.com/logos/120/n5md120.png?v=1781039119",
+  "favicon": "https://somafm.com/logos/120/n5md120.png?v=1781039119",
   "genre": "specials",
   "tags": [
    "specials"
@@ -73885,7 +73885,7 @@
   "homepage": "https://somafm.com/7soul/",
   "stream_url": "https://ice4.somafm.com/7soul-128-mp3",
   "stream_url_original": "https://api.somafm.com/7soul.pls",
-  "favicon": "https://api.somafm.com/logos/120/7soul120.png?v=1674955401",
+  "favicon": "https://somafm.com/logos/120/7soul120.png?v=1674955401",
   "genre": "oldies",
   "tags": [
    "oldies"
@@ -73933,7 +73933,7 @@
   "homepage": "https://somafm.com/sf1033/",
   "stream_url": "https://ice4.somafm.com/sf1033-128-mp3",
   "stream_url_original": "https://api.somafm.com/sf1033.pls",
-  "favicon": "https://api.somafm.com/logos/120/sf1033120.png?v=1781039119",
+  "favicon": "https://somafm.com/logos/120/sf1033120.png?v=1781039119",
   "genre": "Scanner Mix",
   "tags": [
    "scanner",
@@ -73994,7 +73994,7 @@
   "homepage": "https://somafm.com/sfinsf/",
   "stream_url": "https://ice4.somafm.com/sfinsf-128-mp3",
   "stream_url_original": "https://api.somafm.com/sfinsf.pls",
-  "favicon": "https://api.somafm.com/logos/120/sfinsf120.jpg?v=1746584417",
+  "favicon": "https://somafm.com/logos/120/sfinsf120.jpg?v=1746584417",
   "genre": "spoken",
   "tags": [
    "spoken"
@@ -74042,7 +74042,7 @@
   "homepage": "https://somafm.com/scanner/",
   "stream_url": "https://ice4.somafm.com/scanner-128-mp3",
   "stream_url_original": "https://api.somafm.com/scanner.pls",
-  "favicon": "https://api.somafm.com/logos/120/sf1033120.png?v=1781039188",
+  "favicon": "https://somafm.com/logos/120/sf1033120.png?v=1781039188",
   "genre": "Police Scanner",
   "tags": [
    "live",
@@ -74093,7 +74093,7 @@
   "homepage": "https://somafm.com/live/",
   "stream_url": "https://ice4.somafm.com/live-128-mp3",
   "stream_url_original": "https://api.somafm.com/live.pls",
-  "favicon": "https://api.somafm.com/logos/120/live120.jpg?v=1782343536",
+  "favicon": "https://somafm.com/logos/120/live120.jpg?v=1782343536",
   "genre": "live / specials",
   "tags": [
    "live",
@@ -74144,7 +74144,7 @@
   "homepage": "https://somafm.com/specials/",
   "stream_url": "https://ice4.somafm.com/specials-128-mp3",
   "stream_url_original": "https://api.somafm.com/specials.pls",
-  "favicon": "https://api.somafm.com/logos/120/SomaFMDJSquare120.jpg?v=1674955397",
+  "favicon": "https://somafm.com/logos/120/SomaFMDJSquare120.jpg?v=1674955397",
   "genre": "specials",
   "tags": [
    "specials"
@@ -74192,7 +74192,7 @@
   "homepage": "https://somafm.com/sonicuniverse/",
   "stream_url": "https://ice4.somafm.com/sonicuniverse-256-mp3",
   "stream_url_original": "https://api.somafm.com/sonicuniverse.pls",
-  "favicon": "https://api.somafm.com/logos/120/sonicuniverse120.jpg?v=1781039119",
+  "favicon": "https://somafm.com/logos/120/sonicuniverse120.jpg?v=1781039119",
   "genre": "jazz",
   "tags": [
    "jazz"
@@ -74240,7 +74240,7 @@
   "homepage": "https://somafm.com/suburbsofgoa/",
   "stream_url": "https://ice4.somafm.com/suburbsofgoa-128-mp3",
   "stream_url_original": "https://api.somafm.com/suburbsofgoa.pls",
-  "favicon": "https://api.somafm.com/logos/120/sog120.jpg?v=1781039119",
+  "favicon": "https://somafm.com/logos/120/sog120.jpg?v=1781039119",
   "genre": "world",
   "tags": [
    "world"
@@ -74288,7 +74288,7 @@
   "homepage": "https://somafm.com/synphaera/",
   "stream_url": "https://ice4.somafm.com/synphaera-256-mp3",
   "stream_url_original": "https://api.somafm.com/synphaera.pls",
-  "favicon": "https://api.somafm.com/logos/120/synphaera120.jpg?v=1674955890",
+  "favicon": "https://somafm.com/logos/120/synphaera120.jpg?v=1674955890",
   "genre": "ambient / electronic",
   "tags": [
    "ambient",
@@ -74339,7 +74339,7 @@
   "homepage": "https://somafm.com/thistle/",
   "stream_url": "https://ice4.somafm.com/thistle-128-mp3",
   "stream_url_original": "https://api.somafm.com/thistle.pls",
-  "favicon": "https://api.somafm.com/logos/120/thistle120.png?v=1779933644",
+  "favicon": "https://somafm.com/logos/120/thistle120.png?v=1779933644",
   "genre": "celtic / world",
   "tags": [
    "celtic",
@@ -74390,7 +74390,7 @@
   "homepage": "https://somafm.com/tikitime/",
   "stream_url": "https://ice4.somafm.com/tikitime-256-mp3",
   "stream_url_original": "https://api.somafm.com/tikitime.pls",
-  "favicon": "https://api.somafm.com/logos/120/tikitime120.jpg?v=1695349535",
+  "favicon": "https://somafm.com/logos/120/tikitime120.jpg?v=1695349535",
   "genre": "tiki / world",
   "tags": [
    "tiki",
@@ -74441,7 +74441,7 @@
   "homepage": "https://somafm.com/thetrip/",
   "stream_url": "https://ice4.somafm.com/thetrip-128-mp3",
   "stream_url_original": "https://api.somafm.com/thetrip.pls",
-  "favicon": "https://api.somafm.com/logos/120/thetrip120.jpg?v=1674955397",
+  "favicon": "https://somafm.com/logos/120/thetrip120.jpg?v=1674955397",
   "genre": "electronic",
   "tags": [
    "electronic"
@@ -74489,7 +74489,7 @@
   "homepage": "https://somafm.com/vaporwaves/",
   "stream_url": "https://ice4.somafm.com/vaporwaves-128-mp3",
   "stream_url_original": "https://api.somafm.com/vaporwaves.pls",
-  "favicon": "https://api.somafm.com/logos/120/vaporwaves120.jpg?v=1674960255",
+  "favicon": "https://somafm.com/logos/120/vaporwaves120.jpg?v=1674960255",
   "genre": "electronic",
   "tags": [
    "electronic"
@@ -75611,7 +75611,7 @@
   "homepage": "https://frankfortweather.us/",
   "stream_url": "https://wxradio.org/KY-Frankfort-WZ2523",
   "stream_url_original": "https://wxradio.org/KY-Frankfort-WZ2523",
-  "favicon": "https://frankfortweather.us/favicon.ico",
+  "favicon": "https://www.weather.gov/favicon.ico",
   "genre": "Scanners — Weather",
   "tags": [
    "weather radio",
