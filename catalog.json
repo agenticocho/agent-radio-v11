@@ -75332,5 +75332,599 @@
    ],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
   }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-atlanta-hartsfield-ground-01",
+  "station_uuid": null,
+  "name": "LiveATC — Atlanta Hartsfield Ground",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/katl_gnd",
+  "stream_url_original": "https://d.liveatc.net/katl_gnd",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "Georgia",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-atlanta-hartsfield-tower-01",
+  "station_uuid": null,
+  "name": "LiveATC — Atlanta Hartsfield Tower",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/katl_twr",
+  "stream_url_original": "https://d.liveatc.net/katl_twr",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "Georgia",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-newark-liberty-tower-01",
+  "station_uuid": null,
+  "name": "LiveATC — Newark Liberty Tower",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/kewr_twr",
+  "stream_url_original": "https://d.liveatc.net/kewr_twr",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "New Jersey",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-jfk-ground-01",
+  "station_uuid": null,
+  "name": "LiveATC — JFK Ground",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/kjfk_gnd",
+  "stream_url_original": "https://d.liveatc.net/kjfk_gnd",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "New York",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-jfk-tower-01",
+  "station_uuid": null,
+  "name": "LiveATC — JFK Tower",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/kjfk_twr",
+  "stream_url_original": "https://d.liveatc.net/kjfk_twr",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "New York",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-los-angeles-ground-01",
+  "station_uuid": null,
+  "name": "LiveATC — Los Angeles Ground",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/klax_gnd",
+  "stream_url_original": "https://d.liveatc.net/klax_gnd",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "California",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-los-angeles-tower-01",
+  "station_uuid": null,
+  "name": "LiveATC — Los Angeles Tower",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/klax_twr",
+  "stream_url_original": "https://d.liveatc.net/klax_twr",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "California",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-oakland-approach-01",
+  "station_uuid": null,
+  "name": "LiveATC — Oakland Approach",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/koak_app",
+  "stream_url_original": "https://d.liveatc.net/koak_app",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "California",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-san-francisco-ground-01",
+  "station_uuid": null,
+  "name": "LiveATC — San Francisco Ground",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/ksfo_gnd",
+  "stream_url_original": "https://d.liveatc.net/ksfo_gnd",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "California",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-san-francisco-tower-01",
+  "station_uuid": null,
+  "name": "LiveATC — San Francisco Tower",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/ksfo_twr",
+  "stream_url_original": "https://d.liveatc.net/ksfo_twr",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "California",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-st-louis-approach-01",
+  "station_uuid": null,
+  "name": "LiveATC — St. Louis Approach",
+  "network": "LiveATC",
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/kstl_app",
+  "stream_url_original": "https://d.liveatc.net/kstl_app",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "Missouri",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T17:05:19Z",
+  "notes": "LiveATC redirects to a per-request edge host; browsers follow it. The provider rate-limits bursts - verify with spacing, not in a tight loop, or the edge host resets connections for a while.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners — Aviation",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
  }
 ]

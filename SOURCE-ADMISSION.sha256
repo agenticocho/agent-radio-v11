@@ -33,7 +33,7 @@ ca3f329e9c20b51f1b81a99d2a76fe5d3fbe61b8bf9cbd2eb6f55d6331fe9cbe  ./app/vendor/N
 cfc70cc9e9fc63d071919e087670abc760c8fd1bc889b88588026e4d22193bbe  ./app/vendor/hls.min.js
 9248fb1aa6d9da374e78b2c62722df398cccbc683ff517693a649415ea7dffc2  ./assets/agent-radio.svg
 f2884cee4af11624588f397208213cff12c020fc0252fc9d088b4cc8e0017bdf  ./assets/screenshot.png
-0a74d829918daae872438fa27c18ee3dd36f359ffc86770e933501b5bcddfadc  ./catalog.json
+42dd80d1b81c70042c5e892c6951af7e6aaa9e501d8009b32e7968fa2e2087f9  ./catalog.json
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./docs/.nojekyll
 ee3d281a000ae73df14256bf607e03c4f0ae9b685d45bca8b622cb8b52fc38ec  ./docs/README.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./docs/agent-radio-analysis-engine-v1.1.js
@@ -57,7 +57,7 @@ c7e8a3a872c945654edec8f94bd49866f05f86286d8ffe56a0931c2e461bfb8f  ./docs/art-ori
 50e44499bd8edf54591a0956bead882e82b041292502392a75983a7ca61cef4a  ./docs/icons/icon-192.png
 a443685112b07213c2feab3ffddaa682edc5b9750a47132059f335a5002d8f67  ./docs/icons/icon-512.png
 831412e1a255144b6a1c7511a0c6434a17bad5d6c5aa0a025f193631a7cf436b  ./docs/icons/icon-maskable-512.png
-9091a8aba77864041d0eb38b5d36a85e0d98ea033b2eef2b2cc6ebdca8ed0bb3  ./docs/index.html
+66e8e1837e568eb5503f8d67a9f7f5a20d0ae7e0d747d32dd5984eb00c758e8e  ./docs/index.html
 979a6a5c012db7ff2dda32b05b4596e8801d190d826e28436ac9b6cf86f611fb  ./docs/manifest.webmanifest
 66df07ce7832758d7ef0db01ac4a94c271dda927b032ea6ace36fb3a9310ba39  ./docs/now-playing.json
 ab5597967801b8201b8b818a44016cd75441e61a43c9062ccd00ee00cb8a8b1e  ./docs/streams.json
