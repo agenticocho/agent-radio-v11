@@ -3,6 +3,12 @@
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://127.0.0.1:18183 http://localhost:18183 http://127.0.0.1:8081 http://127.0.0.1:8090 http://127.0.0.1:8091 http://127.0.0.1:19081 https://musicbrainz.org https://coverartarchive.org https://www.wikidata.org https://*.wikipedia.org https://archive.org https://*.archive.org; img-src 'self' data: https: https://upload.wikimedia.org https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob: https: http://127.0.0.1:18183 http://localhost:18183; object-src 'none'; frame-src 'none';">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- A media element has no referrerPolicy of its own - HTMLMediaElement exposes no such
+     property, measured - so a station that refuses our origin by Referer can only be
+     fixed at document level. SomaFM answers 403 to https://agenticocho.github.io/ and
+     200 with no Referer. Artwork <img> DOES support the attribute, so those are given
+     the browser default back explicitly: some art hosts want a referrer. -->
+<meta name="referrer" content="no-referrer">
 <title>Agent Radio</title>
   <!-- installable: on iOS this becomes a home-screen app, and the OS media card is
        already wired via the Media Session API -->
@@ -1901,7 +1907,7 @@ html, body{ overflow-x: hidden !important; max-width: 100% !important; }
      request, which blocks every station that does not send Access-Control-Allow-Origin
      (Classic Vinyl HD, Christmas Vinyl HD and others). <audio> playback does not need
      CORS - only reading decoded samples does, and this page never does that. -->
-  <audio id="audio" preload="none" referrerpolicy="no-referrer"></audio>
+  <audio id="audio" preload="none"></audio>
 
 <script>window.AGENT_RADIO_LLM_BASE = "http://127.0.0.1:19081";</script>
 <script src="/agent-radio-llm-bridge.js"></script>
@@ -2293,7 +2299,7 @@ function monoHTML(s){ return `<span class="mono">${monogram(s)}</span>`; }
 function artInner(s){
   const src = favUrl(s.id);
   if (s.favicon && src && artState.get(s.id) !== 'fail')
-    return `<img class="art" data-id="${s.id}" src="${src}" loading="lazy" decoding="async" alt="">`;
+    return `<img class="art" data-id="${s.id}" src="${src}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="">`;
   return monoHTML(s);
 }
 function failToMono(img){
@@ -2330,7 +2336,7 @@ function setArt(el, s, art){
   if (!url || (useFav && artState.get(s.id)==='fail')){
     if (img) img.remove(); span.style.display=''; span.textContent=monogram(s); return;
   }
-  if (!img){ img=document.createElement('img'); img.loading='lazy'; el.appendChild(img); }
+  if (!img){ img=document.createElement('img'); img.loading='lazy'; img.referrerPolicy='strict-origin-when-cross-origin'; el.appendChild(img); }
   let retried=false;
   img.onerror = ()=>{ if (!useFav){ setArt(el, s, null); return; } if (!retried){ retried=true; img.src=favUrl(s.id)+'?r=1'; return; } artState.set(s.id,'fail'); img.remove(); span.style.display=''; span.textContent=monogram(s); };
   img.onload = ()=>{ if (img.naturalWidth>0){ if (useFav) artState.set(s.id,'ok'); img.style.display=''; span.style.display='none'; } else img.onerror(); };
