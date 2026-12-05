@@ -74198,5 +74198,1733 @@
    ],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
   }
+ },
+ {
+  "id": "ar-us-scanner-san-mateo-fire-dispatch-control-1-01",
+  "station_uuid": null,
+  "name": "San Mateo Fire Dispatch Control 1",
+  "network": null,
+  "homepage": "https://cast1.sql2.smrn.com/",
+  "stream_url": "https://cast1.sql2.smrn.com/7401/",
+  "stream_url_original": "https://cast1.sql2.smrn.com/7401/",
+  "favicon": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE%2CSIZE%2CURL&url=http%3A%2F%2Fcast1.sql2.smrn.com&size=128",
+  "genre": "Dispatch",
+  "tags": [
+   "scanner",
+   "dispatch",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 24,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Dispatch",
+   "tagsRaw": [
+    "scanner",
+    "dispatch",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-kamloops-fire-rescue-scanner-01",
+  "station_uuid": null,
+  "name": "Kamloops Fire Rescue Scanner",
+  "network": null,
+  "homepage": "https://www.scanbc.com/",
+  "stream_url": "http://icecast0.scanbc.com/kamloops",
+  "stream_url_original": "http://icecast0.scanbc.com/kamloops",
+  "favicon": null,
+  "genre": "Dispatch",
+  "tags": [
+   "scanner",
+   "dispatch",
+   "public safety",
+   "emergency"
+  ],
+  "country": "Canada",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 24,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "proxy_required",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Dispatch",
+   "tagsRaw": [
+    "scanner",
+    "dispatch",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-bay-county-scanner-01",
+  "station_uuid": null,
+  "name": "Bay County Scanner",
+  "network": null,
+  "homepage": "http://baycountyscanner.org/",
+  "stream_url": "http://feeds.baycountyscanner.org:8010/scanner.mp3",
+  "stream_url_original": "http://feeds.baycountyscanner.org:8010/scanner.mp3",
+  "favicon": null,
+  "genre": "Dispatch",
+  "tags": [
+   "scanner",
+   "dispatch",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 16,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "proxy_required",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Dispatch",
+   "tagsRaw": [
+    "scanner",
+    "dispatch",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-zt-dispatch-7500-repeater-scanner-01",
+  "station_uuid": null,
+  "name": "ZT Dispatch 7500 Repeater Scanner",
+  "network": null,
+  "homepage": "https://www.zapstech.net/feed",
+  "stream_url": "http://philipiptv.freeddns.org:8082/ZTSCANNER",
+  "stream_url_original": "http://philipiptv.freeddns.org:8082/ZTSCANNER",
+  "favicon": null,
+  "genre": "Dispatch",
+  "tags": [
+   "scanner",
+   "dispatch",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 128,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "proxy_required",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Dispatch",
+   "tagsRaw": [
+    "scanner",
+    "dispatch",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-kdo89-01",
+  "station_uuid": null,
+  "name": "KDO89",
+  "network": null,
+  "homepage": "https://www.weather.gov/nwr/sites?site=KDO89",
+  "stream_url": "https://wxr.gwes-cdn.net/KDO89-Alt2",
+  "stream_url_original": "https://wxr.gwes-cdn.net/KDO89-Alt2",
+  "favicon": "https://www.weather.gov/bundles/templating/images/header/header.png",
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 64,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-kih35-162-55-noaa-weatherradio-pittsburgh-pennsylvania-01",
+  "station_uuid": null,
+  "name": "KIH35 162.55 - NOAA Weatherradio - Pittsburgh, Pennsylvania",
+  "network": null,
+  "homepage": "https://www.weather.gov/nwr/sites?site=KIH35",
+  "stream_url": "https://wxradio.org/PA-Pittsburgh-KIH35",
+  "stream_url_original": "https://wxradio.org/PA-Pittsburgh-KIH35",
+  "favicon": "https://www.weather.gov/bundles/templating/images/header/header.png",
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 192,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-noaa-atl-01",
+  "station_uuid": null,
+  "name": "NOAA ATL",
+  "network": null,
+  "homepage": "https://www.weatherusa.net/radio",
+  "stream_url": "https://wxradio.org/GA-Athens-WXK56",
+  "stream_url_original": "https://wxradio.org/GA-Athens-WXK56",
+  "favicon": null,
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-noaa-weather-radio-dallas-texas-kec56-01",
+  "station_uuid": null,
+  "name": "NOAA Weather Radio - Dallas, Texas (KEC56)",
+  "network": null,
+  "homepage": "https://www.weatherusa.net/radio",
+  "stream_url": "https://wxradio.org/TX-Dallas-KEC56",
+  "stream_url_original": "https://wxradio.org/TX-Dallas-KEC56",
+  "favicon": "https://wxradio.org/TX-Dallas-KEC56",
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-noaa-weather-radio-kec49-monterey-california-01",
+  "station_uuid": null,
+  "name": "NOAA Weather Radio KEC49, Monterey, California",
+  "network": null,
+  "homepage": "https://www.weather.gov/nwr/sites?site=KEC49",
+  "stream_url": "https://wxradio.org/CA-Monterey-KEC49",
+  "stream_url_original": "https://wxradio.org/CA-Monterey-KEC49",
+  "favicon": "https://wxradio.org/favicon.ico",
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-noaa-weather-radio-khb60-seattle-01",
+  "station_uuid": null,
+  "name": "NOAA Weather Radio KHB60 Seattle",
+  "network": null,
+  "homepage": "https://wxradio.bobc.io/",
+  "stream_url": "https://wxradio.bobc.io/stream/KHB60",
+  "stream_url_original": "https://wxradio.bobc.io/stream/KHB60",
+  "favicon": "https://wxradio.bobc.io/noaa.png",
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-noaa-weather-radio-kwo35-nyc-northern-nj-01",
+  "station_uuid": null,
+  "name": "NOAA Weather Radio KWO35 - NYC / Northern NJ",
+  "network": null,
+  "homepage": "https://www.weather.gov/okx/NYCtransmitterwebpage",
+  "stream_url": "https://wxradio.org/NY-NewYorkCity-KWO35",
+  "stream_url_original": "https://wxradio.org/NY-NewYorkCity-KWO35",
+  "favicon": null,
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-noaa-weather-radio-station-wxk49-in-memphis-tennessee-01",
+  "station_uuid": null,
+  "name": "NOAA Weather Radio Station WXK49 in Memphis, Tennessee",
+  "network": null,
+  "homepage": "https://memphisweatherradio.com/",
+  "stream_url": "https://usa10.fastcast4u.com:3210/1",
+  "stream_url_original": "https://usa10.fastcast4u.com:3210/1",
+  "favicon": null,
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 128,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-noaa-weather-radio-wwg24-puget-sound-marine-01",
+  "station_uuid": null,
+  "name": "NOAA Weather Radio WWG24 Puget Sound Marine",
+  "network": null,
+  "homepage": "https://wxradio.bobc.io/",
+  "stream_url": "https://wxradio.bobc.io/stream/WWG24",
+  "stream_url_original": "https://wxradio.bobc.io/stream/WWG24",
+  "favicon": "https://wxradio.bobc.io/noaa.png",
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-stillwater-noaa-weather-radio-01",
+  "station_uuid": null,
+  "name": "Stillwater NOAA Weather radio",
+  "network": null,
+  "homepage": "https://stillwaterweather.com/wxradio",
+  "stream_url": "https://wxradio.org/OK-Stillwater-WNG654",
+  "stream_url_original": "https://wxradio.org/OK-Stillwater-WNG654",
+  "favicon": null,
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-wng706-162-450-01",
+  "station_uuid": null,
+  "name": "WNG706 162.450",
+  "network": null,
+  "homepage": "https://www.weather.gov/nwr/sites?site=WNG706",
+  "stream_url": "https://wxr.gwes-cdn.net/WNG706",
+  "stream_url_original": "https://wxr.gwes-cdn.net/WNG706",
+  "favicon": null,
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-wxj71-162-475-noaa-weather-radio-peoria-il-01",
+  "station_uuid": null,
+  "name": "WXJ71 162.475 NOAA Weather Radio Peoria, IL",
+  "network": null,
+  "homepage": "https://www.weather.gov/nwr/sites?site=WXJ71",
+  "stream_url": "https://wxradio.org/IL-Peoria-WXJ71",
+  "stream_url_original": "https://wxradio.org/IL-Peoria-WXJ71",
+  "favicon": "https://www.weather.gov/images/nwr/AllHazardsNWR.jpg",
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-wz2523-noaa-weather-radio-01",
+  "station_uuid": null,
+  "name": "WZ2523 - NOAA Weather Radio",
+  "network": null,
+  "homepage": "https://frankfortweather.us/",
+  "stream_url": "https://wxradio.org/KY-Frankfort-WZ2523",
+  "stream_url_original": "https://wxradio.org/KY-Frankfort-WZ2523",
+  "favicon": "https://frankfortweather.us/favicon.ico",
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner--01",
+  "station_uuid": null,
+  "name": "上海天气台",
+  "network": null,
+  "homepage": "http://www.ajmide.com/home/contact.html",
+  "stream_url": "https://lhttp.qtfm.cn/live/20500176/64k.mp3",
+  "stream_url_original": "https://lhttp.qtfm.cn/live/20500176/64k.mp3",
+  "favicon": "https://pic.qtfm.cn/sso/48/1679640382475_91nNw0Shg.png",
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "China",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": "provider",
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-noaa-weather-radio-altoona-pa-01",
+  "station_uuid": null,
+  "name": "NOAA Weather Radio -  Altoona, PA",
+  "network": null,
+  "homepage": "http://streams.prosaic-expressions.com/wng589.mp3",
+  "stream_url": "http://streams.prosaic-expressions.com/wng589.mp3",
+  "stream_url_original": "http://streams.prosaic-expressions.com/wng589.mp3",
+  "favicon": null,
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "proxy_required",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-noaa-weather-radio-khb36-manassas-va-162-550-mhz-01",
+  "station_uuid": null,
+  "name": "NOAA Weather Radio - KHB36 - Manassas, VA - 162.550 MHz",
+  "network": null,
+  "homepage": "http://www.nws.noaa.gov/nwr/coverage/site2.php?State=VA&Site=KHB36",
+  "stream_url": "http://stream.mikev.com/khb36.mp3",
+  "stream_url_original": "http://stream.mikev.com/khb36.mp3",
+  "favicon": null,
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "proxy_required",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-noaa-weather-radio-kec74-indianapolis-in-01",
+  "station_uuid": null,
+  "name": "NOAA Weather Radio KEC74 Indianapolis, IN",
+  "network": null,
+  "homepage": "https://www.weather.gov/nwr/sites?site=KEC74",
+  "stream_url": "http://wxradio.org:8000/IN-Indianapolis-KEC74",
+  "stream_url_original": "http://wxradio.org:8000/IN-Indianapolis-KEC74",
+  "favicon": null,
+  "genre": "Weather Radio",
+  "tags": [
+   "weather radio",
+   "noaa",
+   "public safety",
+   "emergency"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 32,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "proxy_required",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Weather Radio",
+   "tagsRaw": [
+    "weather radio",
+    "noaa",
+    "public safety",
+    "emergency"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Weather Radio"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-atlanta-hartsfield-ground-01",
+  "station_uuid": null,
+  "name": "LiveATC — Atlanta Hartsfield Ground",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/katl_gnd",
+  "stream_url_original": "https://d.liveatc.net/katl_gnd",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "Georgia",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-atlanta-hartsfield-tower-01",
+  "station_uuid": null,
+  "name": "LiveATC — Atlanta Hartsfield Tower",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/katl_twr",
+  "stream_url_original": "https://d.liveatc.net/katl_twr",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "Georgia",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-newark-liberty-tower-01",
+  "station_uuid": null,
+  "name": "LiveATC — Newark Liberty Tower",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/kewr_twr",
+  "stream_url_original": "https://d.liveatc.net/kewr_twr",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "New Jersey",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-jfk-ground-01",
+  "station_uuid": null,
+  "name": "LiveATC — JFK Ground",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/kjfk_gnd",
+  "stream_url_original": "https://d.liveatc.net/kjfk_gnd",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "New York",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-jfk-tower-01",
+  "station_uuid": null,
+  "name": "LiveATC — JFK Tower",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/kjfk_twr",
+  "stream_url_original": "https://d.liveatc.net/kjfk_twr",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "New York",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-los-angeles-ground-01",
+  "station_uuid": null,
+  "name": "LiveATC — Los Angeles Ground",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/klax_gnd",
+  "stream_url_original": "https://d.liveatc.net/klax_gnd",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "California",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-los-angeles-tower-01",
+  "station_uuid": null,
+  "name": "LiveATC — Los Angeles Tower",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/klax_twr",
+  "stream_url_original": "https://d.liveatc.net/klax_twr",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "California",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-oakland-approach-01",
+  "station_uuid": null,
+  "name": "LiveATC — Oakland Approach",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/koak_app",
+  "stream_url_original": "https://d.liveatc.net/koak_app",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "California",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-san-francisco-ground-01",
+  "station_uuid": null,
+  "name": "LiveATC — San Francisco Ground",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/ksfo_gnd",
+  "stream_url_original": "https://d.liveatc.net/ksfo_gnd",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "California",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-san-francisco-tower-01",
+  "station_uuid": null,
+  "name": "LiveATC — San Francisco Tower",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/ksfo_twr",
+  "stream_url_original": "https://d.liveatc.net/ksfo_twr",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "California",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-liveatc-st-louis-approach-01",
+  "station_uuid": null,
+  "name": "LiveATC — St. Louis Approach",
+  "network": null,
+  "homepage": "https://www.liveatc.net/",
+  "stream_url": "https://d.liveatc.net/kstl_app",
+  "stream_url_original": "https://d.liveatc.net/kstl_app",
+  "favicon": null,
+  "genre": "Air Traffic Control",
+  "tags": [
+   "aviation",
+   "atc",
+   "airband",
+   "scanner"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "Missouri",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T16:24:57Z",
+  "notes": "Public-safety feed for the Scanners genre; verified to return audio at import.",
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Air Traffic Control",
+   "tagsRaw": [
+    "aviation",
+    "atc",
+    "airband",
+    "scanner"
+   ],
+   "genreParent": "Scanners",
+   "stylesCanonical": [
+    "Air Traffic Control"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
  }
 ]
