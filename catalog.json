@@ -76414,7 +76414,7 @@
   "source_url": null,
   "verification_status": "accepted",
   "checked_at": "2026-12-05T20:17:32Z",
-  "notes": "Live amateur radio repeater. Measured 59.9s at peak -23.5 dBFS with 7 transmission gaps. Repeaters are idle most of the time: a quiet minute means the repeater is working, not that the feed is broken.",
+  "notes": "Live amateur radio repeater. Measured 59.9s at peak -23.5 dBFS with 7 transmission gaps. Repeaters are idle most of the time: a quiet minute means the repeater is working, not that the feed is broken. Host note (stream.hobbyscoop.nl): the mount carries strong audio - verified at peak -13 to -24 dBFS with dozens of transmission gaps - but this host silences connections after a burst of probes from one address, the same behaviour LiveATC shows. If it plays silence, wait rather than conclude the mount is dead; a single listener is well inside its limits.",
   "measured": {
    "peak_dbfs": -23.5,
    "quiet_fraction": 0.93,
@@ -76475,7 +76475,7 @@
   "source_url": null,
   "verification_status": "accepted",
   "checked_at": "2026-12-05T20:17:32Z",
-  "notes": "Live amateur radio repeater. Measured 59.9s at peak -17.9 dBFS with 12 transmission gaps. Repeaters are idle most of the time: a quiet minute means the repeater is working, not that the feed is broken.",
+  "notes": "Live amateur radio repeater. Measured 59.9s at peak -17.9 dBFS with 12 transmission gaps. Repeaters are idle most of the time: a quiet minute means the repeater is working, not that the feed is broken. Host note (stream.hobbyscoop.nl): the mount carries strong audio - verified at peak -13 to -24 dBFS with dozens of transmission gaps - but this host silences connections after a burst of probes from one address, the same behaviour LiveATC shows. If it plays silence, wait rather than conclude the mount is dead; a single listener is well inside its limits.",
   "measured": {
    "peak_dbfs": -17.9,
    "quiet_fraction": 0.9,
@@ -76536,7 +76536,7 @@
   "source_url": null,
   "verification_status": "accepted",
   "checked_at": "2026-12-05T20:17:32Z",
-  "notes": "Live amateur radio repeater. Measured 59.9s at peak -14.5 dBFS with 43 transmission gaps. Repeaters are idle most of the time: a quiet minute means the repeater is working, not that the feed is broken.",
+  "notes": "Live amateur radio repeater. Measured 59.9s at peak -14.5 dBFS with 43 transmission gaps. Repeaters are idle most of the time: a quiet minute means the repeater is working, not that the feed is broken. Host note (stream.hobbyscoop.nl): the mount carries strong audio - verified at peak -13 to -24 dBFS with dozens of transmission gaps - but this host silences connections after a burst of probes from one address, the same behaviour LiveATC shows. If it plays silence, wait rather than conclude the mount is dead; a single listener is well inside its limits.",
   "measured": {
    "peak_dbfs": -14.5,
    "quiet_fraction": 0.5,
@@ -76597,7 +76597,7 @@
   "source_url": null,
   "verification_status": "accepted",
   "checked_at": "2026-12-05T20:17:32Z",
-  "notes": "Live amateur radio repeater. Measured 59.9s at peak -13.3 dBFS with 11 transmission gaps. Repeaters are idle most of the time: a quiet minute means the repeater is working, not that the feed is broken.",
+  "notes": "Live amateur radio repeater. Measured 59.9s at peak -13.3 dBFS with 11 transmission gaps. Repeaters are idle most of the time: a quiet minute means the repeater is working, not that the feed is broken. Host note (stream.hobbyscoop.nl): the mount carries strong audio - verified at peak -13 to -24 dBFS with dozens of transmission gaps - but this host silences connections after a burst of probes from one address, the same behaviour LiveATC shows. If it plays silence, wait rather than conclude the mount is dead; a single listener is well inside its limits.",
   "measured": {
    "peak_dbfs": -13.3,
    "quiet_fraction": 0.92,
