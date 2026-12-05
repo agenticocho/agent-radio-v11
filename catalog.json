@@ -75926,5 +75926,446 @@
    ],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
   }
+ },
+ {
+  "id": "ar-us-scanner-monroe-county-fire-service-talkgroup-01",
+  "station_uuid": null,
+  "name": "Monroe County Fire Service Talkgroup",
+  "network": null,
+  "homepage": "https://icecast.wren.digital/",
+  "stream_url": "http://icecast.wren.digital:8000/MonroeCountyFire",
+  "stream_url_original": "http://icecast.wren.digital:8000/MonroeCountyFire",
+  "favicon": null,
+  "genre": "Fire Dispatch",
+  "tags": [
+   "police",
+   "fire",
+   "ems",
+   "dispatch",
+   "scanner",
+   "public safety"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "Michigan",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": 16,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T18:32:41Z",
+  "notes": "Measured with real traffic: 83% dead air across 60s with 12 separate transmissions. Wren Digital feed.",
+  "measured": {
+   "peak_dbfs": -13.4,
+   "verified_at": "2026-12-05T18:32:41Z",
+   "method": "ffmpeg 20-60s sample, RMS gap analysis"
+  },
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Fire Dispatch",
+   "tagsRaw": [
+    "police",
+    "fire",
+    "ems",
+    "dispatch",
+    "scanner",
+    "public safety"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Fire Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-pddc-fire91-main-01",
+  "station_uuid": null,
+  "name": "PDDC Fire91 Main",
+  "network": null,
+  "homepage": null,
+  "stream_url": "http://fra-pioneer08.dedicateware.com:1770/stream",
+  "stream_url_original": "http://fra-pioneer08.dedicateware.com:1770/stream",
+  "favicon": null,
+  "genre": "Fire Dispatch",
+  "tags": [
+   "police",
+   "fire",
+   "ems",
+   "dispatch",
+   "scanner",
+   "public safety"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T18:32:41Z",
+  "notes": "Fire dispatch talkgroup; measured 60s showing transmission gaps and speech-band spectra.",
+  "measured": {
+   "peak_dbfs": -12.9,
+   "verified_at": "2026-12-05T18:32:41Z",
+   "method": "ffmpeg 20-60s sample, RMS gap analysis"
+  },
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Fire Dispatch",
+   "tagsRaw": [
+    "police",
+    "fire",
+    "ems",
+    "dispatch",
+    "scanner",
+    "public safety"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Fire Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-charlotte-fire-01",
+  "station_uuid": null,
+  "name": "Charlotte Fire",
+  "network": null,
+  "homepage": null,
+  "stream_url": "http://52.73.63.36:8000/charlotte",
+  "stream_url_original": "http://52.73.63.36:8000/charlotte",
+  "favicon": null,
+  "genre": "Fire Dispatch",
+  "tags": [
+   "police",
+   "fire",
+   "ems",
+   "dispatch",
+   "scanner",
+   "public safety"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "North Carolina",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T18:32:41Z",
+  "notes": "Measured 89% dead air with distinct transmissions - dispatch audio, not music. Shared hobbyist Icecast host; it rate-limits bursts of connections and returns silence until the limit clears.",
+  "measured": {
+   "peak_dbfs": -21.4,
+   "verified_at": "2026-12-05T18:32:41Z",
+   "method": "ffmpeg 20-60s sample, RMS gap analysis"
+  },
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Fire Dispatch",
+   "tagsRaw": [
+    "police",
+    "fire",
+    "ems",
+    "dispatch",
+    "scanner",
+    "public safety"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Fire Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-hamilton-county-fire-01",
+  "station_uuid": null,
+  "name": "Hamilton County Fire",
+  "network": null,
+  "homepage": null,
+  "stream_url": "http://52.73.63.36:8000/hamiltonfd",
+  "stream_url_original": "http://52.73.63.36:8000/hamiltonfd",
+  "favicon": null,
+  "genre": "Fire Dispatch",
+  "tags": [
+   "police",
+   "fire",
+   "ems",
+   "dispatch",
+   "scanner",
+   "public safety"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "Ohio",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T18:32:41Z",
+  "notes": "Measured 98% dead air - a quiet channel with occasional dispatch traffic. Same shared host as Charlotte Fire, with the same burst rate limit.",
+  "measured": {
+   "peak_dbfs": -36.8,
+   "verified_at": "2026-12-05T18:32:41Z",
+   "method": "ffmpeg 20-60s sample, RMS gap analysis"
+  },
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Fire Dispatch",
+   "tagsRaw": [
+    "police",
+    "fire",
+    "ems",
+    "dispatch",
+    "scanner",
+    "public safety"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Fire Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-south-brunswick-nj-public-safety-01",
+  "station_uuid": null,
+  "name": "South Brunswick NJ Public Safety",
+  "network": null,
+  "homepage": "http://icecast.kb2ear.net/",
+  "stream_url": "http://icecast.kb2ear.net:8000/sobruns.mp3",
+  "stream_url_original": "http://icecast.kb2ear.net:8000/sobruns.mp3",
+  "favicon": null,
+  "genre": "Public Safety Dispatch",
+  "tags": [
+   "police",
+   "fire",
+   "ems",
+   "dispatch",
+   "scanner",
+   "public safety"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "New Jersey",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T18:32:41Z",
+  "notes": "Police, fire and EMS on one feed; measured 89% dead air with three transmissions in 20s.",
+  "measured": {
+   "peak_dbfs": -16.7,
+   "verified_at": "2026-12-05T18:32:41Z",
+   "method": "ffmpeg 20-60s sample, RMS gap analysis"
+  },
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Public Safety Dispatch",
+   "tagsRaw": [
+    "police",
+    "fire",
+    "ems",
+    "dispatch",
+    "scanner",
+    "public safety"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Public Safety Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-albany-county-fire-01",
+  "station_uuid": null,
+  "name": "Albany County Fire",
+  "network": null,
+  "homepage": "https://icecast.wren.digital/",
+  "stream_url": "http://icecast.wren.digital:8000/AlbanyCountyFire",
+  "stream_url_original": "http://icecast.wren.digital:8000/AlbanyCountyFire",
+  "favicon": null,
+  "genre": "Fire Dispatch",
+  "tags": [
+   "police",
+   "fire",
+   "ems",
+   "dispatch",
+   "scanner",
+   "public safety"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "New York",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T18:32:41Z",
+  "notes": "Real audio but quiet at verification (peak -55 dB) - a low-level or idle channel, not a dead stream: there is signal, just little of it.",
+  "measured": {
+   "peak_dbfs": -55.1,
+   "verified_at": "2026-12-05T18:32:41Z",
+   "method": "ffmpeg 20-60s sample, RMS gap analysis"
+  },
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Fire Dispatch",
+   "tagsRaw": [
+    "police",
+    "fire",
+    "ems",
+    "dispatch",
+    "scanner",
+    "public safety"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Fire Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
+ },
+ {
+  "id": "ar-us-scanner-sanilac-county-76f911-vhf-01",
+  "station_uuid": null,
+  "name": "Sanilac County 76F911 VHF",
+  "network": null,
+  "homepage": "http://audio.moses.bz/",
+  "stream_url": "http://audio.moses.bz:80/76f911-vhf",
+  "stream_url_original": "http://audio.moses.bz:80/76f911-vhf",
+  "favicon": null,
+  "genre": "Fire Dispatch",
+  "tags": [
+   "police",
+   "fire",
+   "ems",
+   "dispatch",
+   "scanner",
+   "public safety"
+  ],
+  "country": "The United States Of America",
+  "country_code": "us",
+  "region": "Michigan",
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "location_precision": "region",
+  "languages": [
+   "english"
+  ],
+  "codec": "MP3",
+  "bitrate_kbps": null,
+  "stream_type": "icecast",
+  "metadata_support": null,
+  "playback_mode": "direct",
+  "cors_status": "unknown",
+  "popularity": 0,
+  "directory_source": "curated",
+  "source_url": null,
+  "verification_status": "accepted",
+  "checked_at": "2026-12-05T18:32:41Z",
+  "notes": "VHF fire dispatch relay; audio present but quiet at verification (peak -63 dB). Sibling mount 44F911-VHF measured as wideband noise and was not admitted.",
+  "measured": {
+   "peak_dbfs": -62.8,
+   "verified_at": "2026-12-05T18:32:41Z",
+   "method": "ffmpeg 20-60s sample, RMS gap analysis"
+  },
+  "favicon_source": null,
+  "taxonomy": {
+   "genreRaw": "Fire Dispatch",
+   "tagsRaw": [
+    "police",
+    "fire",
+    "ems",
+    "dispatch",
+    "scanner",
+    "public safety"
+   ],
+   "genreParent": "Scanners — Police, Fire & Rescue",
+   "stylesCanonical": [
+    "Fire Dispatch"
+   ],
+   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
+  }
  }
 ]
