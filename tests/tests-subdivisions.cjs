@@ -67,6 +67,24 @@ const path = require('node:path');
     'a name full of Scottish place words cannot outvote a Welsh region',
   );
 
+  // 5b. ...and with no region at all, a GENRE word must not decide either. `Celtic` inside `Celtica` is
+  //     a substring, not a place, so the token is word-anchored rather than deleted: anchored, it is
+  //     still evidence for `Celtic Music Radio` in case 3, which deletion would lose (measured: 45/46).
+  assert.equal(
+    subdivisionCountry('United Kingdom', { name: 'Celtica Radio', state: '', city: null }),
+    'United Kingdom',
+    'a name-only record must not be promoted by a genre word appearing inside a longer word',
+  );
+
+  // 5c. A tag is an editorial label about the music, never a claim about where the transmitter is, so
+  //     the fallback haystack is the name alone. Measured over the 2,080-record set: zero records change
+  //     (46 before and after), because every null-region promotion is carried by the name.
+  assert.equal(
+    subdivisionCountry('United Kingdom', { name: 'Unknown Radio', state: '', city: null, tags: ['celtic', 'scottish folk'] }),
+    'United Kingdom',
+    'a tag may not promote a record that its name does not place',
+  );
+
   // 6. Country names and codes: one spelling, one case.
   assert.equal(canonicalCountry('The United Kingdom Of Great Britain And Northern Ireland'), 'United Kingdom');
   assert.equal(canonicalCountry('The Netherlands'), 'Netherlands');

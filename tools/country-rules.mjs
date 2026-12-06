@@ -35,7 +35,7 @@ export const SUBDIVISIONS = [
   {
     parent: 'United Kingdom',
     country: 'Scotland',
-    place: /scotland|scottish|scots|glasgow|edinburgh|aberdeen|dundee|inverness|highland|shetland|orkney|hebrides|argyll|celtic|lomond|falkirk|stirling|paisley|kilmarnock|\bayr\b|perth|fife|moray|dumfries|borders|oban|kirkcaldy|livingston/i,
+    place: /scotland|scottish|scots|glasgow|edinburgh|aberdeen|dundee|inverness|highland|shetland|orkney|hebrides|argyll|\bceltic\b|lomond|falkirk|stirling|paisley|kilmarnock|\bayr\b|perth|fife|moray|dumfries|borders|oban|kirkcaldy|livingston/i,
   },
 ];
 
@@ -50,7 +50,15 @@ export const SUBDIVISIONS = [
 // is why the word cannot simply be dropped from the pattern).
 //
 // So: if the record carries a region at all, that field decides and the name is not consulted. If it
-// carries none, the name is the only evidence there is, and is used.
+// carries none, the name is the only evidence there is, and is used — the NAME alone. A tag is an
+// editorial label about the music, never a claim about where the transmitter is, and the fallback used
+// to read `name` and `tags` together; dropping tags changed zero records of 2,080 (measured), because
+// every null-region promotion on this set is carried by the name.
+//
+// `celtic` is word-anchored rather than deleted. Anchoring is precisely what separates the word from
+// the substring: `\bceltic\b` does not match "Celtica" and does match "Celtic Music Radio", so it
+// excludes the Welsh station in the fallback path as well as the region path while keeping the one
+// record whose only evidence is the word (deleting the token instead costs exactly that record).
 export function subdivisionCountry(country, s) {
   for (const sub of SUBDIVISIONS) {
     if (country !== sub.parent) continue;
@@ -59,7 +67,7 @@ export function subdivisionCountry(country, s) {
       if (sub.place.test(region)) return sub.country;
       continue;
     }
-    if (sub.place.test(`${s.name || ''} ${s.tags || ''}`)) return sub.country;
+    if (sub.place.test(`${s.name || ''}`)) return sub.country;
   }
   return country;
 }

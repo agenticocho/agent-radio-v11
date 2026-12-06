@@ -114,7 +114,7 @@ ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-
 8837c7f48025265f53a4a8b9ddf02d93baee0d0cc044efc04a550dcd20022c4c  ./tests/tests-somafm-ua.cjs
 56b62dbfc558385680e4b1f3d80a19cf5b6fbe9922d9b0317a0443e217d3d31c  ./tests/tests-static-build.cjs
 3edfb3486339de91e2c5fb82e9bd19fbb52d57d9fa61cae5ff88bfbe909d0e7f  ./tests/tests-station-triage.cjs
-4dc1c81870072ecb1c092089be7614873849234663fdd3635ba99e35a514719b  ./tests/tests-subdivisions.cjs
+149eb5a72d8dc1bf3905f7270176d8f02b44252a7b7dc51ac05b3d5ba4ab03b5  ./tests/tests-subdivisions.cjs
 965118752d1d31e8845d1f9af91bd9feb59751dc3838f26c55740599bd65e242  ./tests/tests-systemd-units.cjs
 987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
 c96ed52f40784234e2c2f56300545a6d2ff97d498f49c65c627443a47a34ee4a  ./tests/tests-tts-server.cjs
@@ -125,7 +125,7 @@ cc7ab1398bf130dbb1fad9970044900197e01e787a57e7ec5dce37d70151b725  ./tools/build-
 3fdeba0d0adce205de6926315770f5caa8aa886591a6949aa78bc7b934d5af58  ./tools/build-catalog.mjs
 6169847dce11f78d334b58f49876e6faa9859d2143bcbb4ed6d88161b4f6c169  ./tools/build-geo.mjs
 043a30c3e899718fd511f1f836c28d0db6b9382ac8e3b0a73ecffff6b4941eb9  ./tools/build-static.mjs
-8a39984180055cebebeaa5aa4b537300a28e9c40913a4b4aa427ac7cc4f246c0  ./tools/country-rules.mjs
+f0d4d8241cbff25f4c0773d7c71c799c517a110a50ffc9d9c634e429e9ab71df  ./tools/country-rules.mjs
 63be39d46eada5e27c1b0bacd2ebf91e1acc673b411d13767859bb40bea632f9  ./tools/drive-brave.py
 b3f43dbba6df037f41ad5c7d9356c7f4d031b81459bc71fb8f85f86d4fd9d88e  ./tools/fetch-art-origins.mjs
 0d7987a851c9a35d79f1271a1864573330ae843fca662d2c09ef7c6e5c9e8a09  ./tools/fetch-now-playing.mjs
