@@ -1,6 +1,6 @@
 # Agent Radio
 
-**1,406 live radio stations in your web browser.** Search them, browse a map of where they
+**2,069 live radio stations in your web browser.** Search them, browse a map of where they
 broadcast from, keep the ones you like, and play two at once if you want.
 
 ![The Agent Radio window. Down the left: Discover, Favorite stations and Station review queue, then a
@@ -41,7 +41,7 @@ it.
 
 ```sh
 ./run.sh --install-desktop     # put "Agent Radio" in your app menu
-./run.sh --stations 300        # a shorter list (default is all 1,406)
+./run.sh --stations 300        # a shorter list (default is all 2,069)
 ./run.sh --rebuild             # rebuild the list even if you already have one
 ./run.sh --help
 ```
@@ -58,7 +58,7 @@ Each of the three has its own README, written for whoever is using that one:
 
 ### Find something to hear
 
-Type in the search box, or just start scrolling. **27 genres** and **115 countries** across 1,406
+Type in the search box, or just start scrolling. **27 genres** and **225 countries** across 1,406
 stations.
 
 The genres are the usual ones — rock, jazz, classical, country, news, and so on — plus a few worth
@@ -215,13 +215,14 @@ file, never a broken download.
 
 **A station will not play.**
 Almost always that station, not Agent Radio. Stations go offline, move address, or refuse to play
-outside their own country. Try three or four others before deciding anything is broken. A few
-(SomaFM is one) deliberately send you to their own player instead. If the station streams over plain
-`http`, the hosted page cannot play it at all — that is what the **⚡ Relay** button and the terminal
-way are for.
+outside their own country. Try three or four others before deciding anything is broken.
+
+If the station streams over plain `http`, the hosted page cannot play it at all — that is what the
+**⚡ Relay** button and the terminal way are for, and it is not a small set: **1,040 of the 2,069**
+stream over plain `http`. With the relay running they play like any other station.
 
 **Some stations have no picture.**
-Less common than it was: 1,188 of the 1,406 have artwork. The rest show the letter tile. Nothing to
+Less common than it was: 1,618 of the 2,069 have artwork. The rest show the letter tile. Nothing to
 fix.
 
 **The `A+` badge says `offline`, or nobody speaks.**
@@ -380,9 +381,14 @@ Source: [radio-browser.info](https://www.radio-browser.info/) — public-domain 
 generated file is git-ignored.
 
 Without a catalog the relay still starts; `/catalog.json` is empty and `/stream/:id` answers `400`.
-With one, `/stream/:id` proxies audio, and a host with an explicit link-out policy (SomaFM) answers
-`403 link-out-only` naming the provider's own player. That rule lives in the relay, not in the
-catalog, so the two cannot desync.
+With one, `/stream/:id` proxies audio.
+
+**The link-out policy is currently empty.** SomaFM used to be refused with `403 link-out-only` and
+sent to its own player; it now plays through the relay like every other station, and the relay sends
+a user-agent the station accepts (named in `UA_BY_HOST`, with a comment saying so). The mechanism is
+still implemented — a host listed in `LINK_OUT_HOSTS` is refused rather than proxied, naming the
+provider's own player — it simply has no members. That rule lives in the relay, not in the catalog,
+so the two cannot desync.
 
 ## The runtime killswitch
 
@@ -500,26 +506,29 @@ Two web-platform traps, both of which report success while doing nothing:
   is the station's own URL, so the button answers "Ducking needs the relay" and the overlay keeps
   playing.
 
-## HLS streams
+## HLS streams — not supported, and here is what that costs
 
-Some stations publish only an `.m3u8` playlist. Chromium cannot play one: an `<audio>` element asks
-for a media file and receives text, so it stalls with no error at all.
+Some stations publish only an `.m3u8` playlist. **None is in the catalog**: every HLS record was
+removed rather than hidden, because none has ever played.
 
-`hls.js` 1.7.4 is vendored under `vendor/` (Apache-2.0, with a NOTICE beside it) rather than loaded
-from a CDN, because the page's CSP allows scripts only from `'self'` and a third-party script tag
-would be a second trust boundary for a file every listener loads.
+Chromium cannot hand an `.m3u8` to an `<audio>` element — it asks for a media file, receives text,
+and stalls with no error at all. `hls.js` 1.7.4 is still vendored under `vendor/` (Apache-2.0, with a
+NOTICE beside it) and the relay still serves it from an explicit `/hls.min.js` route, but it is
+**currently unused**, and the CSP entries its hosts needed are kept for whoever finishes the work.
 
-Two things that were measured rather than assumed:
+Two measured facts a fix would have to deal with:
 
-- **hls.js is tried before native.** Chromium reports
+- **hls.js must be tried before native.** Chromium reports
   `canPlayType('application/vnd.apple.mpegurl')` as `"maybe"` and then fails the source with
   `MEDIA_ERR_SRC_NOT_SUPPORTED` (error 4). A truthy `canPlayType` is not evidence; MSE support is.
-  Native is the fallback for iOS Safari, which has no MSE for audio.
-- **The app's CSP blocks the playlist fetch** unless the host is named. `connect-src` lists hosts
-  explicitly, so any HLS station needs its host added by name rather than widening to `https:`.
+  Native would be the fallback for iOS Safari, which has no MSE for audio.
+- **`connect-src` blocks the playlist fetch** unless the host is named — and the CSP expiry test
+  cannot catch it, because that test checks URLs the page literally fetches while station URLs
+  arrive at runtime from the catalog. `tests/tests-csp-hosts.cjs` exists to close that gap.
 
-The relay serves the library from an explicit route (`/hls.min.js`) because it serves an allowlist,
-not arbitrary paths.
+**The fault that would bite a fix first:** even with the playlist reachable, this build parses the
+manifest and never buffers audio — the element is unpaused, duration reads `live`, `readyState` stays
+0 and `currentTime` stays 0. Solve that before re-adding a single station.
 
 ## Genres: the raw style and the parent
 
@@ -666,7 +675,7 @@ instead of silently producing a broken bundle.
 
 **What a static copy gives up:** live track titles (ICY metadata needs a process), relay-side
 retries and playlist resolution, and a station list that refreshes itself. Artwork resolves for
-about 1,188 of 1,406 stations carry artwork in the catalog; the rest show the generated monogram. Opening it over `file://` needs
+about 1,618 of 2,069 stations carry artwork in the catalog; the rest show the generated monogram. Opening it over `file://` needs
 no server.
 
 Verified on a desktop browser: every station tried played, with artwork, straight from `file://`
