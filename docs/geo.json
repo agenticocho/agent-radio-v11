@@ -660,11 +660,11 @@
 12.0535,
 -61.7518
 ],
-"scotland|united kingdom": [
+"scotland|scotland": [
 56.7861,
 -4.1141
 ],
-"glasgow|united kingdom": [
+"glasgow|scotland": [
 55.8612,
 -4.2502
 ],
@@ -1681,6 +1681,10 @@
 "montserrat": [
 16.7417,
 -62.1917
+],
+"scotland": [
+56.4907,
+-4.2026
 ]
 },
 "failed": {

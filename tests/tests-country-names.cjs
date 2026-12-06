@@ -46,6 +46,16 @@ assert.deepEqual(
 );
 console.log(`PASS no non-canonical country spellings among ${stations.length} stations`);
 
+// 2. one name per country code — EXCEPT declared subdivisions.
+//
+// 'gb' legitimately carries two names now: United Kingdom and Scotland. Scotland was promoted to its
+// own slot because 47 stations were unfindable inside a 136-station UK entry, and the source has no
+// ISO code for it, so both keep country_code 'gb' for every lookup keyed on the code. Any other code
+// sharing a name, or any undeclared second name, is still a fault.
+const DECLARED_SUBDIVISIONS = new Map([
+  ['gb', ['United Kingdom', 'Scotland']],
+]);
+
 // 2. one name per country code
 const namesByCode = new Map();
 for (const s of stations) {
@@ -55,7 +65,11 @@ for (const s of stations) {
   if (!namesByCode.has(code)) namesByCode.set(code, new Set());
   namesByCode.get(code).add(name);
 }
-const splitCodes = [...namesByCode].filter(([, names]) => names.size > 1);
+const splitCodes = [...namesByCode].filter(([code, names]) => {
+  const declared = DECLARED_SUBDIVISIONS.get(code);
+  if (declared) return [...names].some((n) => !declared.includes(n));
+  return names.size > 1;
+});
 assert.deepEqual(
   splitCodes.map(([code, names]) => `${code}: ${[...names].join(' | ')}`),
   [],
@@ -72,7 +86,10 @@ for (const s of stations) {
   if (!codesByName.has(name)) codesByName.set(name, new Set());
   codesByName.get(name).add(code);
 }
-const splitNames = [...codesByName].filter(([, codes]) => codes.size > 1);
+const splitNames = [...codesByName].filter(([name, codes]) => {
+  if ([...DECLARED_SUBDIVISIONS.values()].some((names) => names.includes(name))) return false;
+  return codes.size > 1;
+});
 assert.deepEqual(
   splitNames.map(([name, codes]) => `${name}: ${[...codes].join(' | ')}`),
   [],

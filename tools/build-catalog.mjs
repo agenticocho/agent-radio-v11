@@ -105,6 +105,32 @@ const CANONICAL_COUNTRY = {
   'The Netherlands': 'Netherlands',
 };
 
+// Subdivisions that get their own country slot in the UI.
+//
+// "United Kingdom" holds every station the source files under GB, and at ~136 stations the Scottish
+// ones are unfindable inside it: the country filter offers one entry and the region field is not a
+// filter. Scotland is promoted on its own numbers — measured 47 Scottish against England 23, Wales 1,
+// Northern Ireland 0 — so the other nations stay inside United Kingdom until they clear the same bar.
+//
+// Applied at RECORD TIME, like the canonical names: a rename that lives only in the catalogue expires
+// at the next import, which is exactly how the country list re-split itself once already.
+const SUBDIVISIONS = [
+  {
+    parent: 'United Kingdom',
+    country: 'Scotland',
+    place: /scotland|scottish|scots|glasgow|edinburgh|aberdeen|dundee|inverness|highland|shetland|orkney|hebrides|argyll|celtic|lomond|falkirk|stirling|paisley|kilmarnock|\bayr\b|perth|fife|moray|dumfries|borders|oban|kirkcaldy|livingston/i,
+  },
+];
+
+function subdivisionCountry(country, s) {
+  for (const sub of SUBDIVISIONS) {
+    if (country !== sub.parent) continue;
+    const hay = `${s.name || ''} ${s.state || ''} ${s.city || ''} ${s.tags || ''}`;
+    if (sub.place.test(hay)) return sub.country;
+  }
+  return country;
+}
+
 function canonicalCountry(name) {
   const n = String(name || '').trim();
   return CANONICAL_COUNTRY[n] || n;
@@ -124,7 +150,7 @@ function toRecord(s) {
     favicon: s.favicon || null,
     genre: tags[0] || null,
     tags,
-    country: canonicalCountry(s.country) || null,
+    country: subdivisionCountry(canonicalCountry(s.country), s) || null,
     country_code: s.countrycode || null,
     region: s.state || null,
     city: null,
