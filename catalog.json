@@ -2353,51 +2353,6 @@
   }
  },
  {
-  "id": "00-radio-canada-montreal-8c957443",
-  "station_uuid": "8c957443-7a60-4fa2-9597-a30dac191a70",
-  "name": "00-Radio Canada Montreal",
-  "stream_url": "https://rcavliveaudio.akamaized.net/hls/live/2006635/P-2QMTL0_MTL/adaptive_192/master.m3u8",
-  "homepage": "https://ici.radio-canada.ca/",
-  "favicon": "https://ici.radio-canada.ca/favicon.ico",
-  "genre": "information",
-  "tags": [
-   "information",
-   "talk & speech"
-  ],
-  "country": "Canada",
-  "country_code": "CA",
-  "region": "Quebec",
-  "city": null,
-  "language": "french",
-  "languages": [
-   "fr"
-  ],
-  "codec": "AAC",
-  "bitrate_kbps": 48,
-  "stream_type": "hls",
-  "latitude": null,
-  "longitude": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-01T22:29:20Z",
-  "taxonomy": {
-   "genreRaw": "information",
-   "tagsRaw": [
-    "information",
-    "talk & speech"
-   ],
-   "genreParent": "News & Talk",
-   "stylesCanonical": [
-    "information"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "single-candidate",
-   "mappingConfidence": 0.95,
-   "mappingCandidates": [
-    "News & Talk"
-   ]
-  }
- },
- {
   "id": "rb-de-143caaf5-1354-442b-bc83-3bae08aa45c7",
   "station_uuid": "143caaf5-1354-442b-bc83-3bae08aa45c7",
   "name": "0nlineradio SOFT ROCK",
@@ -15687,53 +15642,6 @@
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "exact-reviewed-alias",
    "mappingConfidence": 1,
-   "mappingCandidates": [
-    "News & Talk"
-   ]
-  }
- },
- {
-  "id": "bbc-scotland-bf1d39a6",
-  "station_uuid": "bf1d39a6-932d-4105-a334-a7a8383a05d2",
-  "name": "bbc Scotland",
-  "stream_url": "http://as-hls-ww-live.akamaized.net/pool_43322914/live/ww/bbc_radio_scotland_fm/bbc_radio_scotland_fm.isml/bbc_radio_scotland_fm-audio%3d128000.norewind.m3u8",
-  "homepage": "https://www.bbc.com/scotland",
-  "favicon": "https://i.imgur.com/CrWbg3f.jpg",
-  "genre": "news",
-  "tags": [
-   "news",
-   "talk",
-   "variety"
-  ],
-  "country": "United Kingdom",
-  "country_code": "GB",
-  "region": null,
-  "city": null,
-  "language": "english",
-  "languages": [
-   "en"
-  ],
-  "codec": "UNKNOWN",
-  "bitrate_kbps": null,
-  "stream_type": "hls",
-  "latitude": null,
-  "longitude": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T05:46:16Z",
-  "taxonomy": {
-   "genreRaw": "news",
-   "tagsRaw": [
-    "news",
-    "talk",
-    "variety"
-   ],
-   "genreParent": "News & Talk",
-   "stylesCanonical": [
-    "news"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "single-candidate",
-   "mappingConfidence": 0.95,
    "mappingCandidates": [
     "News & Talk"
    ]
@@ -47621,45 +47529,6 @@
    "mappingConfidence": 0.95,
    "mappingCandidates": [
     "Metal"
-   ]
-  }
- },
- {
-  "id": "jrradio-b5f9df76",
-  "station_uuid": "b5f9df76-4119-4ca2-b778-0ac128c9442c",
-  "name": "JRRadio",
-  "stream_url": "https://jrtv-live.ercdn.net/jrradio/englishradiovideo.m3u8",
-  "homepage": null,
-  "favicon": null,
-  "genre": "classical",
-  "tags": [
-   "classical"
-  ],
-  "country": "Jordan",
-  "country_code": "JO",
-  "region": null,
-  "city": null,
-  "language": null,
-  "languages": [],
-  "codec": "UNKNOWN",
-  "bitrate_kbps": null,
-  "stream_type": "hls",
-  "latitude": null,
-  "longitude": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T14:21:21Z",
-  "taxonomy": {
-   "genreRaw": "classical",
-   "tagsRaw": [
-    "classical"
-   ],
-   "genreParent": "Classical",
-   "stylesCanonical": [],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "single-candidate",
-   "mappingConfidence": 0.95,
-   "mappingCandidates": [
-    "Classical"
    ]
   }
  },
@@ -86251,98 +86120,6 @@
     "Fire Dispatch"
    ],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1"
-  }
- },
- {
-  "id": "sbc-paradise-fm-seychelles-best-mix-18d9b902",
-  "station_uuid": "18d9b902-3d2b-442a-8287-752fa3923340",
-  "name": "SBC Paradise FM - Seychelles Best Mix",
-  "stream_url": "https://streaming.fabrik.fm/paradise-fm/echocast/audio/index.m3u8",
-  "homepage": "https://sbc.sc/",
-  "favicon": null,
-  "genre": "contemporary",
-  "tags": [
-   "contemporary",
-   "creole"
-  ],
-  "country": "Seychelles",
-  "country_code": "SC",
-  "region": null,
-  "city": null,
-  "language": "english",
-  "languages": [
-   "en"
-  ],
-  "codec": "UNKNOWN",
-  "bitrate_kbps": null,
-  "stream_type": "hls",
-  "latitude": null,
-  "longitude": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-01T23:54:34Z",
-  "taxonomy": {
-   "genreRaw": "contemporary",
-   "tagsRaw": [
-    "contemporary",
-    "creole"
-   ],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [
-    "contemporary"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "floor-sweep:other-folded-into-mixed",
-   "mappingConfidence": 0,
-   "mappingCandidates": []
-  }
- },
- {
-  "id": "sbc-radyo-sesel-d5fa49c4",
-  "station_uuid": "d5fa49c4-a20e-4ce3-a675-ea0f670a6ab6",
-  "name": "SBC Radyo Sesel",
-  "stream_url": "https://streaming.fabrik.fm/radyo-sesel/echocast/audio/index.m3u8",
-  "homepage": "https://sbc.sc/",
-  "favicon": null,
-  "genre": "creole",
-  "tags": [
-   "creole",
-   "news",
-   "seychelles",
-   "talk"
-  ],
-  "country": "Seychelles",
-  "country_code": "SC",
-  "region": "Mahé",
-  "city": null,
-  "language": "english,french,seychellois creole",
-  "languages": [
-   "crs",
-   "en",
-   "fr"
-  ],
-  "codec": "UNKNOWN",
-  "bitrate_kbps": null,
-  "stream_type": "hls",
-  "latitude": -4.6191,
-  "longitude": 55.4513,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T09:53:35Z",
-  "taxonomy": {
-   "genreRaw": "creole",
-   "tagsRaw": [
-    "creole",
-    "news",
-    "seychelles",
-    "talk"
-   ],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [
-    "creole"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "floor-sweep:other-folded-into-mixed",
-   "mappingConfidence": 0,
-   "mappingCandidates": []
   }
  },
  {
