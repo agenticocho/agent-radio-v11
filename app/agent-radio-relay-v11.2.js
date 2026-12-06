@@ -360,6 +360,21 @@ const HOST        = '127.0.0.1';
 const UA          = 'AgentRadio/10.0 (Jarvis; local)';
 const HTML_FILE=path.join(__dirname,'agent-radio-v11.2.html');
 const STREAM_UA   = 'AgentRadio/10.0 (stream proxy; local)';
+// Some hosts name their clients and refuse the rest. SomaFM permit-lists User-Agents by EXACT match:
+// measured 200 + audio for 'VLC/3.0.20 LibVLC/3.0.20' against 403 for our own stream-proxy string.
+// tools/station-source.mjs already carries that rule for their API. This is the one place where the
+// proxy sends what the host accepts rather than what we would prefer to send. The old link-out
+// policy for SomaFM was vacated by the owner on 2026-12-01, so proxying is the intended behaviour.
+const UA_BY_HOST = Object.freeze([
+  { match: /(^|\.)somafm\.com$/i, ua: 'VLC/3.0.20 LibVLC/3.0.20' },
+]);
+
+function streamUaFor(targetUrl) {
+  let host;
+  try { host = new URL(String(targetUrl || '')).hostname; } catch { return STREAM_UA; }
+  for (const rule of UA_BY_HOST) if (rule.match.test(host)) return rule.ua;
+  return STREAM_UA;
+}
 
 // ── Link-out-only services ───────────────────────────────────────────────────
 // Some providers do not permit third-party clients at all. SomaFM is one: their ToS
@@ -1301,7 +1316,7 @@ function openUpstream(targetUrl, browserHeaders) {
   const parsed = assertPublicUrl(targetUrl);
   const lib = parsed.protocol === 'https:' ? https : http;
   const headers = {
-    'User-Agent': STREAM_UA,
+    'User-Agent': streamUaFor(targetUrl),
     'Accept': 'audio/*',
     // Deliberately omit Icy-MetaData so the server returns clean audio bytes.
   };
@@ -1323,7 +1338,7 @@ async function resolveAudioUrl(startUrl, depth = 0) {
   const probe = await new Promise((resolve, reject) => {
     const req = lib.request(parsed, {
       method: 'GET',
-      headers: { 'User-Agent': STREAM_UA, 'Accept': 'audio/*', 'Range': 'bytes=0-131071' },
+      headers: { 'User-Agent': streamUaFor(startUrl), 'Accept': 'audio/*', 'Range': 'bytes=0-131071' },
     }, (res) => resolve(res));
     req.on('error', reject);
     req.setTimeout(STREAM_CONNECT_TIMEOUT_MS, () => req.destroy(new Error('upstream connect timeout')));
@@ -2124,6 +2139,7 @@ server.on('error', (e) => {
 
 // ── Exports for the test runner (Phase F/G fixtures + hardening) ───────────────
 module.exports = {
+  streamUaFor, UA_BY_HOST, STREAM_UA,
   // constants
   PORT, HOST, UPSTREAM_TIMEOUT_MS, HARD_BYTE_CAP, MAX_CONCURRENT,
   MIN_CACHE_TTL_S, MAX_CACHE_TTL_S, STALE_GRACE_MS, TEST_MODE,

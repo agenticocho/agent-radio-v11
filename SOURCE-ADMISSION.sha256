@@ -21,7 +21,7 @@ cbf3906fe8094064517203527c10b961d5dea28c0bf241ffd1068081e201913b  ./app/agent-ra
 cb38e476bb36e5789a4e6d36ba7b6f113ea9faddb68d0908ab2b549c10035526  ./app/agent-radio-native-card-demo.js
 1473dc4f77626b62fa66050713022405296c844a83e477f75431dc31f40231d4  ./app/agent-radio-native-card-engine.source.cjs
 e7cb62e1ffe3bea356fa262fbc8d8c3373699a9e03f59416a8271b2c05e34df0  ./app/agent-radio-native-card-ui.js
-882463e0c1bb64cf6e2f567cd7c09aafbfa4e1f8f802a8b79ab2bcc38caa207a  ./app/agent-radio-relay-v11.2.js
+523967c594131d89b9cdc70557ca805f06921d01e7587337b07f1025a4cbec91  ./app/agent-radio-relay-v11.2.js
 35054d8aa4e462cbdc58f9e2fe33a5813f55fab9745a97a8f0b5041c00849c11  ./app/agent-radio-runtime-controller-browser-v1.js
 f8d38ef367fbd10d862888441a0e79fa50c96548a66bee61e57c74e8faea661c  ./app/agent-radio-story-packet-v1.js
 ec42ec25deb348b51c490969b251272542d889815b56bba0621f5086667dbe6e  ./app/agent-radio-taxonomy-v1.js
@@ -111,6 +111,7 @@ faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
 f7cf0282e76fb3e39cc5788e2f4f520bdcc1a30f34f815d65070d40c6a05e033  ./tests/tests-runtime-controller-browser.cjs
 ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-runtime-controller.cjs
+472563aa6d20c7905598bb5fc853702ee0281f4625c349ba17564726ce4549be  ./tests/tests-somafm-ua.cjs
 56b62dbfc558385680e4b1f3d80a19cf5b6fbe9922d9b0317a0443e217d3d31c  ./tests/tests-static-build.cjs
 3edfb3486339de91e2c5fb82e9bd19fbb52d57d9fa61cae5ff88bfbe909d0e7f  ./tests/tests-station-triage.cjs
 965118752d1d31e8845d1f9af91bd9feb59751dc3838f26c55740599bd65e242  ./tests/tests-systemd-units.cjs
