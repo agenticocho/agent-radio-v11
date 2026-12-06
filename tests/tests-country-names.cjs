@@ -77,6 +77,27 @@ assert.deepEqual(
 );
 console.log(`PASS ${namesByCode.size} country codes each carry exactly one name`);
 
+// 2b. One code, one CASE — and the check above cannot see this, because it lower-cases the code
+// before grouping. Measured before this existed: the catalogue carried 287 distinct country_code
+// strings for 224 real codes, so 'gb' and 'GB' were separate entries to anything grouping on the raw
+// string (a country filter, a map layer, a count). A country appearing twice on the map is the same
+// defect as two spellings of its name, one layer down.
+const rawCodes = new Map();
+for (const s of stations) {
+  const raw = String(s.countryCode || s.country_code || '').trim();
+  if (!raw) continue;
+  const upper = raw.toUpperCase();
+  if (!rawCodes.has(upper)) rawCodes.set(upper, new Set());
+  rawCodes.get(upper).add(raw);
+}
+const caseSplit = [...rawCodes].filter(([, variants]) => variants.size > 1);
+assert.deepEqual(
+  caseSplit.map(([upper, variants]) => `${upper}: ${[...variants].join(' | ')}`),
+  [],
+  'one country code is spelled in more than one case — anything grouping on the raw string lists the country twice',
+);
+console.log(`PASS ${rawCodes.size} country codes each carry exactly one case`);
+
 // 3. one code per country name
 const codesByName = new Map();
 for (const s of stations) {
