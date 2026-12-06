@@ -80,6 +80,25 @@ const pool = load(path.resolve(ROOT, poolPath));
 const haveUrls = new Set(catalogue.map(urlKey).filter(Boolean));
 const haveIds = new Set(catalogue.map((r) => r.id));
 
+// ── The same refusal the builder applies, at the place a merge actually reads ────────────────
+// The builder now refuses HLS at fetch time, but this tool's candidate supply is a POOL FILE that
+// may predate that rule, so the policy is repeated here rather than assumed. Measured 2026-12-06:
+// five .m3u8 records and two .ts SEGMENT records as stream URLs, none of which played; the .ts pair
+// returned 404 and, because the page tests only for .m3u8, went to <audio> and died silently.
+// stream_type alone is not enough -- it is derived from the same extension test that misses .ts.
+const HLS_URL_PATTERNS = [/\.m3u8(\?|#|$)/i, /\.ts(\?|#|$)/i];
+function unplayableReason(r) {
+  if (String(r.stream_type || '').trim().toLowerCase() === 'hls') return 'stream_type hls';
+  if (String(r.playback_mode || '').trim().toLowerCase() === 'hls') return 'playback_mode hls';
+  const url = String(r.stream_url || r.streamUrl || '');
+  for (const re of HLS_URL_PATTERNS) {
+    const m = url.match(re);
+    if (m) return `hls url (*${m[0]})`;
+  }
+  return null;
+}
+const refused = [];
+
 // How many of the floor each country already satisfies.
 const have = new Map();
 for (const r of catalogue) {
@@ -91,6 +110,8 @@ for (const r of catalogue) {
 const byCountry = new Map();
 for (const r of pool) {
   if (!urlKey(r) || haveUrls.has(urlKey(r)) || haveIds.has(r.id)) continue;
+  const why = unplayableReason(r);
+  if (why) { refused.push(`${r.name} — ${why}`); continue; }
   const k = countryKey(r);
   if (!k) continue;
   if (!byCountry.has(k)) byCountry.set(k, []);
@@ -136,6 +157,10 @@ const merged = [...catalogue, ...added].sort((a, b) => String(a.name || '').loca
 
 console.log(`catalogue ${catalogue.length} + ${added.length} from the floor of ${floor} = ${merged.length}`);
 console.log(`countries: ${have.size} had stations, ${perCountry.length} topped up`);
+if (refused.length) {
+  console.log(`refused as unplayable: ${refused.length}`);
+  for (const line of refused) console.log(`  ${line}`);
+}
 for (const p of perCountry.slice(0, 12)) console.log(`  ${p.country}: ${p.had} -> ${p.had + p.added}`);
 
 if (dryRun) {
