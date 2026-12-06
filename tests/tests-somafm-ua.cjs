@@ -32,4 +32,11 @@ assert.equal(relay.linkOutForStream(SOMA), null, 'SomaFM is link-out-only again 
 assert.match(relay.streamUaFor(SOMA), /VLC|LibVLC/, 'SomaFM would get 403: the proxy UA is not one they accept');
 assert.equal(relay.streamUaFor(OTHER), relay.STREAM_UA, 'non-SomaFM hosts must keep the default proxy UA');
 
+// The audio fix is useless if the metadata probe still introduces itself as us: the station plays and
+// the title stays blank, which reads as a broken station rather than a gate. Both call sites are
+// checked in source because they are the two places a future edit would drop the rule.
+const src = require('node:fs').readFileSync(path.join(__dirname, '..', 'app', 'agent-radio-relay-v11.2.js'), 'utf8');
+const icyProbe = src.slice(src.indexOf('function fetchIcy'), src.indexOf('function fetchIcy') + 900);
+assert.match(icyProbe, /streamUaFor\(/, 'the ICY metadata probe does not use the per-host User-Agent — titles will be blank on SomaFM');
+
 console.log(`PASS SomaFM proxied with UA ${JSON.stringify(relay.streamUaFor(SOMA))}, other hosts keep ${JSON.stringify(relay.STREAM_UA)}`);

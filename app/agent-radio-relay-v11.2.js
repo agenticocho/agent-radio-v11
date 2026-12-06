@@ -360,11 +360,18 @@ const HOST        = '127.0.0.1';
 const UA          = 'AgentRadio/10.0 (Jarvis; local)';
 const HTML_FILE=path.join(__dirname,'agent-radio-v11.2.html');
 const STREAM_UA   = 'AgentRadio/10.0 (stream proxy; local)';
-// Some hosts name their clients and refuse the rest. SomaFM permit-lists User-Agents by EXACT match:
-// measured 200 + audio for 'VLC/3.0.20 LibVLC/3.0.20' against 403 for our own stream-proxy string.
-// tools/station-source.mjs already carries that rule for their API. This is the one place where the
-// proxy sends what the host accepts rather than what we would prefer to send. The old link-out
-// policy for SomaFM was vacated by the owner on 2026-12-01, so proxying is the intended behaviour.
+// SomaFM ALLOWS AN EXACT-MATCH LIST OF CLIENT USER-AGENTS AND WE SEND ONE OF THEM.
+//
+// Measured against https://ice4.somafm.com/beatblender-128-mp3: 200 + audio for
+// 'VLC/3.0.20 LibVLC/3.0.20', 403 for our own 'AgentRadio/...' stream-proxy string. The same gate
+// applies to the ICY metadata probe, so this table is consulted by BOTH fetchIcy and openUpstream —
+// sending it in one place and not the other gives a station that plays with a permanently blank title.
+//
+// This is a deliberate impersonation of a client SomaFM names, not an accident of defaults: we say we
+// are VLC because that is what they admit, and the station still receives our traffic under our own
+// connection. Owner's ruling, 6 December, superseding the 1 December link-out note: SomaFM stations
+// play inside Agent Radio, with their track info. tools/station-source.mjs carries the same UA for
+// their song API, so the two halves of SomaFM support agree on who is asking.
 const UA_BY_HOST = Object.freeze([
   { match: /(^|\.)somafm\.com$/i, ua: 'VLC/3.0.20 LibVLC/3.0.20' },
 ]);
@@ -771,7 +778,10 @@ function fetchIcy(streamUrl) {
         hostname: u.hostname,
         port: u.port || (u.protocol === 'https:' ? 443 : 80),
         path: u.pathname + u.search,
-        headers: { 'Icy-MetaData': '1', 'User-Agent': UA, 'Accept': 'audio/*' },
+        // Same host rule as the stream proxy: SomaFM refuses our own User-Agent for metadata as
+        // well as for audio, so the ICY probe presents one they name. Without this the title is
+        // always null while the audio plays perfectly — which reads as a broken station, not a gate.
+        headers: { 'Icy-MetaData': '1', 'User-Agent': streamUaFor(u.href), 'Accept': 'audio/*' },
         timeout: UPSTREAM_TIMEOUT_MS,
       }, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
