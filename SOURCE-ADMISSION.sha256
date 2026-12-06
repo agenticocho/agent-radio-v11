@@ -111,7 +111,7 @@ faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
 f7cf0282e76fb3e39cc5788e2f4f520bdcc1a30f34f815d65070d40c6a05e033  ./tests/tests-runtime-controller-browser.cjs
 ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-runtime-controller.cjs
-472563aa6d20c7905598bb5fc853702ee0281f4625c349ba17564726ce4549be  ./tests/tests-somafm-ua.cjs
+7fb5bec4cf55d2d7a572ce278dd033fdc75236ebc3dcc5d98d5248e37690955d  ./tests/tests-somafm-ua.cjs
 56b62dbfc558385680e4b1f3d80a19cf5b6fbe9922d9b0317a0443e217d3d31c  ./tests/tests-static-build.cjs
 3edfb3486339de91e2c5fb82e9bd19fbb52d57d9fa61cae5ff88bfbe909d0e7f  ./tests/tests-station-triage.cjs
 965118752d1d31e8845d1f9af91bd9feb59751dc3838f26c55740599bd65e242  ./tests/tests-systemd-units.cjs
