@@ -114,7 +114,7 @@ ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-
 8837c7f48025265f53a4a8b9ddf02d93baee0d0cc044efc04a550dcd20022c4c  ./tests/tests-somafm-ua.cjs
 56b62dbfc558385680e4b1f3d80a19cf5b6fbe9922d9b0317a0443e217d3d31c  ./tests/tests-static-build.cjs
 3edfb3486339de91e2c5fb82e9bd19fbb52d57d9fa61cae5ff88bfbe909d0e7f  ./tests/tests-station-triage.cjs
-2d4139bde534eb899e76e3b1c5f4a18fa2985da58e3002aa24c127ebb1b89b43  ./tests/tests-stream-key.cjs
+31a1a95d290ca1a4052a42aa9b3cbb16009c2f5e24b7d6a10dbd21a864f25870  ./tests/tests-stream-key.cjs
 149eb5a72d8dc1bf3905f7270176d8f02b44252a7b7dc51ac05b3d5ba4ab03b5  ./tests/tests-subdivisions.cjs
 965118752d1d31e8845d1f9af91bd9feb59751dc3838f26c55740599bd65e242  ./tests/tests-systemd-units.cjs
 987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
@@ -138,6 +138,6 @@ a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native
 7a7783fb1539ee70f57d79ebccea22b9e47b7c1db163681e99a0c607e8c76e69  ./tools/probe-streams.mjs
 681166c6521126eebf75c76fa56e73532ed8dae48695e330a5b2470a4fd0cf06  ./tools/static-seams.mjs
 2545fe0f01de583e71380081a05f45562a5e2722b2a75e66b05f033f6c43f272  ./tools/station-source.mjs
-4cfdd501077ad0f5bd0fc246cd1cf7451148af42e88a8a5ac3e1056b2b4aaba8  ./tools/stream-key.mjs
+cb43938837cb57eada80022c7a9ceef719aea32b03ef0d3c5842f6ff5abbbaab  ./tools/stream-key.mjs
 3acd00649c2fc97c84748b5908fe06905d66a769bfd9a8c7af12dd87fe1687ce  ./tools/zip-writer.mjs
 343052f6f39b722469d595e253eed4facc0d083799b8f881b6af219ebb70d0b8  ./uninstall-agent.sh

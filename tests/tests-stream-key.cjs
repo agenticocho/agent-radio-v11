@@ -37,8 +37,21 @@ const path = require('node:path');
   // 4. Trailing slash and case.
   assert.equal(streamKey('HTTP://Stream.Example.COM:8000/Live/'), streamKey('https://stream.example.com:8000/live'));
 
+  // 4b. THE SHAPES THE ENUMERATED VERSION MISSED, all five taken from records that are duplicated in
+  //     the shipped catalogue. A property test is only worth having if it catches what the list did
+  //     not, so these are asserted rather than described.
+  const base = 'https://example.com/live.mp3';
+  for (const [param, why] of [
+    ['?_=1', 'the jQuery cache-buster, one digit'],
+    ['?1734100301', 'ten digits — an epoch that is not 11-13'],
+    ['?listening-from-radio-garden=1657427657', 'a name nobody enumerated'],
+    ['?1721893143541=', 'a named timestamp with an empty value'],
+  ]) {
+    assert.ok(sameStream(base, base + param), `${param} (${why}) must not make two streams`);
+  }
+
   // 5. ...and what it must NOT collapse, because dropping a real station is worse than keeping one
-  //    pair: a different mount, a different port, a different host, and an auth token.
+  //    pair: a different mount, a different port, a different host, and a non-numeric token.
   assert.notEqual(
     streamKey('https://listen.radioking.com/radio/47608/stream/84430'),
     streamKey('https://listen.radioking.com/radio/47608/stream/84431'),
@@ -49,12 +62,22 @@ const path = require('node:path');
   assert.notEqual(
     streamKey('https://example.com/live?token=abc'),
     streamKey('https://example.com/live?token=def'),
-    'a token that differs is left alone — it can name a different mount, and a key that guesses is worse than one that is literal',
+    'a non-numeric token that differs is left alone — it can name a different mount',
   );
   assert.notEqual(
-    streamKey('https://example.com/live?v=1740815149872'),
-    streamKey('https://example.com/live?v=2'),
-    'only an 11-13 digit value is a cache-buster; ?v=2 is a real parameter',
+    streamKey('https://example.com/live?mp=/stream'),
+    streamKey('https://example.com/live?mp=/other'),
+    'a non-numeric routing parameter is kept',
+  );
+
+  // 5b. THE TRADE THE PROPERTY MAKES, stated here rather than discovered later: any purely numeric
+  //     query value is treated as volatile, so `?mount=2` collapses with no parameter at all. That is
+  //     right for this catalogue — every numeric query value in it is a cache-buster — and wrong the
+  //     day a numeric mount id appears. The audit exists for that day: it prints the GROUP, so a
+  //     human sees what the key merged instead of reading a count.
+  assert.ok(
+    sameStream(base, base + '?mount=2'),
+    'a purely numeric value is treated as volatile; if that ever merges two real mounts, the audit prints the group',
   );
 
   // 6. Degenerate input must not throw: a key function that dies on one malformed record takes the
@@ -64,9 +87,10 @@ const path = require('node:path');
   assert.ok(typeof streamKey('not a url at all') === 'string');
   assert.equal(sameStream('', ''), false, 'two empty URLs are not the same station');
 
-  console.log('PASS bare numeric cache-busters collapse (242 Radio, Kanaal 7)');
+  console.log('PASS numeric and empty-valued parameters collapse (242 Radio, Kanaal 7, 89.7 Bay, Falklands, NIA x2, Aashiqanaa)');
   console.log('PASS http/https collapse to one stream');
-  console.log('PASS different mounts, ports, hosts and tokens stay distinct');
+  console.log('PASS different mounts, ports, hosts and non-numeric tokens stay distinct');
+  console.log('PASS the numeric-value trade is asserted, not left to be discovered');
 })().catch((e) => {
   console.error(e.message);
   process.exit(1);
