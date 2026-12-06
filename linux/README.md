@@ -46,6 +46,7 @@ Keyed to the screenshot above, and naming the symbols a picture cannot explain:
 | `⧉` on the now-playing card | **Copy** the artist / title to the clipboard |
 | `⤓` in the volume stack | **Duck**: drop the main station's volume while the overlay player has traffic |
 | `⏻` beside the DJ selector | **Local AI Runtime** panel — visible while no DJ is selected |
+| `A⁺` (markup `A<sup>+</sup>`, `#aiBadge.ai-badge`) | **Local AI status** — the AI half's own state. The name is the element's `title`. It is a separate control from `⏻`, which is why a reader sees two symbols and one caption would misdescribe them |
 | `×` on the overlay strip | Stop the overlay player |
 | the analyser strip under the player | Level / dynamic readout of what is currently playing |
 
@@ -169,22 +170,25 @@ never try.
 
 ### Catalogue numbers in the README are measured, not remembered
 
-The figures in this file's front half come from the catalogue the relay loads,
-`app/agent-radio-stations-v11.2-projected.json`:
+The figures in this file's front half come from the catalogue the relay loads, `catalog.json` —
+the tracked file. `app/agent-radio-stations-v11.2-projected.json` is a gitignored build artifact
+carrying the same bytes, so a fresh clone has no copy at that path:
 
 ```sh
-jq 'length'                                     app/agent-radio-stations-v11.2-projected.json   # 1412
-jq '[.[].taxonomy.genreParent]|unique|length'    app/agent-radio-stations-v11.2-projected.json   # 27
-jq '[.[].country]|unique|length'                 app/agent-radio-stations-v11.2-projected.json   # 116
-jq '[.[]|select(.favicon!=null and .favicon!="")]|length'                                      # 1193
-jq '[.[]|select(.stream_url|startswith("http://"))]|length'                                    # 825
+jq 'length'                                     catalog.json   # 1412
+jq '[.[].taxonomy.genreParent]|unique|length'    catalog.json   # 27
+jq '[.[].country]|unique|length'                 catalog.json   # 116
+jq '[.[]|select(.favicon!=null and .favicon!="")]|length'       # 1193
+jq '[.[]|select(.stream_url|startswith("http://"))]|length'     # 825
 ```
 
-Re-run them before editing any of those numbers: the Mac's README carries 1,410 / 1,191 / 823 for
-its own catalogue, and the difference is real — the same three figures here are 1,412 / 1,193 / 825.
-A copied number is a lie with a citation. Note also that this is the file's count, not necessarily
-the served count: the relay's verification gate drops records it rejects and publishes
-`catalog.dropped` on `/health`, so read that when the relay is up.
+Re-run them before editing any of those numbers, and run them against `catalog.json`: the 1,410 /
+1,191 / 823 once attributed here to "the Mac's README" were an older copy of **this same file**, not
+a platform difference — measured against `origin/main`'s `catalog.json` (sha256 `0399a687…`) all
+five figures reproduce exactly. A copied number is a lie with a citation; so is a difference that
+is a revision. Note also that this is the file's count, not necessarily the served count: the
+relay's verification gate drops records it rejects and publishes `catalog.dropped` on `/health`, so
+read that when the relay is up.
 
 ### Narration
 
@@ -300,8 +304,8 @@ controller, the units or the probe:
 
 | file | engine | port | needs |
 | --- | --- | --- | --- |
-| `linux/tts-server/agent-radio-tts-server.py` | Kokoro (int8 ONNX) | 8091 | `kokoro-onnx`, model + voices in `~/.local/share/agent-radio/tts` |
-| `linux/tts-server/agent-radio-neutts-server.py` | NeuTTS-2E Q8_0 GGUF (llama.cpp + NeuCodec) | 8092 | `neutts[llama,onnx]`, `neutts-2e-Q8_0.gguf` in `~/models/neutts-2e-gguf` |
+| `linux/tts-server/agent-radio-neutts-server.py` | NeuTTS-2E Q8_0 GGUF (llama.cpp + NeuCodec) | **8091** under the unit (`Environment=AGENT_RADIO_NEUTTS_PORT=8091`); its source default is 8092 | `neutts[llama,onnx]`, `neutts-2e-Q8_0.gguf` in `~/models/neutts-2e-gguf` |
+| `linux/tts-server/agent-radio-tts-server.py` | Kokoro (int8 ONNX) | 8091 by default — the same port as the NeuTTS server under the unit, so only one of the two can run at a time. This is the alternative engine; `agent-radio-tts.service` does not execute it | `kokoro-onnx`, model + voices in `~/.local/share/agent-radio/tts` |
 
 Both answer `GET /health → {status,model,voices,rtf_last}` and `POST /synthesize → audio/wav` with
 `X-Agent-Radio-*` headers, bind loopback only, and refuse to start when their model is absent
