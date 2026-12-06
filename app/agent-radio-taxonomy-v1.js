@@ -1,6 +1,6 @@
 // Agent Radio taxonomy v1 — promoted candidate.5.1, self-contained
 const V4 = (() => {
-const TAXONOMY_VERSION = 'agent-radio-taxonomy-v1-candidate.4';
+const TAXONOMY_VERSION = 'agent-radio-taxonomy-v1-candidate.5.2';
 const DISPLAY_PARENTS = Object.freeze([
   'Classical', 'Jazz', 'Blues', 'Electronic & Dance', 'Ambient & Chill',
   'Rock & Alternative', 'Metal', 'Pop & Contemporary',
@@ -181,14 +181,53 @@ function taxonomySearchTerms(station) {
 return {TAXONOMY_VERSION,DISPLAY_PARENTS,foldTaxonomyValue,mapStationTaxonomy,projectStationTaxonomy,taxonomySearchTerms};
 })();
 
-export const TAXONOMY_VERSION='agent-radio-taxonomy-v1-candidate.5.1';export const DISPLAY_PARENTS=V4.DISPLAY_PARENTS;export const foldTaxonomyValue=V4.foldTaxonomyValue;
+export const TAXONOMY_VERSION='agent-radio-taxonomy-v1-candidate.5.2';export const DISPLAY_PARENTS=V4.DISPLAY_PARENTS;export const foldTaxonomyValue=V4.foldTaxonomyValue;
 const GENERIC=new Set(['','other','misc','undefined','music','radio','commercial','adult','best music for you']);const IGNORE=new Set(['Other / Unclassified','Mixed / Variety','Decades & Oldies']);
 const STRONG=new Set(['Electronic & Dance','Rock & Alternative','Metal','Country','Folk & Roots','Reggae & Caribbean','Latin','Jazz','Blues','Classical','Hip-Hop, Soul, Funk & R&B','Ambient & Chill','Religious & Spiritual','Experimental & Avant-Garde','Pop & Contemporary']);
 const WEAK=/^(?:hits?|classic hits?|oldies|evergreens|news|talk|talk radio|public radio|national|regional|variety|music|radio|russian|english|spanish|french|german|italian)$/iu;
 function unique(a){return[...new Set(a.filter(Boolean))];}
 function evidence(tags,strongOnly=false){const out=[];for(const raw of tags||[]){const t=foldTaxonomyValue(raw);if(strongOnly&&WEAK.test(t))continue;const p=V4.mapStationTaxonomy({genre:raw,tags:[]}).genreParent;if(IGNORE.has(p))continue;if(strongOnly&&!STRONG.has(p))continue;if(p==='Pop & Contemporary'&&strongOnly&&!/\bpop\b/u.test(t))continue;if(p==='World & Regional'&&strongOnly&&!/(bollywood|arabic music|african music|indian music|bengali|bangla|bhojpuri|armenian|serbian|croatian|greek music|japanese music|ethnic)/u.test(t))continue;if(!out.includes(p))out.push(p);}return out;}
 function finish(base,patch={}){return{...base,...patch,stylesCanonical:unique(patch.stylesCanonical??base.stylesCanonical),mappingVersion:TAXONOMY_VERSION};}
-export function mapStationTaxonomy(station){const base=V4.mapStationTaxonomy(station);const raw=foldTaxonomyValue(station?.genre);if(GENERIC.has(raw)){const ps=evidence(station?.tags,false);if(ps.length===1)return finish(base,{genreParent:ps[0],stylesCanonical:[station.genre,...base.stylesCanonical],mappingRule:'candidate5.1:tags-before-generic',mappingConfidence:.85,mappingCandidates:ps});if(ps.length>1)return finish(base,{mappingRule:'candidate5.1:ambiguous-generic-tags',mappingConfidence:0,mappingCandidates:ps});}
+// --- Classical purity guard (candidate.5.2) ---------------------------------
+// Upstream feeds ship classic-rock, oldies, Christmas and Quran-recitation
+// streams tagged with the bare genre "Classical" (and enrichment copies that
+// word into tags), so the lone word is not evidence of classical music. Only
+// records whose *base* result is Classical are re-examined here, keeping the
+// blast radius to the contaminated bucket. Genuine classical vocabulary
+// (orchestra, symphony, opera, baroque, chamber, piano, concert, composer
+// names, "Classic FM") never matches these compounds.
+const CLASSICAL_OVERRIDES = [
+  [/\bclassic rock\b|\brock classics?\b/u, 'Rock & Alternative'],
+  [/\bclassic hits?\b|\bclassic gold\b|\boldies\b/u, 'Decades & Oldies'],
+  [/\bclassic country\b/u, 'Country'],
+  [/\bclassic alternative\b/u, 'Rock & Alternative'],
+  [/\bclassic soul\b|\bclassic r(?:n)?b\b/u, 'Hip-Hop, Soul, Funk & R&B'],
+  [/\bclassic jazz\b/u, 'Jazz'],
+  [/\bclassic blues\b/u, 'Blues'],
+  [/\bclassic reggae\b/u, 'Reggae & Caribbean'],
+  [/\bclassic metal\b/u, 'Metal'],
+  // Holiday/worship vocal programming is not classical repertoire.
+  [/\bchristmas\b|\bxmas\b|\bcarols?\b/u, 'Religious & Spiritual'],
+  // Recitation: "إذاعة" alone means "radio station", but it is only consulted
+  // for records already labelled Classical, where it reliably marks Quran
+  // radio (e.g. إذاعة القرآن الكريم, إذاعة طريق السلف).
+  [/\b(?:quran|koran|coran|recitations?|tilawa|tajweed|tafsir|mushaf)\b|القرآن|قرآن|تلاوة|تفسير|تراتيل|إذاعة/u, 'Religious & Spiritual']
+];
+
+export function mapStationTaxonomy(station){const base=V4.mapStationTaxonomy(station);const raw=foldTaxonomyValue(station?.genre);
+ if(base.genreParent==='Classical'){
+   // Explicit classical vocabulary in the name, or a specific classical tag
+   // ("classical music", "klassik", "baroque", ...) outweighs tag spam such as
+   // "classic jazz" on a Handel stream; the bare word "classical" does not,
+   // because that is exactly what the contaminated upstream feeds carry.
+   const nameText=foldTaxonomyValue(station?.name);
+   const tagText=foldTaxonomyValue((station?.tags||[]).join(' '));
+   const explicitClassical=/\b(?:classical|klassik)\b/u.test(nameText)||/\b(?:classical music|klassik|baroque|symphon\w*|orchestr\w*|chamber|opera|concerto|piano|violin|cello)\b/u.test(tagText);
+   const hay=foldTaxonomyValue([station?.name,station?.genre,...(station?.tags||[])].join(' '));
+   const hit=!explicitClassical&&CLASSICAL_OVERRIDES.find(([re])=>re.test(hay));
+   if(hit)return finish(base,{genreParent:hit[1],stylesCanonical:[station?.genre,'Classical',...base.stylesCanonical],mappingRule:'candidate5.2:classical-purity-override',mappingConfidence:.85,mappingCandidates:[hit[1],'Classical']});
+ }
+ if(GENERIC.has(raw)){const ps=evidence(station?.tags,false);if(ps.length===1)return finish(base,{genreParent:ps[0],stylesCanonical:[station.genre,...base.stylesCanonical],mappingRule:'candidate5.1:tags-before-generic',mappingConfidence:.85,mappingCandidates:ps});if(ps.length>1)return finish(base,{mappingRule:'candidate5.1:ambiguous-generic-tags',mappingConfidence:0,mappingCandidates:ps});}
  if(base.genreParent==='Decades & Oldies'){const ps=evidence(station?.tags,true);if(ps.length===1)return finish(base,{genreParent:ps[0],stylesCanonical:[station.genre,'Decades & Oldies',...base.stylesCanonical],mappingRule:'candidate5.1:strong-style-over-decade',mappingConfidence:.9,mappingCandidates:[ps[0],'Decades & Oldies']});if(ps.length>1)return finish(base,{mappingRule:'candidate5.1:ambiguous-strong-styles',mappingConfidence:0,mappingCandidates:ps});}
  return finish(base);}
 export function projectStationTaxonomy(s){return{...s,taxonomy:mapStationTaxonomy(s)};}export function taxonomySearchTerms(s){const t=s?.taxonomy??mapStationTaxonomy(s);return unique([t.genreRaw,...t.tagsRaw,t.genreParent,...t.stylesCanonical].map(String));}
