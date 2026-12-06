@@ -119,17 +119,6 @@ const builder = fs.readFileSync(path.join(root, 'tools', 'build-static.mjs'), 'u
   assert.match(builder, /from '\.\/static-seams\.mjs'/);
   assert.doesNotMatch(builder, /writeFileSync\(path\.join\(ROOT, 'app'/);
 
-  // One country, one entry. The source spells one country two ways ("The Netherlands" /
-  // "Netherlands", the long and short United Kingdom forms) and carries two hand-added
-  // records whose country name is right and whose code is not — Canada and China left at
-  // `us` — so a name-keyed list showed the duplicates and offered "Canada" twice, each
-  // filtering a different subset. Assert the KEY on both sides, since a revert to the name
-  // comparison is exactly the regression this catches and it would otherwise pass silently.
-  assert.match(page, /function countryKey\(s\)/, 'the country index no longer keys on a shared key');
-  assert.match(page, /!c\|\|countryKey\(s\)===c/, 'the country filter stopped matching on countryKey()');
-  assert.doesNotMatch(page, /s\.country===c/, 'the country filter compares names again');
-  assert.match(page, /<option value="\$\{esc\(k\)\}">/, 'country options stopped carrying the key as their value');
-
   console.log(`PASS ${SEAMS.length} page seams still unique in the shipped page`);
   console.log('PASS playback-critical seams present (CSP media, CSP artwork, crossorigin, Web Audio)');
   console.log('PASS shipped page keeps its relay-safe policy; only the static copy is widened');

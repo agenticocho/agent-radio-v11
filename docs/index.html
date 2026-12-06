@@ -2716,32 +2716,14 @@ initStationTriage();
 // ── Search index (precomputed once) + debounced filter ────────────────────────
 let searchIndex = [];
 let genres = [], countries = [];
-// One country, one key — and the same key in the list and in the filter. Records with a
-// code group by code; the ones without one (country "Unknown") group by name. The prefix
-// keeps a country name from colliding with a two-letter code.
-function countryKey(s){ const code=String(s.countryCode||'').trim(); return code ? 'c:'+code.toLowerCase() : 'n:'+String(s.country||'').trim().toLowerCase(); }
 function buildIndex(){
   searchIndex = STATIONS.map(s => ({
     id: s.id, hay: `${s.name} ${s.network||''} ${s.genre||''} ${s.genreRaw||''} ${(s.tags||[]).join(' ')} ${(s.tagsRaw||[]).join(' ')} ${s.city||''} ${s.region||''} ${s.country||''} ${s.countryCode||''}`.toLowerCase()
   }));
   genres = [...new Set(STATIONS.map(s=>s.genre).filter(Boolean))].sort();
-  // Group by country CODE, not by name. The source spells one country two ways
-  // ("The Netherlands" / "Netherlands", and the long/short United Kingdom forms) and
-  // carries two hand-added records whose country name is right and whose code is not —
-  // Canada and China both left at us — so a name-keyed list showed the duplicates and
-  // offered "Canada" twice. Label with the commonest spelling for the code.
-  const labels = new Map();
-  STATIONS.forEach(s=>{
-    const k = countryKey(s); if(!k) return;
-    const name = String(s.country || s.countryCode || '').trim(); if(!name) return;
-    const m = labels.get(k) || new Map(); m.set(name, (m.get(name)||0)+1); labels.set(k, m);
-  });
-  countries = [...labels.entries()].map(([k,m])=>{
-    const best = [...m.entries()].sort((a,b)=> b[1]-a[1] || a[0].length-b[0].length || a[0].localeCompare(b[0]))[0];
-    return [k, best[0]];
-  }).sort((a,b)=>a[1].localeCompare(b[1]));
+  countries = [...new Set(STATIONS.map(s=>s.country).filter(Boolean))].sort();
   const gs=$('#genre'); genres.forEach(g=>gs.insertAdjacentHTML('beforeend',`<option>${g}</option>`));
-  const cs=$('#country'); countries.forEach(([k,label])=>cs.insertAdjacentHTML('beforeend',`<option value="${esc(k)}">${esc(label)}</option>`));
+  const cs=$('#country'); countries.forEach(c=>cs.insertAdjacentHTML('beforeend',`<option>${c}</option>`));
 }
 let filterCache = {q:'',g:'',c:'',view:'', len:-1, result:null};
 // Every token must appear somewhere in the haystack. "slow minor" is two facts, not one
@@ -2757,7 +2739,7 @@ function filtered(){
   const g=$('#genre').value, c=$('#country').value;
   if (filterCache.q===q && filterCache.g===g && filterCache.c===c && filterCache.view===view && filterCache.len===STATIONS.length) return filterCache.result;
   const set = new Set(searchIndex.filter(x => !q || hayMatches(x.hay, q)).map(x=>x.id));
-  const res = STATIONS.filter(s => (view!=='favorites'||favorites.has(s.id)) && (!g||s.genre===g) && (!c||countryKey(s)===c) && set.has(s.id));
+  const res = STATIONS.filter(s => (view!=='favorites'||favorites.has(s.id)) && (!g||s.genre===g) && (!c||s.country===c) && set.has(s.id));
   filterCache={q,g,c,view,len:STATIONS.length,result:res};
   return res;
 }
