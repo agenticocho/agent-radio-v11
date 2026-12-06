@@ -136,9 +136,9 @@ node tests/tests-static-build.cjs             # the static bundle's seams are in
 The relay answering `/health` is the only reliable sign that it is up. A port that accepts a
 connection but says nothing is not a working relay.
 
-**The narration server is expected to be down.** The spoken intros are an optional extra and the
-reference machine keeps that service switched off, so a `000` from 8091 is normal, not damage. Check
-it by response, never by exit code: every check above answers with something it had to produce.
+**The narration server is optional and may be down.** A `000` from 8091 is normal rather than damage,
+and nothing else on this page depends on it. Check it by response, never by exit code — and check it
+when you read this, because a health check is a fact about a moment and this file is not.
 
 **After a restart, check the process actually changed** — `lsof -iTCP:18183 -sTCP:LISTEN -t`. On this
 Mac `launchctl kickstart -k` has reported success while leaving the old process serving a catalogue

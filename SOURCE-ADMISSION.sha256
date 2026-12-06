@@ -1,7 +1,7 @@
 4a832fb0cfa56b0c4a8695a0416324db5444dfb75cd1418fe8f878e985fe8532  ./.github/workflows/now-playing.yml
 9ae3257ad6f15d239989c9ecff40b897c4643817c46b93519089913528ce8d1d  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
-0f9b7905003e025ae6792082381f1587fa18fb52e55d9a691316be5f18337ddf  ./README.md
+01d9803a529a092732853ae9b3f92190c151341d4908479063afec0f35d67ecf  ./README.md
 d8ba6034853781a8f656c0b60060f3620d4c1b7c81ea43fdd433a37b756c5c58  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
@@ -88,7 +88,7 @@ e84bba19e0360faf96400eadbda298c219b151133b101b565ad146569c455265  ./linux/tts-se
 cc74a36faafa20a7335991b6be7ddb96dc3e812346eae1ac60aa3a8eb1dbe0b1  ./linux/tts-server/agent-radio-tts-server
 38db74dff1b519f0346403dc3dd8701e65698070d9337dfa780b18103bbb90fe  ./linux/tts-server/agent-radio-tts-server.py
 1eeb71d365d199753d0e120a2122162bcdf5a76e50c747197ed8ee0aafe43699  ./linux/tts-server/check-pronunciation.py
-b5f218be3d6c5e913fb166526e502e99bc12f85a754c8a8d149c0e5e9ff23044  ./mac/README.md
+20eab4e266fbaf4b1346b153ba0e817d2d82fcef2de39db1bac00a912b9455e3  ./mac/README.md
 2dc2a5a31f8d97808f3130a763c15db2e9a14a962521196a3021cff52a592285  ./measurements/artist_census_2026-11-29.py
 9b91933aae5f6541157530512bdac35a8f4b49cba89402447c18e68accf3d2fc  ./measurements/bucket_errors.py
 0ab76cd5f87d3b5aa93e076c58036915aa59209dcc35c490e276d294a5842e0d  ./measurements/catalogue_metadata_audit.py
