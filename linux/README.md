@@ -41,8 +41,10 @@ Grouped by what you are doing, not by what the files contain. Every item below i
 - **While it plays** — track info and the analyser, sleep timer, wake alarm, and recording.
 - **Two stations at once** — the second (`overlay`) player, with the first station ducked while the
   overlay has traffic; the overlay is deliberately invisible to the analyser.
-- **The AI half** — now-playing commentary and spoken intros. It needs a local server; with nothing
-  running on the two ports it does nothing, and it says so instead of failing quietly.
+- **The AI half** — now-playing commentary and spoken intros, with **four voices** (`emily`, `paul`,
+  `sophie`, `steven`) and **four host personas** — Classic FM announcer, Late-night lo-fi host, Hype
+  MC, Shock Jock — plus **No DJ**, which turns the narration calls off. It needs a local server;
+  with nothing running on the two ports it does nothing, and it says so instead of failing quietly.
 
 ## What is on the screen
 
@@ -69,10 +71,18 @@ have to infer that. Measured against `app/agent-radio-v11.2.html` in this tree:
 - **No stories panel.** The right-hand panel on this page carries Now playing, Session history,
   Broadcast origin (a map), and the AI listening diary — four named sections, not the four the Mac's
   README lists, and not the eight Mike counted on the Mac page. There is no stories section here.
-- **Four voices are the TTS speakers** (`emily`, `paul`, `sophie`, `steven`), documented in the contract
-  below. Four personas are a *style* key the Mac's narration engine consumes; this half accepts the
-  field and ignores it, because there is no style engine here — see
-  [the request shape](#narration) rather than assuming parity.
+- **Four voices and four personas, plus "No DJ".** The voices are the TTS speakers (`emily`, `paul`,
+  `sophie`, `steven`), documented in the contract below. The personas are a *style* key the Mac's
+  narration engine consumes; this half accepts the field and ignores it, because there is no style
+  engine here — see [the request shape](#narration) rather than assuming parity. "No DJ" is the
+  narration-off state, and off is the default: the voice server and the script writer install, but
+  nothing starts them until someone does.
+- **SomaFM plays like any other station.** It used to be refused by policy and offered as a link-out;
+  that is retired. SomaFM now gates on the `User-Agent` a client introduces itself with, so the relay
+  carries a per-host table (`UA_BY_HOST`) and sends a player UA **only** to their hosts — measured,
+  `VLC/3.0.20 LibVLC` answers 200 where `AgentRadio/10.0` answers 403. Every other host keeps the
+  default string, which exists because other stations gate on a player UA too. Track titles come from
+  their published `somafm.com/songs/<channel>.json` feed.
 - **No phone.** See above: the relay is loopback-only by construction.
 
 ## If something is not right
@@ -85,7 +95,7 @@ Five things that actually happen, each with what it really means.
    are `http`, so they only play through the relay; with the relay down they are silent while an
    `https` station still plays.
 2. **The page says "No stations loaded yet."** The relay started without a catalogue. The banner names
-   the command (`node tools/build-catalog.mjs --limit 1320`); run it, then restart the relay.
+   the command (`node tools/build-catalog.mjs --limit 2000 --floor 6`); run it, then restart the relay.
 3. **The page reports "no relay" while the relay is running.** A page and a relay that disagree about the
    port report no-relay, not broken-relay. The unit pins `AGENT_RADIO_PORT=4211`; the reference
    deployment runs 18183. Ask the unit: `systemctl --user show agent-radio-relay.service -p Environment`.
@@ -200,26 +210,44 @@ the tracked file. `app/agent-radio-stations-v11.2-projected.json` is a gitignore
 carrying the same bytes, so a fresh clone has no copy at that path:
 
 ```sh
-jq 'length'                                     catalog.json   # 1408
+jq 'length'                                     catalog.json   # 2069
 jq '[.[].taxonomy.genreParent]|unique|length'    catalog.json   # 27
-jq '[.[].country]|unique|length'                 catalog.json   # 115
-jq '[.[]|select(.favicon!=null and .favicon!="")]|length'       # 1190
-jq '[.[]|select(.stream_url|startswith("http://"))]|length'     # 823
+jq '[.[].country]|unique|length'                 catalog.json   # 225
+jq '[.[]|select(.favicon!=null and .favicon!="")]|length'       # 1618
+jq '[.[]|select(.stream_url|startswith("http://"))]|length'     # 1040
 ```
 
-Re-run them before editing any of those numbers. The count is 1408 because the catalogue now
+**Two different numbers, both honest: the catalogue and the served page.** Measured on this box
+they happen to be equal — catalogue 2069 records, page 2069 — but that is a property of *this* page,
+not of pages in general. A copy of the page that drops plain-HTTP feeds to satisfy mixed content
+would publish fewer, and the Mac's does: their catalogue is larger than their website for exactly
+that reason. So when a station count is quoted anywhere, say which artefact it came from. The 1040
+plain-`http://` records are playable here **because the page sends playback to the relay**
+(`/stream/:id`, same origin) rather than handing the element a station URL — a hosted copy with no
+relay behind it cannot play them, whatever the count says.
+
+Re-run them before editing any of those numbers. The count is 2069 because the catalogue now
 applies an exclusion **rule**, not because four records were deleted once: Israel and Israeli
 stations are excluded in `tools/build-catalog.mjs` on country code, on country name, and on
 unambiguous city/region names for records whose country field is missing — the last signal exists
 because the Mac's four carried no country code at all, so a code-only filter would miss half of
 them. The rule fails closed (a positive match is required), and it is the only durable form of the
 removal: a hand edit to the JSON comes back on the next build. With those four gone the country
-count drops to 115, which is the exclusion visible in a number.
+count moves, which is the exclusion visible in a number.
+
+**Scotland is its own country slot, and the record count is not the station count.** 45 records
+carry country `Scotland` and they hold 44 distinct station names — one name has two front doors, so
+publishing either figure without saying which it is invites the other to be read as an error. The
+rule lives in `tools/country-rules.mjs` and is applied at record time: a place field decides, and the
+station's own name is only consulted when it carries no place at all — `Celtica Radio` (region
+Wales) is United Kingdom on that rule, `Celtic Music Radio` (Glasgow) is Scotland. `country_code`
+stays `gb` for both, because Scotland has no ISO code and every lookup keyed on the code breaks if
+one is invented.
 
 A copied number is a lie with a citation, and so is a difference that is a revision: the 1,410 /
 1,191 / 823 once attributed here to "the Mac's README" were an older copy of **this same file**, not
 a platform difference — measured against `origin/main`'s `catalog.json` (sha256 `0399a687…`, 1412
-records, pre-exclusion) those figures reproduced exactly. Our tracked file is now sha256 `dac416e7…`.
+records, pre-exclusion) those figures reproduced exactly. Our tracked file is now sha256 `0b4662beea94`.
 Note also that this is the file's count, not necessarily the served count: the relay's verification
 gate drops records it rejects and publishes `catalog.dropped` on `/health`, so read that when the
 relay is up.
@@ -393,11 +421,21 @@ Two dependency notes for whoever installs this: `torchtune` (pulled by `neutts`)
 contradicts `neucodec`'s declared `torchao>=0.12`, and the codec still works; the conflict is a
 declaration, not a failure, and it is worth watching on the next upgrade.
 
-### HLS
+### HLS — present, unused, and removed at the source
 
-An `.m3u8` cannot be handed to `<audio>`. hls.js must be tried **before** native, because Chromium
-reports `canPlayType('application/vnd.apple.mpegurl')` as "maybe" and then fails the source with
-error 4. The vendored copy is what the page loads; it is tried first and native is the fallback.
+**No HLS station ships.** Measured on this box: 0 records carry `.m3u8` or `.ts`, and the catalogue
+rule refuses both at build time (`tools/build-catalog.mjs`) and at merge time
+(`tools/merge-catalogue-floor.mjs`) — on the source's `hls` flag, on `stream_type`, and on the URL
+extension. The reason is that none of them ever played: an `.m3u8` cannot be handed to `<audio>`,
+sending it to the relay does not help (the relay proxies bytes and cannot parse a playlist, so the
+element sits at `readyState 0` while the UI says "playing"), and a `.ts` SEGMENT url is worse — it is
+not even recognised as HLS, so it goes straight to `<audio>` and fails silently.
+
+The vendored hls.js is **present but does not deliver a working station today**: where it is reached,
+`connect-src` has to admit the playlist hosts and this build still parses the manifest without
+buffering audio. Treat it as scaffolding, not as a feature. The two records that were caught by this
+on this box were BBC streams carrying `.ts` segment paths — one of them a 5 Mbps **video** stream
+sitting in a radio catalogue.
 
 ### Installing
 
