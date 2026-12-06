@@ -182,6 +182,38 @@ function exclusionReason(s) {
   return null;
 }
 
+// ── HLS is refused at the source, not filtered out of the artifact ──────────────────────────
+// Measured 2026-12-06 on the served page: five records carried an .m3u8 manifest and two carried a
+// single .ts SEGMENT path where a stream belongs. None played, and the second kind dies silently:
+// the page's isHlsUrl() tests for .m3u8, so a .ts record never takes the HLS path -- it is handed
+// to <audio>, which cannot decode a transport stream. Both .ts URLs were re-measured that day and
+// answered 404 (Radio 4 text/xml, BBC News HD application/json), because a live segment number is
+// already stale by the time it is published.
+//
+// The first removal keyed on the extension of the URL and left the two .ts records behind, so it
+// was under-counting by exactly the case that cannot be seen by eye. The key is therefore every
+// signal that makes the URL unplayable here -- the source's hls flag, and either extension -- and
+// NOT stream_type, which is derived from the same extension test and so is blind to .ts.
+//
+// When the page can actually buffer a manifest (hls.js reached, CSP admitting the hosts, audio
+// buffered), delete this rule and rebuild; the catalogue will repopulate itself.
+const HLS_URL_PATTERNS = [/\.m3u8(\?|#|$)/i, /\.ts(\?|#|$)/i];
+
+function hlsReason(s) {
+  const url = String(s.url_resolved || s.url || '');
+  if (Number(s.hls) === 1) return 'source declares hls';
+  for (const re of HLS_URL_PATTERNS) {
+    const m = url.match(re);
+    if (m) return `hls url (*${m[0]})`;
+  }
+  return null;
+}
+
+// Every refusal, in one place, so both fetch paths apply the same policy.
+function policyReason(s) {
+  return exclusionReason(s) || hlsReason(s);
+}
+
 async function fetchStations({ limit: reqLimit = limit, countryCode = country, reqOrder = order } = {}) {
   const params = new URLSearchParams({
     limit: String(reqLimit),
@@ -216,7 +248,7 @@ const records = [];
 const excluded = [];
 for (const s of raw) {
   if (!isUsable(s)) continue;
-  const why = exclusionReason(s);
+  const why = policyReason(s);
   if (why) { excluded.push(`${s.name} — ${why}`); continue; }
   const rec = toRecord(s);
   if (!/^[a-z0-9][a-z0-9-]{2,79}$/i.test(rec.id) || seenIds.has(rec.id)) continue;
@@ -300,7 +332,7 @@ if (floor > 0 && !country) {
     for (const s of list) {
       if (seen >= floor) break;
       if (!isUsable(s)) continue;
-      const why = exclusionReason(s);
+      const why = policyReason(s);
       if (why) { excluded.push(`${s.name} — ${why}`); continue; }
       const rec = toRecord(s);
       if (!/^[a-z0-9][a-z0-9-]{2,79}$/i.test(rec.id) || seenIds.has(rec.id)) continue;
