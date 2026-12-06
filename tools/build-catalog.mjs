@@ -44,14 +44,14 @@ function usage() {
     'usage: node tools/build-catalog.mjs [--limit N] [--country CC] [--order clickcount|votes]',
     '                                     [--floor N] [--out PATH] [--api https://host]',
     '',
+    '  --floor N  guarantee at least N stations per country, regardless of how popular',
+    '             that country is globally. Without it the catalog is a worldwide',
+    '             popularity sample and small countries are starved: measured on the',
+    '             1,406-station build, Canada had 10 of its 1,672 available stations,',
+    '             Australia 7 of 1,720, Japan 2 of 136, and CBC was absent entirely.',
+    '',
     'Writes the relay catalog (app/agent-radio-stations.json by default).',
     'Source: radio-browser.info — public-domain station metadata.',
-    '',
-    '--floor N  after the popularity pass, top up every country below N stations. Off by default.',
-    '           Without it a country\'s share of the catalogue is a function of GLOBAL popularity,',
-    '           not of that country: measured here, Canada had 9 stations against 1,672 non-broken',
-    '           Canadian stations in the source. The floor is a measurement, not a taste — N is',
-    '           chosen against page weight on this side, not copied from another deployment.',
   ].join('\n');
 }
 
@@ -59,6 +59,7 @@ const limit = Math.max(1, Math.min(2000, Number(args.get('limit')) || 120));
 const country = args.get('country') || null;
 const order = args.get('order') || 'clickcount';
 const outPath = path.resolve(ROOT, args.get('out') || 'app/agent-radio-stations.json');
+const floor = Math.max(0, Math.min(100, Number(args.get('floor')) || 0));
 
 const FALLBACK_APIS = [
   'https://de1.api.radio-browser.info',
@@ -93,6 +94,22 @@ function slug(text) {
 
 // One radio-browser record -> the record shape the relay's loadCatalog() reads.
 // See app/agent-radio-relay-v11.2.js: loadCatalog() + deriveMetadata().
+// Canonical country names. radio-browser carries several spellings for one country, and the UI
+// lists countries by name, so "The United Kingdom Of Great Britain And Northern Ireland" and
+// "United Kingdom" appeared as two entries with the same place in them. One name per country,
+// applied at record time so no later import can reintroduce the split.
+const CANONICAL_COUNTRY = {
+  'The United Kingdom Of Great Britain And Northern Ireland': 'United Kingdom',
+  'United Kingdom Of Great Britain And Northern Ireland': 'United Kingdom',
+  'Great Britain': 'United Kingdom',
+  'The Netherlands': 'Netherlands',
+};
+
+function canonicalCountry(name) {
+  const n = String(name || '').trim();
+  return CANONICAL_COUNTRY[n] || n;
+}
+
 function toRecord(s) {
   const tags = String(s.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
   const languages = String(s.languagecodes || s.language || '')
@@ -107,7 +124,7 @@ function toRecord(s) {
     favicon: s.favicon || null,
     genre: tags[0] || null,
     tags,
-    country: s.country || null,
+    country: canonicalCountry(s.country) || null,
     country_code: s.countrycode || null,
     region: s.state || null,
     city: null,
@@ -165,15 +182,14 @@ function exclusionReason(s) {
   return null;
 }
 
-async function fetchStations(extra = {}) {
+async function fetchStations({ limit: reqLimit = limit, countryCode = country, reqOrder = order } = {}) {
   const params = new URLSearchParams({
-    limit: String(limit),
+    limit: String(reqLimit),
     hidebroken: 'true',
-    order,
+    order: reqOrder,
     reverse: 'true',
-    ...extra,
   });
-  if (country && !extra.countrycode) params.set('countrycode', country.toUpperCase());
+  if (countryCode) params.set('countrycode', countryCode.toUpperCase());
 
   const errors = [];
   for (const base of await apiBases()) {
@@ -194,6 +210,30 @@ async function fetchStations(extra = {}) {
   throw new Error(`every radio-browser mirror failed:\n  ${errors.join('\n  ')}`);
 }
 
+const raw = await fetchStations();
+const seenIds = new Set();
+const records = [];
+const excluded = [];
+for (const s of raw) {
+  if (!isUsable(s)) continue;
+  const why = exclusionReason(s);
+  if (why) { excluded.push(`${s.name} — ${why}`); continue; }
+  const rec = toRecord(s);
+  if (!/^[a-z0-9][a-z0-9-]{2,79}$/i.test(rec.id) || seenIds.has(rec.id)) continue;
+  seenIds.add(rec.id);
+  records.push(rec);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Per-country floor.
+//
+// The base fetch asks for the most-clicked stations IN THE WORLD, so a country's share is a function
+// of global popularity rather than of how much radio it has. Measured on the 1,406-station build:
+// Canada 10 of 1,672 available, Australia 7 of 1,720, Brazil 18 of 2,471, Japan 2 of 136, and not one
+// CBC station. A floor makes coverage a rule instead of a batch of hand-added stations.
+//
+// Countries come from the index in ONE request; only countries below the floor are queried, so the
+// cost is one extra request per under-represented country, not per country.
 async function fetchCountryIndex() {
   const errors = [];
   for (const base of await apiBases()) {
@@ -210,98 +250,79 @@ async function fetchCountryIndex() {
       errors.push(`${base}: ${e.message}`);
     }
   }
-  throw new Error(`every radio-browser mirror failed:\n  ${errors.join('\n  ')}`);
+  throw new Error(`every radio-browser mirror failed for /json/countries:\n  ${errors.join('\n  ')}`);
 }
 
-const raw = await fetchStations();
-const seenIds = new Set();
-const seenUrls = new Set();
-const records = [];
-const excluded = [];
-
-function admit(s, into) {
-  if (!isUsable(s)) return false;
-  const why = exclusionReason(s);
-  if (why) { excluded.push(`${s.name} — ${why}`); return false; }
-  const url = s.url_resolved || s.url;
-  const rec = toRecord(s);
-  if (!/^[a-z0-9][a-z0-9-]{2,79}$/i.test(rec.id) || seenIds.has(rec.id) || seenUrls.has(url)) return false;
-  seenIds.add(rec.id);
-  seenUrls.add(url);
-  into.push(rec);
-  return true;
-}
-
-for (const s of raw) admit(s, records);
-
-// ── The floor ──────────────────────────────────────────────────────────────────────────────
-// The popularity pass above sorts the whole world by clickcount, so a country's share of the
-// catalogue is a function of global popularity rather than of that country. Measured before this
-// existed: Canada 9 stations, Ireland 4, against 1,672 non-broken Canadian stations in the source.
-// The top-up fetches per country, so what it adds is bounded by the floor and not by the world.
-//
-// The floor is OFF by default. A build without it must keep behaving exactly as it did, because
-// run.sh calls this tool and a default change would silently move every box's catalogue.
-const floor = Math.max(0, Math.min(100, Number(args.get('floor')) || 0));
-let floorReport = null;
-if (floor > 0) {
-  const counts = new Map();
-  for (const r of records) {
-    const c = String(r.country_code || '').trim().toUpperCase();
-    if (c) counts.set(c, (counts.get(c) || 0) + 1);
+const countByCountry = (list) => {
+  const m = new Map();
+  for (const r of list) {
+    const k = String(r.country || '').trim().toLowerCase();
+    if (k) m.set(k, (m.get(k) || 0) + 1);
   }
-  const added = [];
-  const failures = [];
-  // The target list comes from the SOURCE's country index, not from the countries the popularity
-  // pass happened to reach. Deriving it from `counts` alone was the first version of this and it
-  // under-reports badly: a country with ZERO records never enters the map, so the countries the
-  // catalogue is emptiest in are exactly the ones it would never top up. Measured on floor 6:
-  // +166 across 47 countries from `counts` alone, against a +1,0xx once absent countries counted.
-  let index = [];
-  try {
-    index = await fetchCountryIndex();
-  } catch (e) {
-    failures.push(`country index: ${e.message.split('\n')[0]}`);
-  }
-  for (const c of index) {
-    const code = String(c.iso_3166_1 || '').trim().toUpperCase();
-    if (!code || code === 'ZZ') continue;
-    if (!Number(c.stationcount)) continue;
-    if (!counts.has(code)) counts.set(code, 0);
-  }
-  const short = [...counts.entries()].filter(([, n]) => n < floor).sort((a, b) => a[0].localeCompare(b[0]));
-  for (const [code, have] of short) {
-    const want = floor - have;
+  return m;
+};
+
+let flooredCountries = 0;
+let flooredAdded = 0;
+
+if (floor > 0 && !country) {
+  const have = countByCountry(records);
+  const index = await fetchCountryIndex();
+  const short = index
+    .filter((c) => Number(c.stationcount) > 0)
+    .map((c) => ({
+      name: String(c.name || '').trim(),
+      code: c.iso_3166_1 || '',
+      have: have.get(String(c.name || '').trim().toLowerCase()) || 0,
+    }))
+    .filter((c) => c.have < floor && !EXCLUDED_COUNTRY_CODES.has(String(c.code).toUpperCase()))
+    .sort((a, b) => a.have - b.have);
+
+  process.stderr.write(`floor ${floor}: ${short.length} countries below the floor; topping up\n`);
+
+  for (const c of short) {
+    if (!c.code) continue;
     let list;
     try {
-      list = await fetchStations({ countrycode: code, limit: String(Math.max(want + 5, 10)) });
+      // votes, not clickcount: inside a small country the vote count is the better signal that
+      // anybody has ever listened, and clickcount is dominated by one or two big rows.
+      list = await fetchStations({
+        limit: Math.min(200, Math.max(30, floor * 4)),
+        countryCode: c.code,
+        reqOrder: 'votes',
+      });
     } catch (e) {
-      failures.push(`${code}: ${e.message.split('\n')[0]}`);
+      process.stderr.write(`  ${c.name}: skipped (${e.message.split('\n')[0]})\n`);
       continue;
     }
-    let got = 0;
+    let seen = c.have;
+    let added = 0;
     for (const s of list) {
-      if (got >= want) break;
-      if (admit(s, added)) got += 1;
+      if (seen >= floor) break;
+      if (!isUsable(s)) continue;
+      const why = exclusionReason(s);
+      if (why) { excluded.push(`${s.name} — ${why}`); continue; }
+      const rec = toRecord(s);
+      if (!/^[a-z0-9][a-z0-9-]{2,79}$/i.test(rec.id) || seenIds.has(rec.id)) continue;
+      seenIds.add(rec.id);
+      records.push(rec);
+      seen += 1;
+      added += 1;
     }
-    if (got < want) failures.push(`${code}: wanted ${want}, found ${got}`);
+    if (added) {
+      flooredCountries += 1;
+      flooredAdded += added;
+      process.stderr.write(`  ${c.name}: ${c.have} -> ${seen} (+${added})\n`);
+    }
   }
-  records.push(...added);
-  floorReport = { floor, countriesBelow: short.length, added: added.length, failures };
+  process.stderr.write(`floor ${floor}: +${flooredAdded} stations across ${flooredCountries} countries\n`);
 }
 
 records.sort((a, b) => a.name.localeCompare(b.name));
 
 writeFileSync(outPath, JSON.stringify(records, null, 2) + '\n');
 const linkOut = records.filter((r) => /(^|\.)somafm\.com$/i.test(new URL(r.stream_url).hostname)).length;
-console.log(`wrote ${path.relative(ROOT, outPath)}: ${records.length} stations (${linkOut} link-out-only)`);
-if (floorReport) {
-  console.log(
-    `floor ${floorReport.floor}: +${floorReport.added} across ${floorReport.countriesBelow} countries below the floor` +
-      (floorReport.failures.length ? ` · ${floorReport.failures.length} country request(s) short` : ''),
-  );
-  for (const f of floorReport.failures.slice(0, 12)) console.log(`  ${f}`);
-}
+console.log(`wrote ${path.relative(ROOT, outPath)}: ${records.length} stations (${linkOut} link-out-only${flooredAdded ? `, +${flooredAdded} from the per-country floor of ${floor}` : ''})`);
 if (excluded.length) {
   console.log(`excluded by policy: ${excluded.length}`);
   for (const line of excluded) console.log(`  ${line}`);
