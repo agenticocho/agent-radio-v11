@@ -52,7 +52,7 @@ node app/agent-radio-relay-v11.2.js           # serves http://127.0.0.1:4211/
 ## What you can do
 
 The player is the same one described in the [main README](../README.md#what-you-can-do): 1,406
-stations across 27 genres and 115 countries, including **97 single-artist Exclusive stations** and
+stations across 27 genres and 225 countries, including **97 single-artist Exclusive stations** and
 four **Scanners** families (police and fire dispatch, weather radio, aviation, amateur repeaters).
 
 Two features exist only here, because they need the server:

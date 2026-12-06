@@ -25,7 +25,7 @@ the Mac app cannot do.
 
 Everything in this list works with no server of any kind, on a desktop or a phone.
 
-**Find something to hear.** Search, or browse **1,406 stations** across **27 genres** and **115
+**Find something to hear.** Search, or browse **2,069 stations** across **27 genres** and **115
 countries**. Two families are worth knowing about:
 
 - **Exclusive** — 97 single-artist stations: Pink Floyd, Motörhead, Sade, George Strait, Depeche
@@ -74,7 +74,7 @@ and remembers your favourites. Everything except the audio itself works offline.
 ## What works without any server
 
 Measured on the 1,320-station catalog this page was last benchmarked against; the catalogue has since
-grown to 1,406, so read these as floors rather than exact counts:
+grown to 2,069, so read these as floors rather than exact counts:
 
 | | |
 | --- | --- |
@@ -82,7 +82,7 @@ grown to 1,406, so read these as floors rather than exact counts:
 | artist and title | **467** stations |
 | musical analysis (key, tempo, brightness, tension) | **425** stations |
 | broadcast-origin map | **1,307** stations plotted |
-| artwork | **1,188 of 1,406** carry an artwork URL in the catalogue |
+| artwork | **1,618 of 2,069** carry an artwork URL in the catalogue |
 
 Everything above is same-origin: the page reads its own JSON files. There is no third party in the
 path at request time.
@@ -91,8 +91,8 @@ path at request time.
 
 Some things are impossible for a web page and are not attempted here:
 
-- **Stations that stream over plain `http`.** An `https` page may not play `http` media — 821 of the
-  1,406 are in this group. The Mac relay fetches those and passes the audio through; a hosted page
+- **Stations that stream over plain `http`.** An `https` page may not play `http` media — 1,040 of the
+  2,069 are in this group. The Mac relay fetches those and passes the audio through; a hosted page
   cannot.
 - **Stations that refuse a browser's User-Agent.** A page cannot choose its own `User-Agent`; the
   relay sends a permitted one.
