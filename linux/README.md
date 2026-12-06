@@ -5,6 +5,13 @@ Mac's launchd tree — plus the voice server and the request-activated controlle
 
 ![Agent Radio, main screen](../assets/screenshot.png)
 
+**That picture is the Mac's capture, not this box's.** `assets/screenshot.png` is shared asset material
+and nothing in this tree was captured on Linux — there is no Linux screenshot. Read it as the layout the
+page renders (the HTML is the same page, `app/agent-radio-v11.2.html`), not as evidence about how this
+half looks when it runs. A capture that implies a platform it was not taken on is worse than no capture,
+so it is labelled rather than replaced; Mike has flagged the capture itself as poor and it is being
+replaced on the Mac side.
+
 **What you need:** Node 18 or newer (this box measures v22.22.1) and a browser. That is the whole list
 for the page and the relay. Spoken intros additionally need two model files — sizes and the one manual
 step are in [Optional: spoken intros](#optional-spoken-intros).
@@ -49,6 +56,24 @@ Keyed to the screenshot above, and naming the symbols a picture cannot explain:
 | `A⁺` (markup `A<sup>+</sup>`, `#aiBadge.ai-badge`) | **Local AI status** — the AI half's own state. The name is the element's `title`. It is a separate control from `⏻`, which is why a reader sees two symbols and one caption would misdescribe them |
 | `×` on the overlay strip | Stop the overlay player |
 | the analyser strip under the player | Level / dynamic readout of what is currently playing |
+
+### What this page does not have (stated, not omitted)
+
+The Mac's page and this one are the same HTML, but not the same feature set, and a reader should not
+have to infer that. Measured against `app/agent-radio-v11.2.html` in this tree:
+
+- **No full-window analysis overlays.** The Mac page has four under "AGENT RADIO · MUSICAL VOCABULARY"
+  (tabs VOCABULARY / MATHEMATICS / EMOTIONAL / MOTION: a framing letter with tonic and confidence,
+  frequencies and interval ratios with a chroma distribution, an emotional plane with words placed in
+  it, beat structure across a track). None of those strings or views exist in this page.
+- **No stories panel.** The right-hand panel on this page carries Now playing, Session history,
+  Broadcast origin (a map), and the AI listening diary — four named sections, not the four the Mac's
+  README lists, and not the eight Mike counted on the Mac page. There is no stories section here.
+- **Four voices are the TTS speakers** (`emily`, `paul`, `sophie`, `steven`), documented in the contract
+  below. Four personas are a *style* key the Mac's narration engine consumes; this half accepts the
+  field and ignores it, because there is no style engine here — see
+  [the request shape](#narration) rather than assuming parity.
+- **No phone.** See above: the relay is loopback-only by construction.
 
 ## If something is not right
 
@@ -175,20 +200,29 @@ the tracked file. `app/agent-radio-stations-v11.2-projected.json` is a gitignore
 carrying the same bytes, so a fresh clone has no copy at that path:
 
 ```sh
-jq 'length'                                     catalog.json   # 1412
+jq 'length'                                     catalog.json   # 1408
 jq '[.[].taxonomy.genreParent]|unique|length'    catalog.json   # 27
-jq '[.[].country]|unique|length'                 catalog.json   # 116
-jq '[.[]|select(.favicon!=null and .favicon!="")]|length'       # 1193
-jq '[.[]|select(.stream_url|startswith("http://"))]|length'     # 825
+jq '[.[].country]|unique|length'                 catalog.json   # 115
+jq '[.[]|select(.favicon!=null and .favicon!="")]|length'       # 1190
+jq '[.[]|select(.stream_url|startswith("http://"))]|length'     # 823
 ```
 
-Re-run them before editing any of those numbers, and run them against `catalog.json`: the 1,410 /
+Re-run them before editing any of those numbers. The count is 1408 because the catalogue now
+applies an exclusion **rule**, not because four records were deleted once: Israel and Israeli
+stations are excluded in `tools/build-catalog.mjs` on country code, on country name, and on
+unambiguous city/region names for records whose country field is missing — the last signal exists
+because the Mac's four carried no country code at all, so a code-only filter would miss half of
+them. The rule fails closed (a positive match is required), and it is the only durable form of the
+removal: a hand edit to the JSON comes back on the next build. With those four gone the country
+count drops to 115, which is the exclusion visible in a number.
+
+A copied number is a lie with a citation, and so is a difference that is a revision: the 1,410 /
 1,191 / 823 once attributed here to "the Mac's README" were an older copy of **this same file**, not
-a platform difference — measured against `origin/main`'s `catalog.json` (sha256 `0399a687…`) all
-five figures reproduce exactly. A copied number is a lie with a citation; so is a difference that
-is a revision. Note also that this is the file's count, not necessarily the served count: the
-relay's verification gate drops records it rejects and publishes `catalog.dropped` on `/health`, so
-read that when the relay is up.
+a platform difference — measured against `origin/main`'s `catalog.json` (sha256 `0399a687…`, 1412
+records, pre-exclusion) those figures reproduced exactly. Our tracked file is now sha256 `dac416e7…`.
+Note also that this is the file's count, not necessarily the served count: the relay's verification
+gate drops records it rejects and publishes `catalog.dropped` on `/health`, so read that when the
+relay is up.
 
 ### Narration
 
