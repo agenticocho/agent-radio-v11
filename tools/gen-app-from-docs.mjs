@@ -53,9 +53,10 @@
 //   not a build step.
 //
 //   The no-op branch is still in the code on purpose. If the provenance line ever leaves the
-//   page, --check says "no reviewed generated baseline yet" and tests/tests-gen-app-from-docs.cjs
-//   asserts that it does — so the failure mode is a loud statement of ignorance rather than a
-//   green run that reads as protection it is not providing.
+//   page, --check says "carries no generator provenance line, so it is not a generated baseline"
+//   and tests/tests-gen-app-from-docs.cjs asserts that exact sentence before reporting its own
+//   NO-OP — so the failure mode is a loud statement of ignorance rather than a green run that
+//   reads as protection it is not providing.
 //
 // CSP — RULE ZERO
 //   app/ keeps its own policy. The two policies differ in both directions and neither is a

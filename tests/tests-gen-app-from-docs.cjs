@@ -9,11 +9,12 @@
 //   red suite.
 //
 //   The no-op branch below is kept deliberately and is still exercised — it covers the case where
-//   the provenance line has left the page. When that happens the test prints "no reviewed
-//   generated baseline yet" and asserts that it did, so the failure mode is a loud statement of
-//   ignorance rather than a green run that reads as protection. A green run here proves the
-//   generator runs offline, is deterministic, satisfies its invariants, AND that the page the
-//   relay serves is its output; before 31f40f5 it proved only the first three.
+//   the provenance line has left the page. When that happens --check says "carries no generator
+//   provenance line" and the test asserts that sentence before printing its own "NO-OP … equality
+//   was not checked", so the failure mode is a loud statement of ignorance rather than a green run
+//   that reads as protection. A green run here proves the generator runs offline, is
+//   deterministic, satisfies its invariants, AND that the page the relay serves is its output;
+//   before 31f40f5 it proved only the first three.
 //
 // Why the page left SOURCE-ADMISSION.sha256: a hash recorded by a manifest generated from
 // the same working tree the page sits in says nothing about whether the page was generated.
@@ -165,12 +166,12 @@ function generate(outPath, { cwd = ROOT } = {}) {
     console.log('PASS app/agent-radio-v11.2.html is byte-identical to transform(docs/index.html)');
   } else {
     assert.equal(failed, null, `--check must not fail while there is no generated baseline:\n${out}`);
-    assert.match(out, /no reviewed generated baseline yet/,
-      'the committed page carries no provenance line, so the check must say it is a no-op');
+    assert.match(out, /carries no generator provenance line/,
+      'the committed page carries no provenance line, so the check must say it cannot compare');
     assert.notEqual(committed, bytesA,
       'the no-op assumption is wrong: the committed page already equals the generator output');
-    console.log('NO-OP the committed page is not a generated baseline yet — equality was not checked');
-    console.log('       (this is the state the card describes: the reviewed diff comes first, the commit after)');
+    console.log('NO-OP the committed page carries no provenance line — equality was not checked');
+    console.log('       (loud on purpose: a page without the marker is not a baseline, so nothing was compared)');
   }
 
   // ── The record says what this test replaces ───────────────────────────────────────────

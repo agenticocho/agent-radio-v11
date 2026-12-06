@@ -97,7 +97,7 @@ aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements
 f2276758a5e5ca0b24caf452027fedb1d3f517752760b1019cd359e09a3b987a  ./run.sh
 c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-admission-manifest.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
-208c172f2ee7be066c028d6912378d087040a899d563066526fb71a0b334bf5c  ./tests/tests-gen-app-from-docs.cjs
+a3f331d15b467f4d6145796090de9f0786bce1aadae1c260bd5141e9b5b7f56f  ./tests/tests-gen-app-from-docs.cjs
 ffc04d36ec5d5bc1c81b9565b5c36bd4ce33580d687cd8f2d16914dbec92baa6  ./tests/tests-hosted-copy.cjs
 20965e8190ba96e4260a6b75d12fcfedf0f33a0e04c1dc48110292b64dde63b0  ./tests/tests-install-agent.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
@@ -106,8 +106,8 @@ faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
 f7cf0282e76fb3e39cc5788e2f4f520bdcc1a30f34f815d65070d40c6a05e033  ./tests/tests-runtime-controller-browser.cjs
 ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-runtime-controller.cjs
-bf295906fc3296035ec84338b212d7ad996eacd4e56fb14991e2816e373e7fec  ./tests/tests-static-build.cjs
-796024ad31cf0b7e7b37edec6f45f812ab6ad9e1f46b0e6e1bc104fc22d59df7  ./tests/tests-station-triage.cjs
+56b62dbfc558385680e4b1f3d80a19cf5b6fbe9922d9b0317a0443e217d3d31c  ./tests/tests-static-build.cjs
+3edfb3486339de91e2c5fb82e9bd19fbb52d57d9fa61cae5ff88bfbe909d0e7f  ./tests/tests-station-triage.cjs
 965118752d1d31e8845d1f9af91bd9feb59751dc3838f26c55740599bd65e242  ./tests/tests-systemd-units.cjs
 987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
 c96ed52f40784234e2c2f56300545a6d2ff97d498f49c65c627443a47a34ee4a  ./tests/tests-tts-server.cjs
@@ -121,7 +121,7 @@ e3ad5714f5a71304e55ba3cd1ea63c4d6662c54a31153b296bea2d05bdbde2d1  ./tools/build-
 63be39d46eada5e27c1b0bacd2ebf91e1acc673b411d13767859bb40bea632f9  ./tools/drive-brave.py
 b3f43dbba6df037f41ad5c7d9356c7f4d031b81459bc71fb8f85f86d4fd9d88e  ./tools/fetch-art-origins.mjs
 0d7987a851c9a35d79f1271a1864573330ae843fca662d2c09ef7c6e5c9e8a09  ./tools/fetch-now-playing.mjs
-4c7d2c737c1181c791428038511fe47ef6548853c9042f9fe9d6cee06799d015  ./tools/gen-app-from-docs.mjs
+68ab293b7909ffb8077e90c3a76b28e70c2ff2e658654e1b1d48e1547f19de96  ./tools/gen-app-from-docs.mjs
 93853cc4742e933b1dae737935cc2c63a0ab5beac2ab7aff9b4e1cbba9f0b1fb  ./tools/link-out.mjs
 a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native-card.mjs
 7a7783fb1539ee70f57d79ebccea22b9e47b7c1db163681e99a0c607e8c76e69  ./tools/probe-streams.mjs

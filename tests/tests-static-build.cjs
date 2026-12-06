@@ -4,12 +4,12 @@
 // than at a user's double-click.
 //
 // NOTE 2026-12-01: the shipped page is now generated from docs/index.html by
-// tools/gen-app-from-docs.mjs, so this contract describes the GENERATED page. On a
-// pre-baseline tree (app/ still the hand-maintained page) the favicon seam and the two
-// "absence" checks below fail by construction — the old page has the one-line favUrl, a
-// crossorigin attribute and createMediaElementSource(). They pass once the first generated
-// app/ is committed as the reviewed baseline. That is the intended reading of a red run
-// here, not a regression.
+// tools/gen-app-from-docs.mjs, and the reviewed baseline landed in 31f40f5 — so this contract
+// describes the page the relay actually serves, and a red run here is a regression, not the
+// expected pre-baseline reading it was before that commit. The two "absence" checks below
+// (no crossorigin attribute, no createMediaElementSource) and the whole-block favicon seam come
+// from the generated form; a page that reverts to the hand-maintained one fails them, which is
+// the protection working.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

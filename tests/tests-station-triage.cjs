@@ -2,10 +2,10 @@
 // Offline synthetic fixtures only. No application bootstrap, browser or services.
 //
 // NOTE 2026-12-01: the shipped page is generated from docs/index.html by
-// tools/gen-app-from-docs.mjs. The card click on that page calls prewarmAudio() before
-// selecting a station, so the sandbox stubs it and asserts it was called. On a pre-baseline
-// tree (app/ still the hand-maintained page, which has no prewarmAudio call) that one
-// assertion fails by construction; it passes once the generated app/ is the baseline.
+// tools/gen-app-from-docs.mjs, and the reviewed baseline landed in 31f40f5. The card click on
+// that page calls prewarmAudio() before selecting a station, so the sandbox stubs it and asserts
+// it was called — against the page the relay serves, not a rehearsal. A page that reverts to the
+// hand-maintained one has no prewarmAudio call and fails that single assertion here.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'app/agent-radio-v11.2.html'),'utf8');
