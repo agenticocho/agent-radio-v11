@@ -604,10 +604,6 @@
    56.14,
    47.2481
   ],
-  "world|spain": [
-   40.1134,
-   0.1523
-  ],
   "sabratha|libya": [
    32.7885,
    12.4913
@@ -615,6 +611,270 @@
   "patra|greece": [
    38.2462,
    21.7351
+  ],
+  "france|guadeloupe": [
+   16.2529,
+   -61.5687
+  ],
+  "somerset|the united kingdom of great britain and northern ireland": [
+   51.0833,
+   -3
+  ],
+  "london, england|the united kingdom of great britain and northern ireland": [
+   51.5074,
+   -0.1278
+  ],
+  "muscat|oman": [
+   23.6124,
+   58.5938
+  ],
+  "veraguas|panama": [
+   8.2414,
+   -81.0903
+  ],
+  "steiermark|austria": [
+   47.25,
+   15.1667
+  ],
+  "chișinău|the republic of moldova": [
+   47.0245,
+   28.8323
+  ],
+  "damascus|syrian arab republic": [
+   33.5131,
+   36.3096
+  ],
+  "stanley|the falkland islands malvinas": [
+   -51.6931,
+   -57.8565
+  ],
+  "republic of srpska|bosnia and herzegovina": [
+   44.6696,
+   17.3659
+  ],
+  "lagos|nigeria": [
+   6.4551,
+   3.3942
+  ],
+  "st. george's|grenada": [
+   12.0535,
+   -61.7518
+  ],
+  "scotland|the united kingdom of great britain and northern ireland": [
+   56.7861,
+   -4.1141
+  ],
+  "glasgow|the united kingdom of great britain and northern ireland": [
+   55.8612,
+   -4.2502
+  ],
+  "north carolina|the united states of america": [
+   35.673,
+   -79.0393
+  ],
+  "tarkwa|ghana": [
+   5.3109,
+   -1.9924
+  ],
+  "nairobi|kenya": [
+   -1.289,
+   36.8173
+  ],
+  "dublin|ireland": [
+   53.3494,
+   -6.2606
+  ],
+  "skåne|sweden": [
+   55.8472,
+   13.6339
+  ],
+  "yaoundé|cameroon": [
+   3.869,
+   11.5213
+  ],
+  "roseau|dominica": [
+   15.2992,
+   -61.3873
+  ],
+  "khomas region|namibia": [
+   -22.9083,
+   17.092
+  ],
+  "hamilton|bermuda": [
+   32.2943,
+   -64.7853
+  ],
+  "world|spain": [
+   40.1134,
+   0.1523
+  ],
+  "harjumaa|estonia": [
+   59.409,
+   24.737
+  ],
+  "limbé|cameroon": [
+   4.0103,
+   9.2071
+  ],
+  "bishkek|kyrgyzstan": [
+   42.8761,
+   74.6037
+  ],
+  "georgetown|guyana": [
+   6.8033,
+   -58.1455
+  ],
+  "moyamba|sierra leone": [
+   8.1592,
+   -12.4314
+  ],
+  "douala|cameroon": [
+   4.0429,
+   9.7062
+  ],
+  "forest|belgium": [
+   50.8118,
+   4.3181
+  ],
+  "st catherine|jamaica": [
+   18.0472,
+   -77.0334
+  ],
+  "helsingborg|sweden": [
+   56.0442,
+   12.7037
+  ],
+  "pichincha|ecuador": [
+   -0.0585,
+   -78.3284
+  ],
+  "matanzas|cuba": [
+   23.0469,
+   -81.5783
+  ],
+  "kingstown|saint vincent and the grenadines": [
+   13.1562,
+   -61.228
+  ],
+  "edo|nigeria": [
+   6.6077,
+   5.9723
+  ],
+  "bulawayo|zimbabwe": [
+   -20.1054,
+   28.5427
+  ],
+  "croix-des-bouquets|haiti": [
+   18.5775,
+   -72.2296
+  ],
+  "vienna|austria": [
+   48.2084,
+   16.3725
+  ],
+  "ahuachapán|el salvador": [
+   13.8635,
+   -89.9274
+  ],
+  "azuay|ecuador": [
+   -3.0524,
+   -79.2395
+  ],
+  "estelí|nicaragua": [
+   13.13,
+   -86.35
+  ],
+  "luanda|angola": [
+   -8.8273,
+   13.244
+  ],
+  "maritime|togo": [
+   6.5175,
+   1.2046
+  ],
+  "georgia|the united states of america": [
+   32.3294,
+   -83.1137
+  ],
+  "new jersey|the united states of america": [
+   40.0757,
+   -74.4042
+  ],
+  "harare|zimbabwe": [
+   -17.8318,
+   31.0457
+  ],
+  "nouméa|new caledonia": [
+   -22.2745,
+   166.4424
+  ],
+  "almaty|kazakhstan": [
+   43.2364,
+   76.9457
+  ],
+  "western australia|australia": [
+   -25.2303,
+   121.0187
+  ],
+  "the netherlands|netherlands": [
+   52.2499,
+   5.5416
+  ],
+  "santo domingo|the dominican republic": [
+   18.4714,
+   -69.8918
+  ],
+  "the pine|barbados": [
+   13.0993,
+   -59.58
+  ],
+  "paramaribo|suriname": [
+   5.8242,
+   -55.1663
+  ],
+  "asuncion|paraguay": [
+   -25.28,
+   -57.6344
+  ],
+  "san juan|puerto rico": [
+   18.3842,
+   -66.0534
+  ],
+  "lima|peru": [
+   -12.046,
+   -77.0306
+  ],
+  "prishtina|kosovo": [
+   42.6639,
+   21.1641
+  ],
+  "central|paraguay": [
+   -25.5,
+   -57.5
+  ],
+  "alajuela|costa rica": [
+   10.4523,
+   -84.4663
+  ],
+  "maputo|mozambique": [
+   -25.9662,
+   32.5675
+  ],
+  "monte carlo|monaco": [
+   43.7403,
+   7.4266
+  ],
+  "tivat|montenegro": [
+   42.4304,
+   18.6988
+  ],
+  "città di san marino|san marino": [
+   43.9364,
+   12.4467
+  ],
+  "maryland|the united states of america": [
+   39.5162,
+   -76.9382
   ]
  },
  "countries": {
@@ -951,8 +1211,8 @@
    38.4314
   ],
   "georgia": [
-   32.3294,
-   -83.1137
+   42.3154,
+   43.3569
   ],
   "saudi arabia": [
    25.6243,
@@ -1041,6 +1301,394 @@
   "el salvador": [
    13.8,
    -88.9141
+  ],
+  "bahrain": [
+   26.1551,
+   50.5345
+  ],
+  "guadeloupe": [
+   16.2529,
+   -61.5687
+  ],
+  "macao": [
+   22.1758,
+   113.5514
+  ],
+  "saint kitts and nevis": [
+   17.2505,
+   -62.6726
+  ],
+  "isle of man": [
+   54.1937,
+   -4.5591
+  ],
+  "iceland": [
+   64.9842,
+   -18.1059
+  ],
+  "malta": [
+   35.9311,
+   14.3952
+  ],
+  "trinidad and tobago": [
+   10.7467,
+   -61.084
+  ],
+  "south sudan": [
+   7.8699,
+   29.6668
+  ],
+  "the bahamas": [
+   24.7737,
+   -78.0001
+  ],
+  "ghana": [
+   8.03,
+   -1.08
+  ],
+  "iraq": [
+   33.0956,
+   44.175
+  ],
+  "oman": [
+   21,
+   57.0037
+  ],
+  "bonaire": [
+   12.167,
+   -68.2876
+  ],
+  "gibraltar": [
+   36.1286,
+   -5.3475
+  ],
+  "panama": [
+   8.5596,
+   -81.1308
+  ],
+  "montenegro": [
+   42.7756,
+   19.2022
+  ],
+  "austria": [
+   47.594,
+   14.1246
+  ],
+  "the republic of moldova": [
+   47.288,
+   28.5671
+  ],
+  "benin": [
+   9.5293,
+   2.2584
+  ],
+  "puerto rico": [
+   18.2248,
+   -66.4858
+  ],
+  "reunion": [
+   -21.1309,
+   55.5266
+  ],
+  "saint vincent and the grenadines": [
+   12.9045,
+   -61.2766
+  ],
+  "us virgin islands": [
+   17.7892,
+   -64.7081
+  ],
+  "martinique": [
+   14.6114,
+   -60.9621
+  ],
+  "the falkland islands malvinas": [
+   -51.9493,
+   -59.5384
+  ],
+  "bhutan": [
+   27.5495,
+   90.5119
+  ],
+  "the republic of korea": [
+   36.6384,
+   127.6961
+  ],
+  "british indian ocean territory": [
+   -5.3497,
+   71.8606
+  ],
+  "grenada": [
+   12.136,
+   -61.6904
+  ],
+  "republic of north macedonia": [
+   41.6171,
+   21.7168
+  ],
+  "british virgin islands": [
+   18.4024,
+   -64.5662
+  ],
+  "aruba": [
+   12.5014,
+   -69.9618
+  ],
+  "haiti": [
+   19.14,
+   -72.3571
+  ],
+  "saint lucia": [
+   13.825,
+   -60.975
+  ],
+  "zimbabwe": [
+   -18.4555,
+   29.7468
+  ],
+  "french guiana": [
+   4.048,
+   -53.0107
+  ],
+  "sierra leone": [
+   8.64,
+   -11.84
+  ],
+  "american samoa": [
+   -14.2971,
+   -170.7131
+  ],
+  "christmas island": [
+   -10.4838,
+   105.6472
+  ],
+  "guyana": [
+   4.8417,
+   -58.6417
+  ],
+  "sweden": [
+   59.675,
+   14.5209
+  ],
+  "dominica": [
+   15.4113,
+   -61.3654
+  ],
+  "namibia": [
+   -23.2335,
+   17.3231
+  ],
+  "maldives": [
+   3.7204,
+   73.2244
+  ],
+  "cyprus": [
+   34.9823,
+   33.1451
+  ],
+  "bolivarian republic of venezuela": [
+   8.0019,
+   -66.1109
+  ],
+  "curacao": [
+   12.1176,
+   -68.9309
+  ],
+  "bermuda": [
+   32.304,
+   -64.7563
+  ],
+  "botswana": [
+   -23.1682,
+   24.5929
+  ],
+  "gabon": [
+   -0.9,
+   11.69
+  ],
+  "angola": [
+   -11.8776,
+   17.5691
+  ],
+  "mongolia": [
+   46.825,
+   103.85
+  ],
+  "eritrea": [
+   15.95,
+   38
+  ],
+  "estonia": [
+   58.7524,
+   25.3319
+  ],
+  "kyrgyzstan": [
+   41.5089,
+   74.7241
+  ],
+  "barbados": [
+   13.15,
+   -59.525
+  ],
+  "andorra": [
+   42.5407,
+   1.5732
+  ],
+  "luxembourg": [
+   49.8159,
+   6.1297
+  ],
+  "guam": [
+   13.45,
+   144.7652
+  ],
+  "the sudan": [
+   14.5844,
+   29.4918
+  ],
+  "turkmenistan": [
+   39.3764,
+   59.3925
+  ],
+  "ecuador": [
+   -1.3398,
+   -79.3667
+  ],
+  "french polynesia": [
+   -17.0244,
+   -144.6435
+  ],
+  "burkina faso": [
+   12.0753,
+   -1.688
+  ],
+  "costa rica": [
+   10.2736,
+   -84.0739
+  ],
+  "the cayman islands": [
+   19.7032,
+   -79.9175
+  ],
+  "mali": [
+   16.37,
+   -2.29
+  ],
+  "anguilla": [
+   18.1955,
+   -63.075
+  ],
+  "greenland": [
+   77.6192,
+   -42.8126
+  ],
+  "belize": [
+   17.1205,
+   -88.6859
+  ],
+  "brunei darussalam": [
+   4.4137,
+   114.5654
+  ],
+  "the cocos keeling islands": [
+   -12.0728,
+   96.8409
+  ],
+  "fiji": [
+   -18.124,
+   179.0123
+  ],
+  "guinea": [
+   10.7226,
+   -10.7084
+  ],
+  "the central african republic": [
+   7.0324,
+   19.9981
+  ],
+  "the cook islands": [
+   -19.997,
+   -157.7859
+  ],
+  "niue": [
+   -19.0536,
+   -169.8613
+  ],
+  "mayotte": [
+   -12.823,
+   45.1521
+  ],
+  "papua new guinea": [
+   -5.6816,
+   144.2489
+  ],
+  "new caledonia": [
+   -21.302,
+   165.4881
+  ],
+  "the french southern territories": [
+   -49.2374,
+   69.6228
+  ],
+  "the marshall islands": [
+   8.2308,
+   167.7953
+  ],
+  "netherlands": [
+   52.2499,
+   5.5416
+  ],
+  "suriname": [
+   4.1413,
+   -56.0771
+  ],
+  "the comoros": [
+   -12.2045,
+   44.2833
+  ],
+  "kosovo": [
+   42.587,
+   20.9021
+  ],
+  "kiribati": [
+   0.3449,
+   173.6642
+  ],
+  "burundi": [
+   -3.4264,
+   29.9325
+  ],
+  "the congo": [
+   -2.9814,
+   23.8223
+  ],
+  "lesotho": [
+   -29.6039,
+   28.335
+  ],
+  "the turks and caicos islands": [
+   21.7217,
+   -71.5528
+  ],
+  "seychelles": [
+   -4.6575,
+   55.454
+  ],
+  "san marino": [
+   43.9459,
+   12.4583
+  ],
+  "the niger": [
+   17.7356,
+   9.3238
+  ],
+  "wallis and futuna": [
+   -13.2894,
+   -176.2042
+  ],
+  "montserrat": [
+   16.7417,
+   -62.1917
   ]
  },
  "failed": {
@@ -1066,8 +1714,34 @@
   "lambare paraguay|paraguay": "wrong type (place_of_worship)",
   "lima peru|peru": "wrong type (residential)",
   "san francisco ca|the united states of america": "wrong type (courthouse)",
-  "coted ivoire": "no match"
+  "coted ivoire": "no match",
+  "macao, sar of china|macao": "no match",
+  "bombay|british indian ocean territory": "no match",
+  "virginia|us virgin islands": "no match",
+  "ile de la réunion|reunion": "wrong type (island)",
+  "no states listed|jamaica": "no match",
+  "massachusetts|the united states minor outlying islands": "no match",
+  "istanbul|turkmenistan": "wrong type (travel_agency)",
+  "- none -|norway": "no match",
+  "abidjan|coted ivoire": "no match",
+  "st. john's|grenada": "wrong type (river)",
+  "grand bahama|the bahamas": "wrong type (island)",
+  "dar es salaam|brunei darussalam": "no match",
+  "san jose primero|el salvador": "wrong type (hamlet)",
+  "medellin|the cocos keeling islands": "no match",
+  "dorsetshire hill road, kingstown|saint vincent and the grenadines": "wrong type (residential)",
+  "web|mongolia": "no match",
+  "va|the united states minor outlying islands": "no match",
+  "grand cayman|the cayman islands": "wrong type (island)",
+  "cork|the marshall islands": "no match",
+  "bethlehem|state of palestine": "no match",
+  "p aup|haiti": "no match",
+  "kocaeli|turkmenistan": "no match",
+  "the united states minor outlying islands": "wrong type (statistical)",
+  "antarctica": "wrong type (continent)",
+  "the democratic peoples republic of korea": "no match",
+  "the holy see": "wrong type (residential)"
  },
- "generated": "2026-11-29T20:36:41.977Z",
+ "generated": "2026-12-06T20:19:45.151Z",
  "note": "Offline geocoding of distinct region+country and country keys via Nominatim. Coordinates only - no third-party bulk data is redistributed."
 }

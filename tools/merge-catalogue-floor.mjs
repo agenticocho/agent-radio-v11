@@ -35,6 +35,8 @@ for (let i = 2; i < process.argv.length; i += 1) {
       '  --pool       a build made with build-catalog.mjs --floor, used as the candidate supply',
       '  --floor N    stations to guarantee per country (default 6)',
       '  --out        write here instead of in place',
+      '  --override   CC=N,CC=N — raise the floor for named countries (GB=100, CA=40)',
+      '  --prefer     a regex whose matches are taken first inside each country, e.g. a region',
       '  --dry-run    report what would be added, write nothing',
     ].join('\n'));
     process.exit(0);
@@ -48,6 +50,15 @@ const cataloguePath = args.get('catalogue');
 const poolPath = args.get('pool');
 const floor = Math.max(1, Number(args.get('floor')) || 6);
 const dryRun = args.get('dry-run') === 'true';
+
+// Per-country overrides let one country be lifted above the global floor without lifting all of
+// them: "more Canadian stations" should not mean "40 stations from every country".
+const overrides = new Map();
+for (const pair of String(args.get('override') || '').split(',').filter(Boolean)) {
+  const [cc, n] = pair.split('=');
+  if (cc && n) overrides.set(cc.trim().toLowerCase(), Math.max(1, Number(n)));
+}
+const prefer = args.get('prefer') ? new RegExp(args.get('prefer'), 'i') : null;
 
 if (!cataloguePath || !poolPath) {
   console.error('need --catalogue and --pool; see --help');
@@ -89,8 +100,15 @@ const added = [];
 const perCountry = [];
 for (const [country, rows] of byCountry) {
   const already = have.get(country) || 0;
-  const need = floor - already;
+  const target = overrides.get(country) ?? floor;
+  const need = target - already;
   if (need <= 0) continue;
+  // --prefer lets a region inside a country be taken first (Scotland is not a country code, so its
+  // stations arrive as GB and would otherwise be whatever the pool happened to list first).
+  if (prefer) {
+    rows.sort((a, b) => Number(prefer.test(`${b.name} ${(b.tags || []).join(' ')} ${b.region || ''}`))
+      - Number(prefer.test(`${a.name} ${(a.tags || []).join(' ')} ${a.region || ''}`)));
+  }
   const take = rows.slice(0, need);
   for (const r of take) {
     // The page's own classifier, so an added station lands in the same display genre as everything
