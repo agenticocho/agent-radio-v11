@@ -216,13 +216,17 @@ jq '[.[]|select(.stream_url|startswith("http://"))]|length'     # 1040
 ```
 
 **Two different numbers, both honest: the catalogue and the served page.** Measured on this box
-they happen to be equal — catalogue 2069 records, page 2069 — but that is a property of *this* page,
-not of pages in general. A copy of the page that drops plain-HTTP feeds to satisfy mixed content
-would publish fewer, and the Mac's does: their catalogue is larger than their website for exactly
-that reason. So when a station count is quoted anywhere, say which artefact it came from. The 1040
-plain-`http://` records are playable here **because the page sends playback to the relay**
-(`/stream/:id`, same origin) rather than handing the element a station URL — a hosted copy with no
-relay behind it cannot play them, whatever the count says.
+they happen to be equal — catalogue 2069 records, the relay answering `"registeredStations":2069`,
+and the published page carrying 2,069 inlined records — but equality is a property of *this* build,
+not of pages in general, so a count should always name its artefact. What does not vanish is
+playability: **1,040 of the 2,069 stream over plain `http`**. Behind the relay
+(`http://127.0.0.1:4211/`) all 2,069 are in reach, because the page hands playback to `/stream/:id`
+on the same origin. The published copy at `agenticocho.github.io` lists all 2,069 and marks the
+1,040 `http only`; an `https` page cannot load `http` media, so on that copy the playable set is
+1,029. Both counts are honest and they answer different questions. The discriminating check is the
+size of the gap: a page that dropped plain-`http` feeds would lose about a thousand records, so an
+eleven-record catalogue-versus-page difference is something else and should be measured rather than
+attributed to mixed content.
 
 Re-run them before editing any of those numbers. The count is 2069 because the catalogue now
 applies an exclusion **rule**, not because four records were deleted once: Israel and Israeli
