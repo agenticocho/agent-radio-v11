@@ -386,7 +386,14 @@ export function violations(html) {
 export { RULES, APP_CSP_LINE, DOCS_CSP_LINE, MARKER_PREFIX, SOURCE_REL, OUT_REL };
 
 // ── CLI ──────────────────────────────────────────────────────────────────────────────────
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// Compare REAL paths, not strings. On macOS /tmp and /var are symlinks, so a caller that invokes
+// the generator by the path it was handed sees '/tmp/x.mjs' against '/private/tmp/x.mjs' here, the
+// guard says "not the main module", and the whole CLI body is skipped — exiting 0 having written
+// nothing. That is why `tests-gen-app-from-docs.cjs` died on a missing file instead of an error:
+// its bare fixture lives under mktemp, which on macOS resolves through those symlinks.
+const realOrSelf = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+const isMain = process.argv[1]
+  && realOrSelf(process.argv[1]) === realOrSelf(fileURLToPath(import.meta.url));
 
 function parseArgs(argv) {
   const out = { out: null, check: false, list: false, quiet: false };

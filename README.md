@@ -1,7 +1,7 @@
 # Agent Radio
 
-**1,320 live radio stations in your web browser.** Search them, browse a map, save the ones you
-like.
+**1,410 live radio stations in your web browser.** Search them, browse a map of where they
+broadcast from, keep the ones you like, and play two at once if you want.
 
 ![The Agent Radio window: a station list on the left, the chosen station in the middle, what is
 playing on the right, and the player along the bottom.](assets/screenshot.png)
@@ -15,37 +15,17 @@ hear.
 
 # Part 1 — listening to the radio
 
-## Two ways to start
+## Three ways to listen
 
-**Just want to listen?** Unzip the folder and double-click `index.html`. Nothing to install.
+Pick the one that matches how much you care about the awkward stations.
 
-**Comfortable with a terminal?** Run `./run.sh`.
+**1. Just open the website.** <https://agenticocho.github.io/agent-radio-v11/> — nothing to
+download, nothing to install, and the only version that works on a phone. Start here.
 
-Neither one is better than the other. They are for different people.
+**2. Download a folder and double-click.** Get `dist.zip`, unzip it anywhere (your Desktop is fine),
+double-click **index.html**. It opens like any web page and works from a USB stick.
 
-There is also a hosted copy at <https://agenticocho.github.io/agent-radio-v11/> — no download, no
-Node, and it is the only version that works on a phone. Each of the three has its own README, written
-for whoever is using that one:
-
-| | README |
-| --- | --- |
-| the hosted page | [`docs/README.md`](docs/README.md) |
-| this app on a Mac | [`mac/README.md`](mac/README.md) |
-| the same server on Linux, as a service | [`linux/README.md`](linux/README.md) |
-
-### The easy way: nothing to install
-
-1. Get `dist.zip` and unzip it — your Desktop is fine.
-2. Double-click **index.html**. It opens like any web page.
-3. Click a station. Press play.
-
-The station list and the pictures are inside the folder, so that part works offline and from a USB
-stick. The music itself comes from the stations' own servers over the internet.
-
-### The terminal way
-
-You need **Node 18 or newer** — type `node --version` to check — and internet the first time you run
-it. Nothing else gets installed; there are no packages to fetch.
+**3. Run it properly** (needs Node 18+, one step in a terminal):
 
 ```sh
 ./run.sh
@@ -57,13 +37,92 @@ it.
 
 ```sh
 ./run.sh --install-desktop     # put "Agent Radio" in your app menu
-./run.sh --stations 300        # a shorter list (default is all 1,320)
+./run.sh --stations 300        # a shorter list (default is all 1,410)
 ./run.sh --rebuild             # rebuild the list even if you already have one
 ./run.sh --help
 ```
 
-The app-menu entry is per-user and one-time: it writes a launcher inside your own home folder and
-uses the bundled icon. No administrator password, nothing changed outside your home folder.
+Each of the three has its own README, written for whoever is using that one:
+
+| | README |
+| --- | --- |
+| the hosted page | [`docs/README.md`](docs/README.md) |
+| this app on a Mac | [`mac/README.md`](mac/README.md) |
+| the same server on Linux, as a service | [`linux/README.md`](linux/README.md) |
+
+## What you can do
+
+### Find something to hear
+
+Type in the search box, or just start scrolling. **27 genres** and **116 countries** across 1,410
+stations.
+
+The genres are the usual ones — rock, jazz, classical, country, news, and so on — plus a few worth
+knowing about:
+
+- **Exclusive** — 97 stations that play one artist each. Pink Floyd, Motörhead, Sade, George Strait,
+  Depeche Mode. Nothing else on them.
+- **Scanners** — real radio traffic, in four separate groups: **Police, Fire & Rescue** (17),
+  **Weather** radio (17), **Aviation** (11 — live tower and ground control from major airports), and
+  **Amateur & Repeaters** (3). Two things about these: they are live radio, so **a quiet minute is
+  normal** and means nothing is wrong; and most need the local server (see below).
+
+Press **shuffle** for a random station. Press **map** to see where stations actually broadcast
+from — the map plots them by country and city.
+
+### Keep what you like
+
+Press the **heart** on any station to keep it in favourites. The favourites list remembers the
+**order you put them in** — drag a station to move it — so your morning stations can live at the
+top. Two buttons next to the player jump to the next and previous favourite, so you can skip between
+your saved stations without going back to the list.
+
+Everything you play lands in **Recently played**, which you can filter, clear, or **export as a CSV**
+file to open in a spreadsheet. It stays on your machine.
+
+### While it plays
+
+The right-hand panel shows **what is playing** — artist and track — for the stations that publish it,
+with buttons to copy the track name or look it up in Apple Music.
+
+Under that, **the numbers**: musical key, tempo, brightness and tension, worked out when the station
+was added. They describe what you are hearing rather than what the station says about itself.
+
+Along the bottom: play, pause, next and previous favourite, volume, and a mute. There is a **●
+record** button that saves the live stream to a file while you listen, a **sleep timer** to stop
+after a set time, and a **wake alarm** to start a station at a set time.
+
+### Two stations at once
+
+This is the newest thing here, and it exists because a scanner feed is more interesting with a bed
+of music under it.
+
+Play a station, then press **⧉** beside the volume. That station becomes the **overlay** — it keeps
+playing while you choose a *second* station for the main player. Each row gets its own volume, and
+each row shows which station it is.
+
+Then press **⤓**: while the overlay is carrying actual traffic, the main station automatically gets
+quieter, and comes back up when the traffic stops. That is exactly what SomaFM's *SF 10-33* does in a
+studio — a bed with real dispatch traffic riding over it — except here you choose both halves.
+
+### The spoken and written half (needs the local server)
+
+Some extra features ask a language model that runs on your own machine, so they need the terminal
+way of starting Agent Radio (option 3 above). The hosted page and the downloaded folder do not have
+them, and nothing else depends on them.
+
+- **Spoken DJ intros** — a voice introducing the station before it plays. Off until you install it;
+  the **A⁺** badge says `offline` until then. See *Spoken DJ intros* below.
+- **A written note about the track** — a short paragraph describing what you are hearing.
+- **Ask about a track** — a text box under *Now playing*; the answer comes from the model on your own
+  machine, not from the internet. There is a microphone button for dictation.
+- **A recap of your session**, and a **DJ persona and voice** picker.
+
+### On your phone
+
+Open the hosted address. It installs to your home screen like an app, keeps working when the screen
+locks, and remembers your favourites. The one thing a phone cannot have is the local server — so the
+plain-`http` stations, the AI features, and the **⚡ Relay** button are Mac-only.
 
 ## What is on the screen
 
@@ -71,17 +130,20 @@ Look back at the picture at the top. There are four parts.
 
 **On the left**, the station list. Search it, filter it by genre or country, or press the heart on
 any station to keep it in your favourites. The two lists at the top of the left column — favourites
-and recently played — start empty and fill up as you use it.
+and recently played — start empty and fill up as you use it. Below them is the **station review
+queue**, where you can flag a station that will not play, or hide one you never want to see.
 
 **In the middle**, the station you have picked. Press the big play button on its card.
 
-**On the right**, what is playing right now.
+**On the right**, what is playing right now: the artwork, the track, the numbers, and the AI box.
 
-**Along the bottom**, the player: play and pause, next and previous, and the volume.
+**Along the bottom**, the player: play and pause, next and previous favourite, volume, the overlay
+and duck buttons, the sleep timer, and the record button.
 
-Two symbols look like nothing in words and are easy to miss: a small **A⁺** button (the spoken-intro
-feature, which says `offline` until you install it) and a **⏻** power symbol (only appears when the
-announcer is switched off; it stops the spoken-intro engines).
+Three symbols look like nothing in words and are easy to miss: a small **A⁺** button (the
+spoken-intro feature, which says `offline` until you install it), a **⏻** power symbol (only appears
+when the announcer is switched off; it stops the spoken-intro engines), and **⧉ / ⤓** (the two
+stations at once feature, described above).
 
 Some stations show a coloured square with a letter instead of a logo. That is on purpose: the station
 has no usable picture, so the page draws a letter rather than inventing a logo for it.
@@ -98,15 +160,26 @@ file, never a broken download.
 **A station will not play.**
 Almost always that station, not Agent Radio. Stations go offline, move address, or refuse to play
 outside their own country. Try three or four others before deciding anything is broken. A few
-(SomaFM is one) deliberately send you to their own player instead.
+(SomaFM is one) deliberately send you to their own player instead. If the station streams over plain
+`http`, the hosted page cannot play it at all — that is what the **⚡ Relay** button and the terminal
+way are for.
 
 **Some stations have no picture.**
-Normal. Pictures are collected when the folder is built, and about 925 of the 1,320 have one. The
-rest show the letter tile. Nothing to fix.
+Less common than it was: 1,191 of the 1,410 have artwork. The rest show the letter tile. Nothing to
+fix.
 
-**The `A+` badge says `offline`.**
-The spoken DJ intros are an extra that is not installed. Everything else works without them. If you
-want them, see below.
+**The `A+` badge says `offline`, or nobody speaks.**
+The spoken DJ intros are an optional extra and they are off unless someone switched them on. Silence
+is not a failed install and no other feature depends on it. To find out whether the voice server is
+up **right now** — rather than what this file remembers — ask it, because an exit code is not a check:
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8091/health
+```
+
+`200` means it is running. Anything else — `000` when nothing is listening — means it is not, and
+`./install-agent.sh` reports why rather than guessing: it probes this same port against its unit. If
+you want the voices, see below.
 
 **The ⏻ button says "unknown" or "unavailable".**
 That button stops the spoken-intro engines, and there are none running to stop — so it refuses
@@ -152,7 +225,7 @@ artifacts, or the production station catalog.
 The two steps `run.sh` performs:
 
 ```sh
-node tools/build-catalog.mjs --limit 1320          # station list → app/agent-radio-stations.json
+node tools/build-catalog.mjs --limit 1410          # station list → app/agent-radio-stations.json
 node app/agent-radio-relay-v11.2.js                # serves http://127.0.0.1:4211/ and opens it
 ```
 
@@ -305,6 +378,112 @@ obligations (drain `requests/`, sweep `processing/`, both lock-governed).
 `tests/tests-runtime-controller.cjs` fails if the consumer stops refusing honestly, answers one
 request per invocation, writes a response before the verb returns, or orders the pair wrongly.
 
+## Two stations at once, and the ducking that makes it a mix
+
+The player holds two `<audio>` elements; the operating system mixes them. Pressing **⧉** promotes
+whatever is playing to the overlay, and the main player is then free for a second station. Each
+row carries its own volume and its own station name.
+
+The overlay is deliberately outside everything else in the page: it has no analyser, it does not own
+the OS media card, and the sleep timer ignores it. Those all belong to the main station, because two
+streams cannot share one media session and an overlay that paused whenever the main paused would not
+be an overlay.
+
+**Ducking** (the **⤓** button) is what turns two streams into a mix. It measures the overlay's own
+waveform on a 100 ms tick and drives the page's existing duck-token machinery
+(`beginAudioDuck`/`endAudioDuck`) — the same path that fades music under narration:
+
+| | |
+| --- | --- |
+| duck threshold | 2 loud frames (~200 ms), ceiling 0.30, 220 ms fade in |
+| release | 12 quiet frames (~1.2 s), 600 ms fade out |
+
+Both numbers are hysteresis, not taste: without them the bed pumps between syllables, and it stays
+down through the pause between two transmissions.
+
+**A quiet channel never ducks.** The measurement is the overlay's own level, so an idle repeater —
+which is most of the time — leaves the music alone.
+
+Two web-platform traps, both of which report success while doing nothing:
+
+- **`requestAnimationFrame` stops in a hidden tab** (measured: 0 ticks in 500 ms). Volume fades were
+  rAF-driven, so ducking silently failed whenever the window was not visible — exactly when someone
+  is listening without looking at the page. `fadeVolume` now snaps to its target when
+  `document.hidden`, and a `visibilitychange` handler lands on the computed level if the tab hides
+  mid-fade. Narration ducking had the same dependency and is fixed with it.
+- **`createMediaElementSource` on a cross-origin element does not throw.** It succeeds and the
+  element goes silent, because the graph is tainted — a `try`/`catch` around it would never fire.
+  Ducking is therefore refused *before* the call, by `ovSameOrigin()`. On the hosted page an overlay
+  is the station's own URL, so the button answers "Ducking needs the relay" and the overlay keeps
+  playing.
+
+## HLS streams
+
+Some stations publish only an `.m3u8` playlist. Chromium cannot play one: an `<audio>` element asks
+for a media file and receives text, so it stalls with no error at all.
+
+`hls.js` 1.7.4 is vendored under `vendor/` (Apache-2.0, with a NOTICE beside it) rather than loaded
+from a CDN, because the page's CSP allows scripts only from `'self'` and a third-party script tag
+would be a second trust boundary for a file every listener loads.
+
+Two things that were measured rather than assumed:
+
+- **hls.js is tried before native.** Chromium reports
+  `canPlayType('application/vnd.apple.mpegurl')` as `"maybe"` and then fails the source with
+  `MEDIA_ERR_SRC_NOT_SUPPORTED` (error 4). A truthy `canPlayType` is not evidence; MSE support is.
+  Native is the fallback for iOS Safari, which has no MSE for audio.
+- **The app's CSP blocks the playlist fetch** unless the host is named. `connect-src` lists hosts
+  explicitly, so any HLS station needs its host added by name rather than widening to `https:`.
+
+The relay serves the library from an explicit route (`/hls.min.js`) because it serves an allowlist,
+not arbitrary paths.
+
+## Genres: the raw style and the parent
+
+Two different fields, and confusing them silently flattens the catalogue:
+
+| field | holds | example |
+| --- | --- | --- |
+| `genre` in the catalog | the **raw** style the source gave us | `Rock` |
+| `taxonomy.genreParent` | the **displayed** genre | `Exclusive` |
+| `genre` in the page's inlined `STATIONS` | the **parent** | `Exclusive` |
+
+A bulk edit that writes a raw style into the page's `genre` field would move 1,200 records out of
+their genres at once and look like a data loss. Check which field a file uses before editing either.
+
+## Scanner feeds, and how one gets in
+
+Scanner stations are admitted by **listening**, not by name or content type. Every candidate is
+sampled with `ffmpeg` — 20–60 s — and scored on dead-air fraction, transmission gaps and
+zero-crossing rate. Music never has dead air; dispatch radio is mostly dead air.
+
+That rule exists because names and MIME types lie, repeatedly:
+
+- **`police` in a name is not dispatch.** 警察廣播電臺 (Taiwan's Police Radio Station) is a
+  music-and-traffic *network* that happens to be police-operated; nine of its feeds played the same
+  song and were removed.
+- **`fire` in a name is usually music.** Apostolic Fire Radio, She On Fire, Fire Hott Radio,
+  "Free Fire Radio" (libertarian talk).
+- **A hosted aggregator can be a wall.** Broadcastify answers `200 audio/mpeg` with a correct
+  `icy-name` and then serves **digital silence** (peak −180 dBFS, `icy-pub: 0`). Its feeds cannot be
+  carried.
+
+Three rate-limit traps that look exactly like dead feeds — probe with spacing or you will remove
+working stations:
+
+| host | behaviour |
+| --- | --- |
+| `d.liveatc.net` | edge hosts reset connections after a burst; recovers on its own |
+| `stream.hobbyscoop.nl` | silences connections after a burst; a single listener is fine |
+| `52.73.63.36` | returns digital silence under burst; fine at ≤1 connection at a time |
+
+Two expectations that belong in any UI carrying these:
+
+- **A repeater is idle most of the time.** A quiet minute means it is working. The station records
+  say so, because otherwise a listener concludes it is broken.
+- **Almost all open scanner feeds are plain `http`**, so they need the relay and cannot play on the
+  hosted page directly.
+
 ## Album art
 
 **Licensing, in one line:** no third-party image ships — neither the station favicons nor the
@@ -404,7 +583,7 @@ instead of silently producing a broken bundle.
 
 **What a static copy gives up:** live track titles (ICY metadata needs a process), relay-side
 retries and playlist resolution, and a station list that refreshes itself. Artwork resolves for
-about 925 of 1,320 stations; the rest show the generated monogram. Opening it over `file://` needs
+about 1,191 of 1,410 stations carry artwork in the catalog; the rest show the generated monogram. Opening it over `file://` needs
 no server.
 
 Verified on a desktop browser: every station tried played, with artwork, straight from `file://`
