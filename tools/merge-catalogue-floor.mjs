@@ -35,7 +35,8 @@ for (let i = 2; i < process.argv.length; i += 1) {
       '  --pool       a build made with build-catalog.mjs --floor, used as the candidate supply',
       '  --floor N    stations to guarantee per country (default 6)',
       '  --out        write here instead of in place',
-      '  --override   CC=N,CC=N — raise the floor for named countries (GB=100, CA=40)',
+      '  --override   NAME=N,NAME=N — raise the floor for named countries. Matched on the',
+      '               catalogue\'s own country string, e.g. "united kingdom=100,canada=40"',
       '  --prefer     a regex whose matches are taken first inside each country, e.g. a region',
       '  --dry-run    report what would be added, write nothing',
     ].join('\n'));
