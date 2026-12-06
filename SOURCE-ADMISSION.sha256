@@ -97,7 +97,7 @@ aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements
 290feb42a868d0bb7dc9cd6232534dbfb63f5876947d107ff0c54322cab23536  ./measurements/summarise_census.py
 f2276758a5e5ca0b24caf452027fedb1d3f517752760b1019cd359e09a3b987a  ./run.sh
 c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-admission-manifest.cjs
-9740f543ff42c34540c3828a67aff76200f760df62cbbbb26e8f2677b70df635  ./tests/tests-catalogue-exclusions.cjs
+82c6079e3cd8b718c63b8acf538821b5e698ee6cd88894785d0c92e5804d1d51  ./tests/tests-catalogue-exclusions.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
 08c5eab4b9fac2bcfe04e59918470cfd492a20a29cb45ce0938ccd13f14dfc01  ./tests/tests-gen-app-from-docs.cjs
 ffc04d36ec5d5bc1c81b9565b5c36bd4ce33580d687cd8f2d16914dbec92baa6  ./tests/tests-hosted-copy.cjs
