@@ -94,6 +94,22 @@ function slug(text) {
 
 // One radio-browser record -> the record shape the relay's loadCatalog() reads.
 // See app/agent-radio-relay-v11.2.js: loadCatalog() + deriveMetadata().
+// Canonical country names. radio-browser carries several spellings for one country, and the UI
+// lists countries by name, so "The United Kingdom Of Great Britain And Northern Ireland" and
+// "United Kingdom" appeared as two entries with the same place in them. One name per country,
+// applied at record time so no later import can reintroduce the split.
+const CANONICAL_COUNTRY = {
+  'The United Kingdom Of Great Britain And Northern Ireland': 'United Kingdom',
+  'United Kingdom Of Great Britain And Northern Ireland': 'United Kingdom',
+  'Great Britain': 'United Kingdom',
+  'The Netherlands': 'Netherlands',
+};
+
+function canonicalCountry(name) {
+  const n = String(name || '').trim();
+  return CANONICAL_COUNTRY[n] || n;
+}
+
 function toRecord(s) {
   const tags = String(s.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
   const languages = String(s.languagecodes || s.language || '')
@@ -108,7 +124,7 @@ function toRecord(s) {
     favicon: s.favicon || null,
     genre: tags[0] || null,
     tags,
-    country: s.country || null,
+    country: canonicalCountry(s.country) || null,
     country_code: s.countrycode || null,
     region: s.state || null,
     city: null,
