@@ -168,9 +168,18 @@ way are for.
 Less common than it was: 1,191 of the 1,410 have artwork. The rest show the letter tile. Nothing to
 fix.
 
-**The `A+` badge says `offline`.**
-The spoken DJ intros are an extra that is not installed. Everything else works without them. If you
-want them, see below.
+**The `A+` badge says `offline`, or nobody speaks.**
+The spoken DJ intros are an extra, and they are **not running until you install them** — on the
+reference machine the narration service is deliberately switched off. Everything else works without
+it, and silence is not a failed install. To find out whether the voice server is actually up, ask it,
+because an exit code is not a check:
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8091/health
+```
+
+`200` means it is running. Anything else — `000` when nothing is listening — means it is not, and
+`./install-agent.sh` will tell you why rather than guessing. If you want the voices, see below.
 
 **The ⏻ button says "unknown" or "unavailable".**
 That button stops the spoken-intro engines, and there are none running to stop — so it refuses

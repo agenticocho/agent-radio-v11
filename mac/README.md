@@ -127,6 +127,7 @@ node tools/build-art-stations.mjs     # art/stations/  — each station's own ho
 
 ```sh
 curl -s 127.0.0.1:4211/health                 # relay identity and version
+curl -s -o /dev/null -w '%{http_code}\n' 127.0.0.1:8091/health   # narration server: 200 or it is down
 node tests/tests-admission-manifest.cjs       # the manifest and the tree agree
 node tests/tests-static-build.cjs             # the static bundle's seams are intact
 ./run.sh --help
@@ -134,6 +135,10 @@ node tests/tests-static-build.cjs             # the static bundle's seams are in
 
 The relay answering `/health` is the only reliable sign that it is up. A port that accepts a
 connection but says nothing is not a working relay.
+
+**The narration server is expected to be down.** The spoken intros are an optional extra and the
+reference machine keeps that service switched off, so a `000` from 8091 is normal, not damage. Check
+it by response, never by exit code: every check above answers with something it had to produce.
 
 **After a restart, check the process actually changed** — `lsof -iTCP:18183 -sTCP:LISTEN -t`. On this
 Mac `launchctl kickstart -k` has reported success while leaving the old process serving a catalogue
