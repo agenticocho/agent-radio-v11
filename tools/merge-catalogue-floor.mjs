@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+// tools/merge-catalogue-floor.mjs — top up an existing catalogue to a per-country floor.
+//
+// Why this is separate from tools/build-catalog.mjs: the builder produces a FRESH catalogue from
+// radio-browser, and the catalogue this project actually serves is curated (Exclusive stations,
+// scanner feeds, hand-checked additions). Replacing it with a fresh build would silently delete that
+// work. So the floor is applied as a MERGE: measure the live catalogue per country, take only what is
+// missing to reach the floor, and classify each addition with the page's own taxonomy before it goes
+// in.
+//
+// The pool is a build made with `--floor`, so every country short of the floor has its top-voted
+// candidates already fetched:
+//
+//   node tools/build-catalog.mjs --limit 1406 --floor 6 --out /tmp/pool.json
+//   node tools/merge-catalogue-floor.mjs --catalogue <live>.json --pool /tmp/pool.json --floor 6
+//
+// Records already present are matched on stream URL and on id, because the same station can appear
+// under two ids when a directory reissues it. Nothing is ever removed by this tool.
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { projectStationTaxonomy } from '../app/agent-radio-taxonomy-v1.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+const args = new Map();
+for (let i = 2; i < process.argv.length; i += 1) {
+  const a = process.argv[i];
+  if (a === '--help' || a === '-h') {
+    console.log([
+      'usage: node tools/merge-catalogue-floor.mjs --catalogue FILE --pool FILE [--floor N] [--out FILE] [--dry-run]',
+      '',
+      '  --catalogue  the catalogue to top up (left otherwise untouched)',
+      '  --pool       a build made with build-catalog.mjs --floor, used as the candidate supply',
+      '  --floor N    stations to guarantee per country (default 6)',
+      '  --out        write here instead of in place',
+      '  --dry-run    report what would be added, write nothing',
+    ].join('\n'));
+    process.exit(0);
+  }
+  if (!a.startsWith('--')) continue;
+  const value = process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[++i] : 'true';
+  args.set(a.slice(2), value);
+}
+
+const cataloguePath = args.get('catalogue');
+const poolPath = args.get('pool');
+const floor = Math.max(1, Number(args.get('floor')) || 6);
+const dryRun = args.get('dry-run') === 'true';
+
+if (!cataloguePath || !poolPath) {
+  console.error('need --catalogue and --pool; see --help');
+  process.exit(2);
+}
+
+const load = (p) => {
+  const parsed = JSON.parse(readFileSync(p, 'utf8'));
+  return Array.isArray(parsed) ? parsed : parsed.stations || [];
+};
+const norm = (v) => String(v || '').trim().toLowerCase();
+const urlKey = (r) => String(r.stream_url || r.streamUrl || '').replace(/\/+$/, '').toLowerCase();
+const countryKey = (r) => norm(r.country);
+
+const catalogue = load(path.resolve(ROOT, cataloguePath));
+const pool = load(path.resolve(ROOT, poolPath));
+
+const haveUrls = new Set(catalogue.map(urlKey).filter(Boolean));
+const haveIds = new Set(catalogue.map((r) => r.id));
+
+// How many of the floor each country already satisfies.
+const have = new Map();
+for (const r of catalogue) {
+  const k = countryKey(r);
+  if (k) have.set(k, (have.get(k) || 0) + 1);
+}
+
+// Candidate pool: everything in the build we do not already carry.
+const byCountry = new Map();
+for (const r of pool) {
+  if (!urlKey(r) || haveUrls.has(urlKey(r)) || haveIds.has(r.id)) continue;
+  const k = countryKey(r);
+  if (!k) continue;
+  if (!byCountry.has(k)) byCountry.set(k, []);
+  byCountry.get(k).push(r);
+}
+
+const added = [];
+const perCountry = [];
+for (const [country, rows] of byCountry) {
+  const already = have.get(country) || 0;
+  const need = floor - already;
+  if (need <= 0) continue;
+  const take = rows.slice(0, need);
+  for (const r of take) {
+    // The page's own classifier, so an added station lands in the same display genre as everything
+    // else and the genre list cannot sprout raw tags like "60s,60s and 70s.".
+    const rec = projectStationTaxonomy(r);
+    // "Other / Unclassified" was retired as a display genre: it became a dumping ground and was
+    // merged into Mixed / Variety. A floor sweep is exactly the kind of bulk intake that would
+    // resurrect it — 496 of the first 790 additions landed there — so the same ruling is applied
+    // here rather than left to the next cleanup. The raw style is kept in taxonomy.genreRaw.
+    if (rec.taxonomy && rec.taxonomy.genreParent === 'Other / Unclassified') {
+      rec.taxonomy = { ...rec.taxonomy, genreParent: 'Mixed / Variety', mappingRule: 'floor-sweep:other-folded-into-mixed' };
+    }
+    if (rec.genre === 'Other / Unclassified') rec.genre = 'Mixed / Variety';
+    added.push(rec);
+    haveUrls.add(urlKey(r));
+    haveIds.add(r.id);
+  }
+  perCountry.push({ country, had: already, added: take.length });
+}
+
+perCountry.sort((a, b) => b.added - a.added || a.country.localeCompare(b.country));
+
+const merged = [...catalogue, ...added].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+
+console.log(`catalogue ${catalogue.length} + ${added.length} from the floor of ${floor} = ${merged.length}`);
+console.log(`countries: ${have.size} had stations, ${perCountry.length} topped up`);
+for (const p of perCountry.slice(0, 12)) console.log(`  ${p.country}: ${p.had} -> ${p.had + p.added}`);
+
+if (dryRun) {
+  console.log('dry run: nothing written');
+  process.exit(0);
+}
+
+const outPath = args.get('out') ? path.resolve(ROOT, args.get('out')) : path.resolve(ROOT, cataloguePath);
+writeFileSync(outPath, JSON.stringify(merged, null, 1) + '\n');
+console.log(`wrote ${path.relative(ROOT, outPath)}: ${merged.length} stations`);

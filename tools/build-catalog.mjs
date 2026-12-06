@@ -42,7 +42,13 @@ for (let i = 2; i < process.argv.length; i += 1) {
 function usage() {
   return [
     'usage: node tools/build-catalog.mjs [--limit N] [--country CC] [--order clickcount|votes]',
-    '                                     [--out PATH] [--api https://host]',
+    '                                     [--floor N] [--out PATH] [--api https://host]',
+    '',
+    '  --floor N  guarantee at least N stations per country, regardless of how popular',
+    '             that country is globally. Without it the catalog is a worldwide',
+    '             popularity sample and small countries are starved: measured on the',
+    '             1,406-station build, Canada had 10 of its 1,672 available stations,',
+    '             Australia 7 of 1,720, Japan 2 of 136, and CBC was absent entirely.',
     '',
     'Writes the relay catalog (app/agent-radio-stations.json by default).',
     'Source: radio-browser.info — public-domain station metadata.',
@@ -53,6 +59,7 @@ const limit = Math.max(1, Math.min(2000, Number(args.get('limit')) || 120));
 const country = args.get('country') || null;
 const order = args.get('order') || 'clickcount';
 const outPath = path.resolve(ROOT, args.get('out') || 'app/agent-radio-stations.json');
+const floor = Math.max(0, Math.min(100, Number(args.get('floor')) || 0));
 
 const FALLBACK_APIS = [
   'https://de1.api.radio-browser.info',
@@ -159,14 +166,14 @@ function exclusionReason(s) {
   return null;
 }
 
-async function fetchStations() {
+async function fetchStations({ limit: reqLimit = limit, countryCode = country, reqOrder = order } = {}) {
   const params = new URLSearchParams({
-    limit: String(limit),
+    limit: String(reqLimit),
     hidebroken: 'true',
-    order,
+    order: reqOrder,
     reverse: 'true',
   });
-  if (country) params.set('countrycode', country.toUpperCase());
+  if (countryCode) params.set('countrycode', countryCode.toUpperCase());
 
   const errors = [];
   for (const base of await apiBases()) {
@@ -201,11 +208,105 @@ for (const s of raw) {
   records.push(rec);
 }
 
+// ---------------------------------------------------------------------------------------------
+// Per-country floor.
+//
+// The base fetch asks for the most-clicked stations IN THE WORLD, so a country's share is a function
+// of global popularity rather than of how much radio it has. Measured on the 1,406-station build:
+// Canada 10 of 1,672 available, Australia 7 of 1,720, Brazil 18 of 2,471, Japan 2 of 136, and not one
+// CBC station. A floor makes coverage a rule instead of a batch of hand-added stations.
+//
+// Countries come from the index in ONE request; only countries below the floor are queried, so the
+// cost is one extra request per under-represented country, not per country.
+async function fetchCountryIndex() {
+  const errors = [];
+  for (const base of await apiBases()) {
+    try {
+      const res = await fetch(`${base}/json/countries`, {
+        headers: { 'User-Agent': 'AgentRadio/11.2 (catalog builder; local)' },
+        signal: AbortSignal.timeout(25000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const list = await res.json();
+      if (!Array.isArray(list)) throw new Error('unexpected response (not a JSON array)');
+      return list;
+    } catch (e) {
+      errors.push(`${base}: ${e.message}`);
+    }
+  }
+  throw new Error(`every radio-browser mirror failed for /json/countries:\n  ${errors.join('\n  ')}`);
+}
+
+const countByCountry = (list) => {
+  const m = new Map();
+  for (const r of list) {
+    const k = String(r.country || '').trim().toLowerCase();
+    if (k) m.set(k, (m.get(k) || 0) + 1);
+  }
+  return m;
+};
+
+let flooredCountries = 0;
+let flooredAdded = 0;
+
+if (floor > 0 && !country) {
+  const have = countByCountry(records);
+  const index = await fetchCountryIndex();
+  const short = index
+    .filter((c) => Number(c.stationcount) > 0)
+    .map((c) => ({
+      name: String(c.name || '').trim(),
+      code: c.iso_3166_1 || '',
+      have: have.get(String(c.name || '').trim().toLowerCase()) || 0,
+    }))
+    .filter((c) => c.have < floor && !EXCLUDED_COUNTRY_CODES.has(String(c.code).toUpperCase()))
+    .sort((a, b) => a.have - b.have);
+
+  process.stderr.write(`floor ${floor}: ${short.length} countries below the floor; topping up\n`);
+
+  for (const c of short) {
+    if (!c.code) continue;
+    let list;
+    try {
+      // votes, not clickcount: inside a small country the vote count is the better signal that
+      // anybody has ever listened, and clickcount is dominated by one or two big rows.
+      list = await fetchStations({
+        limit: Math.min(200, Math.max(30, floor * 4)),
+        countryCode: c.code,
+        reqOrder: 'votes',
+      });
+    } catch (e) {
+      process.stderr.write(`  ${c.name}: skipped (${e.message.split('\n')[0]})\n`);
+      continue;
+    }
+    let seen = c.have;
+    let added = 0;
+    for (const s of list) {
+      if (seen >= floor) break;
+      if (!isUsable(s)) continue;
+      const why = exclusionReason(s);
+      if (why) { excluded.push(`${s.name} — ${why}`); continue; }
+      const rec = toRecord(s);
+      if (!/^[a-z0-9][a-z0-9-]{2,79}$/i.test(rec.id) || seenIds.has(rec.id)) continue;
+      seenIds.add(rec.id);
+      records.push(rec);
+      seen += 1;
+      added += 1;
+    }
+    if (added) {
+      flooredCountries += 1;
+      flooredAdded += added;
+      process.stderr.write(`  ${c.name}: ${c.have} -> ${seen} (+${added})\n`);
+    }
+  }
+  process.stderr.write(`floor ${floor}: +${flooredAdded} stations across ${flooredCountries} countries\n`);
+}
+
 records.sort((a, b) => a.name.localeCompare(b.name));
 
 writeFileSync(outPath, JSON.stringify(records, null, 2) + '\n');
 const linkOut = records.filter((r) => /(^|\.)somafm\.com$/i.test(new URL(r.stream_url).hostname)).length;
-console.log(`wrote ${path.relative(ROOT, outPath)}: ${records.length} stations (${linkOut} link-out-only)`);
+console.log(`wrote ${path.relative(ROOT, outPath)}: ${records.length} stations (${linkOut} link-out-only${flooredAdded ? `, +${flooredAdded} from the per-country floor of ${floor}` : ''})`);
 if (excluded.length) {
   console.log(`excluded by policy: ${excluded.length}`);
   for (const line of excluded) console.log(`  ${line}`);
