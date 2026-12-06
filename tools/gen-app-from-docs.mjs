@@ -111,7 +111,16 @@ const OUT_REL = 'app/agent-radio-v11.2.html';
 // APP_CSP_LINE is the shipped relay policy, carried as a literal because it is not derivable
 // from docs/ (that is the point of rule zero). DOCS_CSP_LINE is what docs/ must still say:
 // if docs/ changes it, generation stops and the change gets read as a decision.
-const APP_CSP_LINE = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:8081 http://127.0.0.1:8090 http://127.0.0.1:8091 http://127.0.0.1:19081 https://musicbrainz.org https://coverartarchive.org https://www.wikidata.org https://*.wikipedia.org https://archive.org https://*.archive.org; img-src 'self' data: https://server.arcgisonline.com https://upload.wikimedia.org https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob:; object-src 'none'; frame-src 'none';">`;
+//
+// APP_CSP_LINE IS A SNAPSHOT WITH AN EXPIRY TEST, NOT A CONSTANT. It expires the moment the page
+// gains an absolute fetch the directive does not admit: the fetch fails under CSP, the page's
+// `catch(_){ return null; }` swallows it, and the feature degrades silently while every test stays
+// green — because a test that asserts a literal only proves the literal is unchanged. The expiry
+// test is "every absolute URL the page fetches is permitted by the page's own connect-src", in
+// tests/tests-gen-app-from-docs.cjs. Adding a host here is legitimate only as the consequence of
+// that check failing: it reverts a permission the page still needs (the SomaFM loss of 2026-12-06
+// was this line missing both somafm hosts the page fetches on line 3900).
+const APP_CSP_LINE = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://somafm.com https://*.somafm.com http://127.0.0.1:8081 http://127.0.0.1:8090 http://127.0.0.1:8091 http://127.0.0.1:19081 https://musicbrainz.org https://coverartarchive.org https://www.wikidata.org https://*.wikipedia.org https://archive.org https://*.archive.org; img-src 'self' data: https://server.arcgisonline.com https://upload.wikimedia.org https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob:; object-src 'none'; frame-src 'none';">`;
 const DOCS_CSP_LINE = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://127.0.0.1:18183 http://localhost:18183 http://127.0.0.1:8081 http://127.0.0.1:8090 http://127.0.0.1:8091 http://127.0.0.1:19081 https://musicbrainz.org https://coverartarchive.org https://www.wikidata.org https://*.wikipedia.org https://archive.org https://*.archive.org; img-src 'self' data: https: https://upload.wikimedia.org https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob: https: http://127.0.0.1:18183 http://localhost:18183; object-src 'none'; frame-src 'none';">`;
 
 // ── R1's precondition: the dropped preload must be uniform where the relay is fixed ─────

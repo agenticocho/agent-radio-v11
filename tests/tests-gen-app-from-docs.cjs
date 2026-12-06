@@ -142,6 +142,60 @@ function generate(outPath, { cwd = ROOT } = {}) {
   assert.doesNotMatch(mediaSrc, /https?:/, `media-src must not admit a scheme on the relay page (${mediaSrc.trim()})`);
   console.log('PASS CSP: one meta, the shipped policy, no widened scheme');
 
+  // ── The policy's expiry test: the page may not fetch what its own connect-src refuses ────
+  // Asserting APP_CSP_LINE as a literal only proves the literal did not change. It cannot fail when
+  // the page gains a fetch the directive never admitted — which is exactly what happened on
+  // 2026-12-06: the SomaFM branch (page line ~3900) survived a regeneration whose policy literal
+  // predated the commit that allowed somafm. This block is the check that can fail, and the
+  // negative case at the end proves it is not vacuous.
+  const connectSrc = ((bytesA.match(/connect-src([^;]*);/) || [, ''])[1]).trim();
+  assert.ok(connectSrc, 'the generated page has no connect-src directive to test against');
+
+  const permits = (url) => {
+    const u = new URL(url.replace(/\$\{[^}]*\}/g, 'X'));
+    const tokens = connectSrc.split(/\s+/).filter(Boolean);
+    return tokens.some((tok) => {
+      if (tok === "'self'") return false; // an absolute fetch is never same-origin
+      if (/^https?:$/.test(tok)) return tok === `${u.protocol}` || tok === `${u.protocol}//`;
+      if (!/^https?:\/\//.test(tok)) return false;
+      const [proto, host] = tok.split('://');
+      if (`${proto}:` !== u.protocol) return false;
+      if (host === u.host) return true;
+      if (host.startsWith('*.')) {
+        const base = host.slice(2);
+        return u.host.endsWith(`.${base}`) && u.host !== base;
+      }
+      return false;
+    });
+  };
+
+  const absoluteFetches = [...bytesA.matchAll(/fetch\(\s*[`'"](https?:\/\/[^`'"\s]+)/g)].map((m) => m[1]);
+  const blocked = absoluteFetches.filter((url) => !permits(url));
+  assert.deepStrictEqual(blocked, [],
+    `the relay page fetches URLs its own connect-src refuses (silent CSP failure):\n  ${blocked.join('\n  ')}`);
+  console.log(`PASS every absolute fetch is permitted by connect-src: ${absoluteFetches.length} checked, 0 blocked`);
+
+  // Negative case: the pre-2026-12-06 literal (no somafm hosts) must FAIL the same check, or the
+  // check above is decoration.
+  const expiredPolicy = connectSrc.replace(/https:\/\/(\*\.)?somafm\.com\s*/g, '');
+  assert.notEqual(expiredPolicy, connectSrc, 'expected the somafm hosts to be present for the negative case');
+  const wouldBlock = absoluteFetches.filter((url) => !(() => {
+    const u = new URL(url.replace(/\$\{[^}]*\}/g, 'X'));
+    return expiredPolicy.split(/\s+/).filter(Boolean).some((tok) => {
+      if (/^https?:$/.test(tok)) return tok === u.protocol;
+      if (!/^https?:\/\//.test(tok)) return false;
+      const [proto, host] = tok.split('://');
+      if (`${proto}:` !== u.protocol) return false;
+      if (host === u.host) return true;
+      if (host.startsWith('*.')) return u.host.endsWith(`.${host.slice(2)}`) && u.host !== host.slice(2);
+      return false;
+    });
+  })());
+  assert.ok(wouldBlock.length > 0,
+    'the negative case found no blocked fetch: the expiry check cannot detect a lost permission');
+  console.log(`PASS the expiry check rejects the pre-fix policy: ${wouldBlock.length} blocked, e.g. ${wouldBlock[0]}`);
+
+
   const audioTag = (bytesA.match(/<audio[^>]*>/) || [''])[0];
   assert.ok(audioTag, 'the page still has its audio element');
   assert.doesNotMatch(audioTag, /crossorigin/, `the relay page must not request CORS (${audioTag})`);

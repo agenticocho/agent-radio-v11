@@ -67,7 +67,7 @@ cfc70cc9e9fc63d071919e087670abc760c8fd1bc889b88588026e4d22193bbe  ./docs/vendor/
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
 6abe2f2129ad68a84091d5d64fe09ab01438fb3bdb74837d515245f843c69b50  ./install-agent.sh
-ab59498965a49af0b3851ef10fd232a6639e151a4d450380afefc6dc6e455c9e  ./linux/README.md
+184e504a7f40b102fda9d6209694c1a2171eaf97e3303cb9936820a22f9a6226  ./linux/README.md
 74d74ce0eee3144779f6bbf761a1cb89eb2b1552f1aec1fb50c119bdd3738f71  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
 1c37ad89b89c5efb213ba5c1d2552581ab7428e2306cbc8b52b1dd782c4efdac  ./linux/install-units.sh
 5d92136b3e3298a0efdbde8267b390b3c3598894e8ba9567ac64a68652792c0f  ./linux/narration/narrate-station.py
@@ -97,7 +97,7 @@ aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements
 f2276758a5e5ca0b24caf452027fedb1d3f517752760b1019cd359e09a3b987a  ./run.sh
 c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-admission-manifest.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
-a3f331d15b467f4d6145796090de9f0786bce1aadae1c260bd5141e9b5b7f56f  ./tests/tests-gen-app-from-docs.cjs
+08c5eab4b9fac2bcfe04e59918470cfd492a20a29cb45ce0938ccd13f14dfc01  ./tests/tests-gen-app-from-docs.cjs
 ffc04d36ec5d5bc1c81b9565b5c36bd4ce33580d687cd8f2d16914dbec92baa6  ./tests/tests-hosted-copy.cjs
 20965e8190ba96e4260a6b75d12fcfedf0f33a0e04c1dc48110292b64dde63b0  ./tests/tests-install-agent.cjs
 f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
@@ -121,7 +121,7 @@ e3ad5714f5a71304e55ba3cd1ea63c4d6662c54a31153b296bea2d05bdbde2d1  ./tools/build-
 63be39d46eada5e27c1b0bacd2ebf91e1acc673b411d13767859bb40bea632f9  ./tools/drive-brave.py
 b3f43dbba6df037f41ad5c7d9356c7f4d031b81459bc71fb8f85f86d4fd9d88e  ./tools/fetch-art-origins.mjs
 0d7987a851c9a35d79f1271a1864573330ae843fca662d2c09ef7c6e5c9e8a09  ./tools/fetch-now-playing.mjs
-68ab293b7909ffb8077e90c3a76b28e70c2ff2e658654e1b1d48e1547f19de96  ./tools/gen-app-from-docs.mjs
+b7b23a65be2810250aa3d1691ee862ed1a4fae82dc78864432cb75de684419a8  ./tools/gen-app-from-docs.mjs
 93853cc4742e933b1dae737935cc2c63a0ab5beac2ab7aff9b4e1cbba9f0b1fb  ./tools/link-out.mjs
 a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native-card.mjs
 7a7783fb1539ee70f57d79ebccea22b9e47b7c1db163681e99a0c607e8c76e69  ./tools/probe-streams.mjs
