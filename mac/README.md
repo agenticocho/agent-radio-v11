@@ -37,7 +37,7 @@ it.
 
 ```sh
 ./run.sh --install-desktop     # add "Agent Radio" to the app menu / desktop launcher
-./run.sh --stations 300        # smaller catalog (default 1410)
+./run.sh --stations 300        # smaller catalog (default 1406)
 ./run.sh --rebuild             # rebuild the catalog even if one exists
 ./run.sh --help
 ```
@@ -45,29 +45,36 @@ it.
 By hand, those are the same two steps:
 
 ```sh
-node tools/build-catalog.mjs --limit 1410     # station list → app/agent-radio-stations.json
+node tools/build-catalog.mjs --limit 1406     # station list → app/agent-radio-stations.json
 node app/agent-radio-relay-v11.2.js           # serves http://127.0.0.1:4211/
 ```
 
 ## What you can do
 
-The player is the same one described in the [main README](../README.md#what-you-can-do): 1,410
-stations across 27 genres and 116 countries, including **97 single-artist Exclusive stations** and
+The player is the same one described in the [main README](../README.md#what-you-can-do): 1,406
+stations across 27 genres and 115 countries, including **97 single-artist Exclusive stations** and
 four **Scanners** families (police and fire dispatch, weather radio, aviation, amateur repeaters).
 
 Two features exist only here, because they need the server:
 
-**Every station, not just the easy ones.** With the relay running, the 823 stations that stream over
+**Every station, not just the easy ones.** With the relay running, the 821 stations that stream over
 plain `http` play too — they cannot on the hosted page — along with the stations that refuse to talk
 to a browser or publish their artwork and track data awkwardly.
 
 **The spoken and written half.** A voice that introduces the station (**A⁺**), a written note about
-the current track, a box to ask about it, dictation, and a recap of your session. All of it runs on a
-model on your own machine; see [Spoken DJ intros](../README.md#spoken-dj-intros-optional) in the main
-README for the one-time 6 GB install.
+the current track, a box to ask about it, dictation, and a recap of your session. There are **four
+voices** — Emily, Paul, Sophie and Steven — and **four personas** that change how they speak: Classic
+FM announcer, Late-night lo-fi host, Hype MC, and Shock Jock (unfiltered), plus **No DJ** to switch it
+off. Both pickers are at the top of the page. All of it runs on a model on your own machine; see
+[Spoken DJ intros](../README.md#spoken-dj-intros-optional) in the main README for the one-time 6 GB
+install.
 
-Everything works without that extra: the station list, playback, favourites, the map, track titles,
-artwork, the sleep timer and the recording button.
+**Four ways to read the music.** The analysis overlays — Vocabulary, Mathematics, Emotional, Motion —
+work here and on the hosted page, because they are computed in the browser from the audio. See
+[Four ways to read the music](../README.md#four-ways-to-read-the-music) for what each one shows.
+
+Everything works without that extra model: the station list, playback, favourites, the map, track
+titles, artwork, the four analysis views, the sleep timer and the recording button.
 
 **Two stations at once** works here in full: **⧉** sends a station to the overlay and **⤓** ducks the
 main player under it whenever the overlay carries real traffic. On the hosted page the same buttons

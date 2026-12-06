@@ -1,10 +1,14 @@
 # Agent Radio
 
-**1,410 live radio stations in your web browser.** Search them, browse a map of where they
+**1,406 live radio stations in your web browser.** Search them, browse a map of where they
 broadcast from, keep the ones you like, and play two at once if you want.
 
-![The Agent Radio window: a station list on the left, the chosen station in the middle, what is
-playing on the right, and the player along the bottom.](assets/screenshot.png)
+![The Agent Radio window. Down the left: Discover, Favorite stations and Station review queue, then a
+column of saved favourites. In the centre: a grid of station cards under the heading "Free stations",
+each card carrying a Review station badge. On the right: the Now playing panel — artwork, track, the
+Apple Music / Narrate / As the artist buttons, an "Ask the AI about this track" field, an analysis bar
+strip, a metadata block and Session history. Along the bottom: the transport bar with the current
+track and a volume slider.](assets/screenshot.png)
 
 No account. No adverts. Nothing to install, and nothing sent anywhere except the audio you choose to
 hear.
@@ -37,7 +41,7 @@ it.
 
 ```sh
 ./run.sh --install-desktop     # put "Agent Radio" in your app menu
-./run.sh --stations 300        # a shorter list (default is all 1,410)
+./run.sh --stations 300        # a shorter list (default is all 1,406)
 ./run.sh --rebuild             # rebuild the list even if you already have one
 ./run.sh --help
 ```
@@ -54,7 +58,7 @@ Each of the three has its own README, written for whoever is using that one:
 
 ### Find something to hear
 
-Type in the search box, or just start scrolling. **27 genres** and **116 countries** across 1,410
+Type in the search box, or just start scrolling. **27 genres** and **115 countries** across 1,406
 stations.
 
 The genres are the usual ones — rock, jazz, classical, country, news, and so on — plus a few worth
@@ -83,10 +87,37 @@ file to open in a spreadsheet. It stays on your machine.
 ### While it plays
 
 The right-hand panel shows **what is playing** — artist and track — for the stations that publish it,
-with buttons to copy the track name or look it up in Apple Music.
+with buttons to copy the track name, look it up in Apple Music, or ask for it to be **Narrated**.
 
-Under that, **the numbers**: musical key, tempo, brightness and tension, worked out when the station
-was added. They describe what you are hearing rather than what the station says about itself.
+### Four ways to read the music
+
+Under the track there are four analysis views of the same station, and they are the part of Agent
+Radio that is not like other players. Each is a full-window overlay, opened from the **Analysis**
+tab, and each one describes the music rather than the station.
+
+![Four analysis views, clockwise from top left: VOCABULARY with a single serif letter and the tonal
+centre; MATHEMATICS with the detected frequency, interval ratio, spectral centroid, Fourier peaks and
+chroma distribution; EMOTIONAL with the phrase placed on a valence/arousal plane; MOTION with four
+traces over time and the narrative beats.](assets/analysis-quadrants.png)
+
+- **Vocabulary** — the music in words: one letter filling the frame for the tonal centre, with the
+  dominant note and its frequency (C5 · 531 Hz), the key and how confident it is (C♯ minor, 75%), the
+  interval and how dense the sonority is, plus a plain-language read of dynamics, tempo and harmony
+  ("even dynamic plane", "tempo gathering", "mild tension").
+- **Mathematics** — the same moment as signal: the detected frequency (f = 221 Hz), the interval
+  ratio with its approximation error, the spectral centroid, the strongest components listed as
+  sines, a chroma distribution across all twelve pitch classes, and a complexity figure in bits.
+- **Emotional** — the phrase placed on a valence/arousal plane, labelled from *darker* to *brighter*
+  and *low* to *high arousal*: words like *brooding*, *urgent*, *exalted*, *noble* sit where the
+  music lands, with valence, arousal, harmonic tension, flow and evidence coverage as numbers. The
+  beat strip underneath says where the phrase is: opening, development, climax, fermata, resolution.
+- **Motion** — the shape over time: **opening → arrival → climax**, the number of narrative beats and
+  how many candidates were measured, and four traces (arousal, valence, tension, density) plotted on
+  a 0–1 scale, with a small valence/arousal inset.
+
+All four are **estimates computed in the browser from the audio itself**, not from the station's
+tags, and each says so on its own face: *heuristic labels · major/minor only*. They describe the
+music; they are not a review of it, and a station that publishes no track data still gets them.
 
 Along the bottom: play, pause, next and previous favourite, volume, and a mute. There is a **●
 record** button that saves the live stream to a file while you listen, a **sleep timer** to stop
@@ -113,10 +144,16 @@ them, and nothing else depends on them.
 
 - **Spoken DJ intros** — a voice introducing the station before it plays. Off until you install it;
   the **A⁺** badge says `offline` until then. See *Spoken DJ intros* below.
+- **Four voices and four personas.** The voice is who speaks; the persona is how they speak.
+  - Voices: **Emily**, **Paul**, **Sophie**, **Steven**.
+  - Personas: **Classic FM announcer**, **Late-night lo-fi host**, **Hype MC**, **Shock Jock
+    (unfiltered)** — plus **No DJ**, which switches the whole thing off.
+  Both pickers sit at the top of the page, next to your profile, and they apply to the next station
+  rather than interrupting the one playing.
 - **A written note about the track** — a short paragraph describing what you are hearing.
 - **Ask about a track** — a text box under *Now playing*; the answer comes from the model on your own
   machine, not from the internet. There is a microphone button for dictation.
-- **A recap of your session**, and a **DJ persona and voice** picker.
+- **A recap of your session** — what you have listened to, and what the diary made of it.
 
 ### On your phone
 
@@ -135,7 +172,26 @@ queue**, where you can flag a station that will not play, or hide one you never 
 
 **In the middle**, the station you have picked. Press the big play button on its card.
 
-**On the right**, what is playing right now: the artwork, the track, the numbers, and the AI box.
+**On the right**, the station's whole file, in one column — and there is more here than first meets
+the eye. From the top:
+
+- the **artwork**, the track title and the artist;
+- the **buttons**: Apple Music, **Narrate** (read the intro aloud), and **As the artist** (the DJ
+  speaks as the artist rather than about them);
+- an **"Ask the AI about this track"** field with an **Ask** button;
+- an **analysis strip** — arousal, valence, harmonic tension, flow zone, evidence, and where the
+  phrase is (opening, development, climax, fermata, resolution);
+- a **metadata block**: display genre, raw genre, codec and bitrate, whether the stream is direct or
+  needs the proxy, popularity, location, where the track title came from, whether narration is
+  available, where the artwork came from, and a link to the station's own detail page;
+- **Session history** — what you have played, with its own filter control;
+- **AI listening diary** — the model's notes on what you have been listening to, written as it
+  happens, with a button to write more.
+
+Below those, inside the same column, is the **Broadcast origin** map: the station's position on a
+world map, so you can see where the signal is actually coming from.
+
+Both the session history and the diary stay on your machine.
 
 **Along the bottom**, the player: play and pause, next and previous favourite, volume, the overlay
 and duck buttons, the sleep timer, and the record button.
@@ -165,7 +221,7 @@ outside their own country. Try three or four others before deciding anything is 
 way are for.
 
 **Some stations have no picture.**
-Less common than it was: 1,191 of the 1,410 have artwork. The rest show the letter tile. Nothing to
+Less common than it was: 1,188 of the 1,406 have artwork. The rest show the letter tile. Nothing to
 fix.
 
 **The `A+` badge says `offline`, or nobody speaks.**
@@ -225,7 +281,7 @@ artifacts, or the production station catalog.
 The two steps `run.sh` performs:
 
 ```sh
-node tools/build-catalog.mjs --limit 1410          # station list → app/agent-radio-stations.json
+node tools/build-catalog.mjs --limit 1406          # station list → app/agent-radio-stations.json
 node app/agent-radio-relay-v11.2.js                # serves http://127.0.0.1:4211/ and opens it
 ```
 
@@ -330,9 +386,14 @@ catalog, so the two cannot desync.
 
 ## The runtime killswitch
 
-The runtime-release dialog is wired on Linux, end to end, and it acts on **two** units — narration
-is a script engine plus a voice engine, so stopping only the voice leaves a 4 GB model generating
-text nobody can hear:
+**The runtime-release dialog is wired on both platforms, and the difference is only which supervisor
+it commands: systemd user units on Linux, launchd services on macOS.** Same browser half, same relay
+routes, same contract.
+
+It acts on **two** engines on either platform — narration is a script engine plus a voice engine, so
+stopping only the voice leaves a 4 GB model generating text nobody can hear:
+
+**On Linux** — end to end through the unit files in `linux/`:
 
 ```
 dialog → app/agent-radio-runtime-controller-browser-v1.js
@@ -344,6 +405,28 @@ dialog → app/agent-radio-runtime-controller-browser-v1.js
        → waits for BOTH 8091 and 19081 to stop answering /health
        → responses/resp-<nonce>.json → relay → dialog
 ```
+
+**On macOS** — the same four routes on the same relay, commanded by the launchd service
+`com.ocho.agent-radio.runtime-controller` (`launchd` has no `systemctl`; the controller stops the
+services by label). Measured on this machine, with the engines not loaded:
+
+```
+POST /runtime-controller/status   (Origin: the page's own)
+→ {"state":"stopped","detail":"runtime is unloaded and the loopback listener is absent"}
+```
+
+So the Mac half is not a stub: the controller is installed and running, and the relay answers. **What
+this repository has measured on the Mac is `status`**, not a stop — with nothing loaded there is
+nothing to stop, so the press has not been exercised here end to end. On Linux the same four routes
+are measured through a real stop; if you need the Mac path proved the same way, say so and it can be
+tested against a loaded runtime rather than asserted in a README.
+
+Both halves enforce the same two rules before anything acts:
+
+- **same-origin, enforced by the relay** — a request from any other page is refused, so a stray tab
+  cannot stop your radio. A `curl` without the page's `Origin` gets `same_origin_required`, which is
+  the refusal working, not a broken endpoint.
+- **a fresh nonce per action** — 24 bytes, 30 seconds, single use; replay answers `403`.
 
 The browser half performs no process, port, PID, unit or credential operation — it asks the relay,
 and the relay asks the controller, which is the only thing that may act. The relay is read-only in
@@ -583,7 +666,7 @@ instead of silently producing a broken bundle.
 
 **What a static copy gives up:** live track titles (ICY metadata needs a process), relay-side
 retries and playlist resolution, and a station list that refreshes itself. Artwork resolves for
-about 1,191 of 1,410 stations carry artwork in the catalog; the rest show the generated monogram. Opening it over `file://` needs
+about 1,188 of 1,406 stations carry artwork in the catalog; the rest show the generated monogram. Opening it over `file://` needs
 no server.
 
 Verified on a desktop browser: every station tried played, with artwork, straight from `file://`

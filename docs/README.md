@@ -25,7 +25,7 @@ the Mac app cannot do.
 
 Everything in this list works with no server of any kind, on a desktop or a phone.
 
-**Find something to hear.** Search, or browse **1,410 stations** across **27 genres** and **116
+**Find something to hear.** Search, or browse **1,406 stations** across **27 genres** and **115
 countries**. Two families are worth knowing about:
 
 - **Exclusive** — 97 single-artist stations: Pink Floyd, Motörhead, Sade, George Strait, Depeche
@@ -41,8 +41,24 @@ drag it into**, and two buttons step through your favourites without going back 
 **Recently played** can be filtered, cleared, or exported as a CSV.
 
 **See what is playing.** Artist and track for the stations that publish them, with copy and Apple
-Music buttons. Under that: musical key, tempo, brightness and tension, measured when the station was
-added.
+Music buttons. Under that, four full-window **analysis views** of the same station, computed in your
+browser from the audio itself:
+
+![Four analysis views, clockwise from top left: VOCABULARY with the tonal centre; MATHEMATICS with the
+detected frequency and chroma distribution; EMOTIONAL on a valence/arousal plane; MOTION with four
+traces over time.](../assets/analysis-quadrants.png)
+
+- **Vocabulary** — the music in words: the tonal centre as a single letter, the dominant note and its
+  frequency, the key with a confidence figure, and a plain-language read of dynamics, tempo, harmony.
+- **Mathematics** — the same moment as signal: detected frequency, interval ratio and its error,
+  spectral centroid, the strongest components, a chroma distribution, and complexity in bits.
+- **Emotional** — where the phrase sits between *darker* and *brighter*, *low* and *high arousal*,
+  with words like *brooding*, *urgent* and *noble* placed on the plane.
+- **Motion** — the shape over time: opening → arrival → climax, and arousal, valence, tension and
+  density plotted as four traces.
+
+They describe the music rather than the station, and each says on its own face that it is a heuristic
+estimate (*major/minor only*).
 
 **Two stations at once.** Press **⧉** to send the current station to the overlay, then pick a second
 one for the main player — each row has its own volume. Press **⤓** and the main station ducks under
@@ -58,7 +74,7 @@ and remembers your favourites. Everything except the audio itself works offline.
 ## What works without any server
 
 Measured on the 1,320-station catalog this page was last benchmarked against; the catalogue has since
-grown to 1,410, so read these as floors rather than exact counts:
+grown to 1,406, so read these as floors rather than exact counts:
 
 | | |
 | --- | --- |
@@ -66,7 +82,7 @@ grown to 1,410, so read these as floors rather than exact counts:
 | artist and title | **467** stations |
 | musical analysis (key, tempo, brightness, tension) | **425** stations |
 | broadcast-origin map | **1,307** stations plotted |
-| artwork | **1,191 of 1,410** carry an artwork URL in the catalogue |
+| artwork | **1,188 of 1,406** carry an artwork URL in the catalogue |
 
 Everything above is same-origin: the page reads its own JSON files. There is no third party in the
 path at request time.
@@ -75,8 +91,8 @@ path at request time.
 
 Some things are impossible for a web page and are not attempted here:
 
-- **Stations that stream over plain `http`.** An `https` page may not play `http` media — 823 of the
-  1,410 are in this group. The Mac relay fetches those and passes the audio through; a hosted page
+- **Stations that stream over plain `http`.** An `https` page may not play `http` media — 821 of the
+  1,406 are in this group. The Mac relay fetches those and passes the audio through; a hosted page
   cannot.
 - **Stations that refuse a browser's User-Agent.** A page cannot choose its own `User-Agent`; the
   relay sends a permitted one.
