@@ -34,4 +34,18 @@ console.log('PASS generated catalog stays outside the admission record');
 assert.doesNotMatch(manifest, /\r/);
 console.log('PASS manifest is plain LF, no CR bytes');
 
+// No path may appear twice. `--check` cannot see this: it parses the manifest into a Map, so
+// duplicates collapse and a manifest listing the same file three times compares equal to a correct
+// one. That happened during a conflict resolution here and passed the suite, which is the only
+// reason this assertion exists.
+const paths = manifest
+  .split('\n')
+  .filter((line) => line.trim())
+  .map((line) => line.split(' ').slice(-1)[0]);
+const seen = new Set();
+const duplicates = paths.filter((p) => (seen.has(p) ? true : (seen.add(p), false)));
+assert.deepEqual(duplicates, [], `manifest lists the same path more than once: ${[...new Set(duplicates)].join(', ')}`);
+assert.equal(paths.length, seen.size, 'manifest line count disagrees with its distinct path count');
+console.log(`PASS no path is listed twice (${paths.length} distinct entries)`);
+
 console.log('ALL ADMISSION MANIFEST TESTS PASSED');

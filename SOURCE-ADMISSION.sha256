@@ -96,8 +96,8 @@ c8b6d3db59d497ffa61860c8df9744ef9625fe907b33fffb04fd66d2aad2f26b  ./mac/README.m
 aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements/compare_parsers.py
 290feb42a868d0bb7dc9cd6232534dbfb63f5876947d107ff0c54322cab23536  ./measurements/summarise_census.py
 f2276758a5e5ca0b24caf452027fedb1d3f517752760b1019cd359e09a3b987a  ./run.sh
-c8e3bbdeaf6f3cbf15546174d058c84f7b2092c20491de091681eef9c21173d6  ./tests/tests-admission-manifest.cjs
-49010fce47ff9d7d382fca72c366f953a6185430072a21d045f1a415b39d3873  ./tests/tests-catalogue-exclusions.cjs
+0dafea934d1a2ddd8be28e515e352cb5bff72bb6b43c67381163d31336d2f33b  ./tests/tests-admission-manifest.cjs
+e9d4ee049531f561f9e26fc8aa944f58c18205e3125501e0e3fd956b40f69f9e  ./tests/tests-catalogue-exclusions.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
 08c5eab4b9fac2bcfe04e59918470cfd492a20a29cb45ce0938ccd13f14dfc01  ./tests/tests-gen-app-from-docs.cjs
 ffc04d36ec5d5bc1c81b9565b5c36bd4ce33580d687cd8f2d16914dbec92baa6  ./tests/tests-hosted-copy.cjs
