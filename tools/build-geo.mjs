@@ -68,8 +68,22 @@ const COUNTRY_TYPES = new Set(['administrative','country','state']);
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// A COUNTRY lookup is the one place the administrative-area preference is not enough.
+// Measured 2026-12-06: Nominatim's first hit for "Georgia" is the US state of the same
+// name — type `administrative`, display_name "Georgia, United States" — so it passes
+// every check the region path uses, and two Georgian stations were plotted in Macon, GA.
+// A country is the place whose own display name's FIRST component is its country: the
+// state's is "Georgia" against a country of "United States", the country's is its own
+// local name (საქართველო). Fail closed — a hit that cannot be confirmed is recorded in
+// `failed` and listed for a person to look at, never guessed at.
+function isOwnCountry(hit) {
+  const name = norm(String(hit && hit.display_name || '').split(',')[0]);
+  const country = norm(hit && hit.address && hit.address.country);
+  return !!name && name === country;
+}
+
 let lastCall = 0;
-async function geocode(q, allowedTypes, featuretype) {
+async function geocode(q, allowedTypes, featuretype, ownCountry) {
   // hard 1.1s spacing, measured from the end of the previous call
   const wait = 1100 - (Date.now() - lastCall);
   if (wait > 0) await sleep(wait);
@@ -83,8 +97,14 @@ async function geocode(q, allowedTypes, featuretype) {
     const arr = await res.json();
     if (!Array.isArray(arr) || !arr.length) return { err: 'no match' };
     // pick the first hit that is the right KIND of thing, not merely the first hit
-    const good = arr.find(r => allowedTypes.has(String(r.type || '').toLowerCase()));
-    if (!good) return { err: `wrong type (${arr[0] && arr[0].type})` };
+    const candidates = arr.filter(r => allowedTypes.has(String(r.type || '').toLowerCase()));
+    const good = ownCountry ? candidates.find(isOwnCountry) : candidates[0];
+    if (!good) {
+      const first = arr[0] || {};
+      return { err: ownCountry && candidates.length
+        ? `not the country itself (${String(first.display_name || first.type).slice(0, 40)})`
+        : `wrong type (${first.type})` };
+    }
     const lat = parseFloat(good.lat), lon = parseFloat(good.lon);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { err: 'bad coords' };
     return { lat: +lat.toFixed(4), lon: +lon.toFixed(4), type: good.type };
@@ -143,7 +163,7 @@ async function main() {
 
   for (const country of todoCountries) {
     if (n >= budget) break;
-    const r = await geocode(countryQuery(country), COUNTRY_TYPES);
+    const r = await geocode(countryQuery(country), COUNTRY_TYPES, null, true);
     n++;
     if (r.lat != null) cache.countries[country] = [r.lat, r.lon];
     else cache.failed[country] = r.err || 'no match';
