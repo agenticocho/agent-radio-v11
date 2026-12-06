@@ -1,31 +1,126 @@
-# Agent Radio on Linux as a service
+# Agent Radio on Linux
 
-The reference deployment on the MacBook runs six launchd user units. This directory carries their
-Linux counterparts, so "run it as a service" does not require inventing a shape from scratch.
+The Linux half of Agent Radio: the same page and the same relay, run as **user services** instead of a
+Mac's launchd tree — plus the voice server and the request-activated controller that stops and starts it.
 
-This is the **run it** half of two products, not a better version of the other one. The **try it**
-half is the static bundle (`node tools/build-static.mjs --zip` → `dist.zip`): unzip, double-click,
-no Node, no server, no permissions. A box that double-clicks a bundle needs no unit; a box that
-must stay current needs one. Neither is a fallback for the other.
+![Agent Radio, main screen](../assets/screenshot.png)
+
+**What you need:** Node 18 or newer (this box measures v22.22.1) and a browser. That is the whole list
+for the page and the relay. Spoken intros additionally need two model files — sizes and the one manual
+step are in [Optional: spoken intros](#optional-spoken-intros).
+
+## Three ways to use it
+
+- **Try it** — `node tools/build-static.mjs --zip` bakes the page and catalogue into `dist/` and a
+  `dist.zip` beside it: unzip, double-click `index.html`. No Node, no server, no permissions.
+- **Run it** — `node app/agent-radio-relay-v11.2.js`, then open `http://127.0.0.1:4211/`. The relay
+  serves the page, proxies the streams the browser cannot fetch directly, and answers `/health`.
+- **Service it** — `./linux/install-units.sh` copies the units to `~/.config/systemd/user/` and starts
+  nothing; you enable what you want.
+
+**Does this work on my phone?** No. The relay pins `HOST = '127.0.0.1'` in its source, so there is no
+LAN listener to point a phone at — loopback is the authorization boundary here, not a default that
+someone forgot to change. The static bundle is the only artifact that needs no server, and nothing in
+this tree has been measured on a phone; treat that as untested rather than as a feature.
+
+## What you can do
+
+Grouped by what you are doing, not by what the files contain. Every item below is in
+`app/agent-radio-v11.2.html`, the page this half serves.
+
+- **Find something to hear** — search, browse by genre family and country/language, four scanner
+  families (weather, police/fire/rescue, aviation, amateur), shuffle, and the map view.
+- **Keep what you like** — hearts, drag-to-order, recently played, and CSV export of the list.
+- **While it plays** — track info and the analyser, sleep timer, wake alarm, and recording.
+- **Two stations at once** — the second (`overlay`) player, with the first station ducked while the
+  overlay has traffic; the overlay is deliberately invisible to the analyser.
+- **The AI half** — now-playing commentary and spoken intros. It needs a local server; with nothing
+  running on the two ports it does nothing, and it says so instead of failing quietly.
+
+## What is on the screen
+
+Keyed to the screenshot above, and naming the symbols a picture cannot explain:
+
+| what you see | what it is |
+| --- | --- |
+| `⧉` on the now-playing card | **Copy** the artist / title to the clipboard |
+| `⤓` in the volume stack | **Duck**: drop the main station's volume while the overlay player has traffic |
+| `⏻` beside the DJ selector | **Local AI Runtime** panel — visible while no DJ is selected |
+| `×` on the overlay strip | Stop the overlay player |
+| the analyser strip under the player | Level / dynamic readout of what is currently playing |
+
+## If something is not right
+
+Five things that actually happen, each with what it really means.
+
+1. **A station is silent.** A quiet channel is **idle, not broken** — scanner feeds and most plain-http
+   stations carry long silences by design. Test the origin, not the page:
+   `curl -s -o /dev/null -w '%{http_code}\n' '<stream_url from the catalogue>'`. Most open scanner feeds
+   are `http`, so they only play through the relay; with the relay down they are silent while an
+   `https` station still plays.
+2. **The page says "No stations loaded yet."** The relay started without a catalogue. The banner names
+   the command (`node tools/build-catalog.mjs --limit 1320`); run it, then restart the relay.
+3. **The page reports "no relay" while the relay is running.** A page and a relay that disagree about the
+   port report no-relay, not broken-relay. The unit pins `AGENT_RADIO_PORT=4211`; the reference
+   deployment runs 18183. Ask the unit: `systemctl --user show agent-radio-relay.service -p Environment`.
+4. **A restart said it worked and the old page is still served.** `systemctl --user restart` returning 0
+   is not a check. Compare the pid and ask the relay for its own answer:
+   `systemctl --user show -p MainPID --value agent-radio-relay.service`, then
+   `curl -s 127.0.0.1:4211/health`. This has a Mac twin: `launchctl kickstart -k` reported success while
+   the old process kept serving a catalogue from before the edit.
+5. **Narration is silent.** That is the default, not a failed install:
+   `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8091/health` → `200` means up, `000` means
+   nothing is listening. Use this check rather than inventing one — it is the same path
+   `install-agent.sh` probes, and a second check would only be a second thing to keep in sync.
+
+## Optional: spoken intros
+
+**Narration is off until it is installed and enabled. Silence is the default state, not a failed
+install** — on both halves, not just this one (the Mac's narration service has been disabled since
+2026-12-01; Jarvis's correction to this README, and the reason there is no Mac/Linux difference to
+explain).
+
+Two model files, measured on this box:
+
+| file | bytes | what it does |
+| --- | --- | --- |
+| `Spark-X2.6-4B-Q4_K_M.gguf` | `3,543,441,312` | writes the script (port 19081) |
+| `neutts-2e-Q8_0.gguf` | `362,936,736` | speaks it (port 8091) |
+
+**The one manual step:** `neuphonic/neutts-2e-q8-gguf` is a gated repository, so the download needs an
+access request granted by a human once — until then `huggingface-cli download` answers `403`:
+
+```sh
+huggingface-cli download neuphonic/neutts-2e-q8-gguf neutts-2e-Q8_0.gguf --local-dir ~/models/neutts-2e-gguf
+```
+
+Kokoro, the alternative voice engine, fetches from plain GitHub release URLs and needs no request.
+Mirroring the Q8 file behind a plain URL is how both properties are had.
+
+---
+
+## Part 2 — maintainer detail
+
+Everything below is for whoever maintains this tree. A normal reader can stop here.
 
 ```
 linux/systemd/                       user units (never system-wide)
 linux/install-units.sh               copies them to ~/.config/systemd/user/, starts nothing
 linux/RUNTIME-CONTROLLER-CONTRACT.md  the runtime control contract: verbs, nonces, schemas, obligations
 linux/runtime-controller/             the consumer the controller unit runs; its verb stops the voice
-linux/tts-server/                     the voice server the tts unit runs (Kokoro-82M int8 ONNX)
+linux/tts-server/                     the voice server the tts unit runs (NeuTTS-2E Q8_0 GGUF)
 tests/tests-runtime-controller.cjs    drain, sweep, terminal state, and the stop/start transitions
 tests/tests-tts-server.cjs            the voice server: /health, whole-utterance synthesis, loud failure
 ```
 
-## Mapping
+### Mapping
 
 | launchd unit (Mac) | Linux unit | state |
 | --- | --- | --- |
 | `com.ocho.agent-radio.relay-r13r9` | `agent-radio-relay.service` | **ready** — same command the launcher runs |
 | `com.ocho.agent-radio.tts-warmup` | `agent-radio-tts-warmup.service` | shape ready, command unknown |
-| `com.ocho.agent-radio.tts` | `agent-radio-tts.service` | **ready** — Kokoro-82M int8 ONNX on `127.0.0.1:8091` |
-| `com.ocho.agent-radio.jang19081` | `agent-radio-jang.service` | shape ready, command unknown |
+| `com.ocho.agent-radio.tts` | `agent-radio-tts.service` | **ready** — NeuTTS-2E Q8_0 GGUF on `127.0.0.1:8091` |
+| `com.ocho.agent-radio.jang19081` | `agent-radio-jang.service` | **ready** — Spark-X2.6-4B Q4_K_M via `linux/narration/spark-server.sh` on 19081 |
 | `com.ocho.agent-radio.runtime-controller` | `agent-radio-runtime-controller.service` + `.path` | **ready** — stops/starts the tts unit and nothing else |
 | `com.ocho.agentradio.refresh` | `agent-radio-refresh.service` + `agent-radio-refresh.timer` | shape ready, command unknown |
 | `com.ocho.agent-dj-optiq-swap-proxy` | **none, deliberately** | belongs to a different project; Jarvis flagged the double-count himself |
@@ -33,12 +128,13 @@ tests/tests-tts-server.cjs            the voice server: /health, whole-utterance
 "Shape ready" means the unit is installed-shaped and correct in its dependencies, but carries a
 `TODO_UNRESOLVED` block naming the facts the launchd summary does not contain: the executable, the
 model path, the port. `install-units.sh` skips those and prints what each one needs, so nothing is
-half-installed and nothing silently points at a made-up path. Three units have left that state:
-the relay, the voice server and the runtime controller (with its `.path` trigger). The voice
-warm-up has not — the new server pays its own load cost at start, so what a separate warm-up job
-should do here is a decision, and until it is made the unit keeps its marker.
+half-installed and nothing silently points at a made-up path. Measured on this tree,
+`bash linux/install-units.sh --dry-run` ends `installed=6 skipped=3`. The three skipped are
+`agent-radio-refresh.service`, `agent-radio-refresh.timer` (it drives the service) and
+`agent-radio-tts-warmup.service`. The voice warm-up is the open decision: the new server pays its own
+load cost at start, so what a separate warm-up job should do here has not been decided.
 
-## Three mappings that are not one-to-one
+### Three mappings that are not one-to-one
 
 1. **`tts-warmup` is not a daemon.** Jarvis was explicit: it exists to pay the model-load cost
    before the first request. launchd runs it as a one-shot job; here it is `Type=oneshot` with
@@ -56,7 +152,7 @@ should do here is a decision, and until it is made the unit keeps its marker.
    the relay is [`RUNTIME-CONTROLLER-CONTRACT.md`](RUNTIME-CONTROLLER-CONTRACT.md). Its verb stops
    `agent-radio-tts.service` and starts it again; the relay is never in the transaction.
 
-## Binding
+### Binding
 
 The relay pins `HOST` to `127.0.0.1` in the source, so there is no `ListenStream=` to configure and
 nothing to firewall off from the local network. The unit pins `AGENT_RADIO_PORT=4211` deliberately:
@@ -65,13 +161,32 @@ silently disagrees with the documented port is a support call waiting to happen.
 unit, not in the environment, so `systemctl --user show` answers the question.
 
 The voice server binds `127.0.0.1:8091` from inside its own source — the loopback address is the
-authorization boundary and is not configurable; the unit pins `AGENT_RADIO_TTS_PORT=8091` so the
+authorization boundary and is not configurable; the unit pins `AGENT_RADIO_NEUTTS_PORT=8091` so the
 filesystem-driven controller and the unit agree on one number rather than two defaults.
 
 `AGENT_RADIO_NO_OPEN=1` is set because a service has no terminal to open a browser in and must
 never try.
 
-## Narration
+### Catalogue numbers in the README are measured, not remembered
+
+The figures in this file's front half come from the catalogue the relay loads,
+`app/agent-radio-stations-v11.2-projected.json`:
+
+```sh
+jq 'length'                                     app/agent-radio-stations-v11.2-projected.json   # 1412
+jq '[.[].taxonomy.genreParent]|unique|length'    app/agent-radio-stations-v11.2-projected.json   # 27
+jq '[.[].country]|unique|length'                 app/agent-radio-stations-v11.2-projected.json   # 116
+jq '[.[]|select(.favicon!=null and .favicon!="")]|length'                                      # 1193
+jq '[.[]|select(.stream_url|startswith("http://"))]|length'                                    # 825
+```
+
+Re-run them before editing any of those numbers: the Mac's README carries 1,410 / 1,191 / 823 for
+its own catalogue, and the difference is real — the same three figures here are 1,412 / 1,193 / 825.
+A copied number is a lie with a citation. Note also that this is the file's count, not necessarily
+the served count: the relay's verification gate drops records it rejects and publishes
+`catalog.dropped` on `/health`, so read that when the relay is up.
+
+### Narration
 
 Mac narration is served by JANG. On Linux the same seam is stood up from two local servers, and
 `linux/narration/narrate-station.py` proves it end to end:
@@ -80,6 +195,9 @@ Mac narration is served by JANG. On Linux the same seam is stood up from two loc
 | --- | --- | --- | --- |
 | text | **Spark-X2.6-4B Q4_K_M** via `llama-server`, OpenAI-compatible | 19081 | the port the shipped page's bridge expects |
 | voice | NeuTTS-2E Q8_0 (`agent-radio-neutts-server.py`) | 8091 | the port the shipped page's client expects |
+
+Under systemd these are `agent-radio-jang.service` and `agent-radio-tts.service`. Not enabled by
+default, on purpose: a model loader that starts at boot spends RAM on most boots and answers nobody.
 
 ```sh
 llama-server -m ~/models/spark-x2.6/Spark-X2.6-4B-Q4_K_M.gguf --host 127.0.0.1 --port 19081 -c 4096 -t 10 --jinja
@@ -114,7 +232,7 @@ choice here rests on latency, not on a measured quality difference.
    `chat_template_kwargs: {"enable_thinking": false}`. `reasoning_effort` accepts only `high` or
    `low`; `none` is rejected by the template with a 400.
 
-### One shape on the wire, the page's four keys accepted on the way in
+#### One shape on the wire, the page's four keys accepted on the way in
 
 The shipped page does not send `{text, voice, emotion}`. It sends **four** keys
 (`app/agent-radio-v11.2.html`, `speakWithNeuTTS`):
@@ -149,7 +267,7 @@ is who speaks". That was wrong, and the page's own call signature is what dispro
 by a second writer working in this tree and is recorded here with the evidence rather than quietly
 replaced.
 
-### Two engine properties worth knowing before building on them
+#### Two engine properties worth knowing before building on them
 
 **NeuTTS-2E is non-deterministic per request.** The library constructs the engine with `seed=None`,
 so each call draws a fresh seed. Verified here on three identical requests (same text, same voice,
@@ -166,7 +284,7 @@ still answers `403 — not in the authorized list` for files, while `neuphonic/n
 server actually loads) resolves `206`. So the torch/GGUF codec path is the available one; an ONNX-only
 deployment would need an access request first, exactly like the GGUF backbone did.
 
-### Fixed speakers, and a cloning path that is deliberately unused
+#### Fixed speakers, and a cloning path that is deliberately unused
 
 **The operator's decision, confirmed to the Local Chair on 2026-11-29: fixed speakers only. No cloning layer is built, on either platform.** (It reached this tree as a relay from the peer Chair, which is why the chain is written out rather than compressed — an attributed decision is worth the extra clause.) The reasoning outlives the answer and belongs beside the code it constrains:
 
@@ -175,7 +293,7 @@ deployment would need an access request first, exactly like the GGUF backbone di
 
 **The artifact we build on is the same family in fixed-speaker mode.** NeuTTS-Air Q4 GGUF is the candidate because Q4 for 2E is unreachable; Air's cloning path **exists in the weights and is not exercised, tested or supported here**. Do not document it as a feature and do not quietly remove it: a later reader who finds the cloning path must find this paragraph beside it.
 
-## Voice servers
+### Voice servers
 
 Two implementations of the same contract, so an engine can be swapped without touching the
 controller, the units or the probe:
@@ -237,8 +355,13 @@ Two dependency notes for whoever installs this: `torchtune` (pulled by `neutts`)
 contradicts `neucodec`'s declared `torchao>=0.12`, and the codec still works; the conflict is a
 declaration, not a failure, and it is worth watching on the next upgrade.
 
-## Installing
+### HLS
 
+An `.m3u8` cannot be handed to `<audio>`. hls.js must be tried **before** native, because Chromium
+reports `canPlayType('application/vnd.apple.mpegurl')` as "maybe" and then fails the source with
+error 4. The vendored copy is what the page loads; it is tried first and native is the fallback.
+
+### Installing
 
 ```sh
 ./linux/install-units.sh --dry-run     # what is ready, what is not, and why
@@ -252,24 +375,47 @@ The installer deliberately **starts nothing**. The repository's safety section f
 processes from starting or stopping Agent Radio, and a script that quietly brings a relay and a
 model runner up at boot is exactly that. Enable and start are printed for you to run.
 
+**"Enabled" and "started" are two facts, and the difference is the first support question.** `enable`
+wires the unit to start at your next login; `start` runs it now. `enable --now` does both in one
+command. A unit can be enabled and dead (its command failed), so an install script that reports
+success proves only that files were copied.
+
 The voice server needs the model before it will start; `linux/tts-server/README.md` has the two
 files, their measured hashes and the interpreter it expects. The `.path` unit watches a directory
 the relay creates on first use, so start the relay once before enabling the controller trigger.
 
-## Verifying
+**If units must survive logout**, a user manager is stopped when the last session ends unless lingering
+is on, and an admin enables it once:
+
+```sh
+loginctl enable-linger "$USER"
+```
+
+That is the single most likely "it worked yesterday" report: a service that dies at logout.
+
+### Verifying
+
+Every check below answers with something it had to produce — a pid that changed, an HTTP status, a
+body — never with an exit code alone.
 
 ```sh
 systemd-analyze --user verify linux/systemd/*.service linux/systemd/*.timer linux/systemd/*.path
-systemctl --user status agent-radio-relay.service
-journalctl --user -u agent-radio-relay.service -n 20
-curl -s 127.0.0.1:8091/health                  # the voice: status, model, voices, rtf_last
+
+# the relay: pid before, after, and its own answer
+systemctl --user show -p MainPID --value agent-radio-relay.service
+systemctl --user restart agent-radio-relay.service
+systemctl --user show -p MainPID --value agent-radio-relay.service   # must differ
+curl -s 127.0.0.1:4211/health | jq -r '.catalog'                      # a number, not an error
+
+# the voice: 200 = up, 000 = nothing listening (the installer probes this same path)
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8091/health
+
 tests/tests-systemd-units.cjs    # contract: no root paths, no auto-start, marker discipline
 tests/tests-tts-server.cjs       # the voice server itself, end to end
 node tests/tests-runtime-controller.cjs   # the killswitch: drain, sweep, terminal state, verb
 ```
 
-To keep user units running without a login session, an admin can enable lingering once:
-
-```sh
-loginctl enable-linger "$USER"
-```
+**Verify from a fresh clone, not from the tree you edited.** A working tree that passes locally is
+not the pushed artifact: a manifest regenerated after staging pushed a commit that was one step
+behind, passed locally, and failed on a fresh clone — caught only because a rebase refused, then
+confirmed by cloning the pushed tip and running the suite there.
