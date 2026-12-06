@@ -41,10 +41,8 @@ Grouped by what you are doing, not by what the files contain. Every item below i
 - **While it plays** — track info and the analyser, sleep timer, wake alarm, and recording.
 - **Two stations at once** — the second (`overlay`) player, with the first station ducked while the
   overlay has traffic; the overlay is deliberately invisible to the analyser.
-- **The AI half** — now-playing commentary and spoken intros, with **four voices** (`emily`, `paul`,
-  `sophie`, `steven`) and **four host personas** — Classic FM announcer, Late-night lo-fi host, Hype
-  MC, Shock Jock — plus **No DJ**, which turns the narration calls off. It needs a local server;
-  with nothing running on the two ports it does nothing, and it says so instead of failing quietly.
+- **The AI half** — now-playing commentary and spoken intros. It needs a local server; with nothing
+  running on the two ports it does nothing, and it says so instead of failing quietly.
 
 ## What is on the screen
 
