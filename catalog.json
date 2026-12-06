@@ -18632,39 +18632,6 @@
   }
  },
  {
-  "id": "cidade-fm-cabo-verde-3cc2298d",
-  "station_uuid": "3cc2298d-5997-4af5-a16e-b08a986f5bf9",
-  "name": "Cidade FM Cabo Verde",
-  "stream_url": "https://hts02.brascast.com:9288/stream",
-  "homepage": "https://www.cidadefm.cv/",
-  "favicon": "https://websitenoar.net/contents/558/cover/xm2c62381a21b3489696f003a4358a42e5_558_1751307969.png",
-  "genre": null,
-  "tags": [],
-  "country": "Cabo Verde",
-  "country_code": "CV",
-  "region": null,
-  "city": null,
-  "language": null,
-  "languages": [],
-  "codec": "AAC",
-  "bitrate_kbps": 128,
-  "stream_type": "icecast",
-  "latitude": 14.911121900092033,
-  "longitude": -23.518986289957503,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T03:56:07Z",
-  "taxonomy": {
-   "genreRaw": null,
-   "tagsRaw": [],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "floor-sweep:other-folded-into-mixed",
-   "mappingConfidence": 0,
-   "mappingCandidates": []
-  }
- },
- {
   "id": "rb-gh-da2b0cdc-57c6-4c84-81bf-33e4e165c0d4",
   "station_uuid": "da2b0cdc-57c6-4c84-81bf-33e4e165c0d4",
   "name": "citi fm",
@@ -37329,55 +37296,6 @@
   }
  },
  {
-  "id": "hang-meas-fm-104-5-405a8b9c",
-  "station_uuid": "405a8b9c-4e9f-442c-b9c8-f65813905da3",
-  "name": "Hang Meas FM 104.5",
-  "stream_url": "http://malisresidences.com:89/broadwave.mp3",
-  "homepage": "http://www.hangmeashd.com/",
-  "favicon": null,
-  "genre": "entertainment",
-  "tags": [
-   "entertainment",
-   "khmer",
-   "phnom penh",
-   "pop"
-  ],
-  "country": "Cambodia",
-  "country_code": "KH",
-  "region": null,
-  "city": null,
-  "language": "khmer",
-  "languages": [
-   "km"
-  ],
-  "codec": "MP3",
-  "bitrate_kbps": null,
-  "stream_type": "icecast",
-  "latitude": 11.5564,
-  "longitude": 104.9282,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T00:40:41Z",
-  "taxonomy": {
-   "genreRaw": "entertainment",
-   "tagsRaw": [
-    "entertainment",
-    "khmer",
-    "phnom penh",
-    "pop"
-   ],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [
-    "entertainment"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "exact-reviewed-alias",
-   "mappingConfidence": 1,
-   "mappingCandidates": [
-    "Mixed / Variety"
-   ]
-  }
- },
- {
   "id": "ar-us-hard-rock-heaven-35",
   "station_uuid": "96336b01-0601-11e8-ae97-52543be04c81",
   "name": "Hard Rock Heaven",
@@ -38914,49 +38832,6 @@
    "mappingCandidates": [
     "World & Regional"
    ]
-  }
- },
- {
-  "id": "hit-radio-9b44a777",
-  "station_uuid": "9b44a777-d168-4600-9073-303053b363e2",
-  "name": "Hit Radio",
-  "stream_url": "https://hr-togo.ice.infomaniak.ch/hr-togo-64.aac",
-  "homepage": null,
-  "favicon": "https://ui-avatars.com/api/?name=Hit+Radio&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true",
-  "genre": "africa",
-  "tags": [
-   "africa",
-   "tg",
-   "togo"
-  ],
-  "country": "Togo",
-  "country_code": "TG",
-  "region": "Togo",
-  "city": null,
-  "language": "french",
-  "languages": [
-   "fr"
-  ],
-  "codec": "AAC+",
-  "bitrate_kbps": 96,
-  "stream_type": "icecast",
-  "latitude": 8.6195,
-  "longitude": 0.8248,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T08:38:09Z",
-  "taxonomy": {
-   "genreRaw": "africa",
-   "tagsRaw": [
-    "africa",
-    "tg",
-    "togo"
-   ],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "floor-sweep:other-folded-into-mixed",
-   "mappingConfidence": 0,
-   "mappingCandidates": []
   }
  },
  {
@@ -43116,53 +42991,6 @@
   }
  },
  {
-  "id": "jojo-fm-8c4771e5",
-  "station_uuid": "8c4771e5-ac71-488a-bf14-0f6232191450",
-  "name": "JoJo FM",
-  "stream_url": "https://live.netradio.pro/listen/jojofm/radio.mp3",
-  "homepage": null,
-  "favicon": null,
-  "genre": "news",
-  "tags": [
-   "news",
-   "sports",
-   "talk"
-  ],
-  "country": "Malawi",
-  "country_code": "MW",
-  "region": "Blantyre",
-  "city": null,
-  "language": "chichewa",
-  "languages": [
-   "ny"
-  ],
-  "codec": "MP3",
-  "bitrate_kbps": 192,
-  "stream_type": "icecast",
-  "latitude": null,
-  "longitude": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-11-30T17:39:48Z",
-  "taxonomy": {
-   "genreRaw": "news",
-   "tagsRaw": [
-    "news",
-    "sports",
-    "talk"
-   ],
-   "genreParent": "News & Talk",
-   "stylesCanonical": [
-    "news"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "single-candidate",
-   "mappingConfidence": 0.95,
-   "mappingCandidates": [
-    "News & Talk"
-   ]
-  }
- },
- {
   "id": "rb-jo-86d361d0-1f51-4f99-a6a7-cc4d5821ad02",
   "station_uuid": "86d361d0-1f51-4f99-a6a7-cc4d5821ad02",
   "name": "Jordan Melody FM",
@@ -44131,49 +43959,6 @@
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "candidate5.1:tags-before-generic",
    "mappingConfidence": 0.85,
-   "mappingCandidates": [
-    "News & Talk"
-   ]
-  }
- },
- {
-  "id": "kcbs-8d95cf64",
-  "station_uuid": "8d95cf64-8fce-4b71-b9e6-8e1e2d2fc00d",
-  "name": "KCBS 조선중앙방송",
-  "stream_url": "https://stream.intchoson.com/kcbs/main_stream.m3u8",
-  "homepage": "http://www.kcna.kp/en",
-  "favicon": "https://bkimg.cdn.bcebos.com/pic/7acb0a46f21fbe096b637856f5311b338744ebf8076d?x-bce-process=image/format,f_auto/watermark,image_d2F0ZXIvYmFpa2UyNzI,g_7,xp_5,yp_5,P_20",
-  "genre": "information",
-  "tags": [
-   "information"
-  ],
-  "country": "The Democratic Peoples Republic Of Korea",
-  "country_code": "KP",
-  "region": "Pyongyang",
-  "city": null,
-  "language": "korean",
-  "languages": [
-   "ko"
-  ],
-  "codec": "UNKNOWN",
-  "bitrate_kbps": null,
-  "stream_type": "hls",
-  "latitude": null,
-  "longitude": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T07:47:45Z",
-  "taxonomy": {
-   "genreRaw": "information",
-   "tagsRaw": [
-    "information"
-   ],
-   "genreParent": "News & Talk",
-   "stylesCanonical": [
-    "information"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "single-candidate",
-   "mappingConfidence": 0.95,
    "mappingCandidates": [
     "News & Talk"
    ]
@@ -47311,72 +47096,6 @@
    "stylesCanonical": [],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "reviewed-unclassified-network-or-brand",
-   "mappingConfidence": 0,
-   "mappingCandidates": []
-  }
- },
- {
-  "id": "lao-national-radio-103-7-6f2c8848",
-  "station_uuid": "6f2c8848-d39e-4e07-8a9c-046c2356c5de",
-  "name": "Lao National Radio 103.7",
-  "stream_url": "https://radio.lnr.org.la/fm103",
-  "homepage": "https://lnr.org.la/",
-  "favicon": "https://lnr.org.la/wp-content/uploads/2021/02/Radio-Logo-lnr01-300x300.png",
-  "genre": null,
-  "tags": [],
-  "country": "The Lao Peoples Democratic Republic",
-  "country_code": "LA",
-  "region": null,
-  "city": null,
-  "language": null,
-  "languages": [],
-  "codec": "MP3",
-  "bitrate_kbps": 96,
-  "stream_type": "icecast",
-  "latitude": null,
-  "longitude": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T04:33:06Z",
-  "taxonomy": {
-   "genreRaw": null,
-   "tagsRaw": [],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "floor-sweep:other-folded-into-mixed",
-   "mappingConfidence": 0,
-   "mappingCandidates": []
-  }
- },
- {
-  "id": "lao-national-radio-94-3-59e8d07e",
-  "station_uuid": "59e8d07e-6314-44da-8728-df85cbea0537",
-  "name": "Lao National Radio 94.3",
-  "stream_url": "https://radio.lnr.org.la/fm94",
-  "homepage": "https://lnr.org.la/",
-  "favicon": "https://lnr.org.la/wp-content/uploads/2021/02/Radio-Logo-lnr01-300x300.png",
-  "genre": null,
-  "tags": [],
-  "country": "The Lao Peoples Democratic Republic",
-  "country_code": "LA",
-  "region": null,
-  "city": null,
-  "language": null,
-  "languages": [],
-  "codec": "MP3",
-  "bitrate_kbps": 128,
-  "stream_type": "icecast",
-  "latitude": null,
-  "longitude": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-01T23:41:17Z",
-  "taxonomy": {
-   "genreRaw": null,
-   "tagsRaw": [],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "floor-sweep:other-folded-into-mixed",
    "mappingConfidence": 0,
    "mappingCandidates": []
   }
@@ -50525,52 +50244,6 @@
    "mappingCandidates": [
     "Pop & Contemporary"
    ]
-  }
- },
- {
-  "id": "love-radio-51dac8a8",
-  "station_uuid": "51dac8a8-db94-4597-a988-fbbeead7dcd4",
-  "name": "Love Radio",
-  "stream_url": "https://c22.radioboss.fm:18077/stream",
-  "homepage": "https://c22.radioboss.fm/",
-  "favicon": "https://ui-avatars.com/api/?name=Love+Radio&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true",
-  "genre": "rest-asia",
-  "tags": [
-   "rest-asia",
-   "tajikistan",
-   "tj"
-  ],
-  "country": "Tajikistan",
-  "country_code": "TJ",
-  "region": "Tajikistan",
-  "city": null,
-  "language": "russian,tajik",
-  "languages": [
-   "ru",
-   "tg"
-  ],
-  "codec": "MP3",
-  "bitrate_kbps": 128,
-  "stream_type": "icecast",
-  "latitude": 38.861,
-  "longitude": 71.2761,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T06:24:12Z",
-  "taxonomy": {
-   "genreRaw": "rest-asia",
-   "tagsRaw": [
-    "rest-asia",
-    "tajikistan",
-    "tj"
-   ],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [
-    "rest-asia"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "floor-sweep:other-folded-into-mixed",
-   "mappingConfidence": 0,
-   "mappingCandidates": []
   }
  },
  {
@@ -63370,55 +63043,6 @@
   }
  },
  {
-  "id": "radio-amor-95-9fm-bfe79bf3",
-  "station_uuid": "bfe79bf3-6752-4d01-af26-bdfd65075e62",
-  "name": "Radio Amor 95.9FM",
-  "stream_url": "https://copaco.desdeparaguay.net/movamor/movamor.stream/playlist.m3u8",
-  "homepage": "https://www.facebook.com/FMAmor959/",
-  "favicon": "https://www.facebook.com/favicon.ico",
-  "genre": "amor",
-  "tags": [
-   "amor",
-   "clasicos",
-   "latino",
-   "música romántica",
-   "nuevos"
-  ],
-  "country": "Paraguay",
-  "country_code": "PY",
-  "region": null,
-  "city": null,
-  "language": "spanish",
-  "languages": [
-   "es"
-  ],
-  "codec": "UNKNOWN",
-  "bitrate_kbps": null,
-  "stream_type": "hls",
-  "latitude": -25.32256266258606,
-  "longitude": -57.56148487329484,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T00:40:41Z",
-  "taxonomy": {
-   "genreRaw": "amor",
-   "tagsRaw": [
-    "amor",
-    "clasicos",
-    "latino",
-    "música romántica",
-    "nuevos"
-   ],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [
-    "amor"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "floor-sweep:other-folded-into-mixed",
-   "mappingConfidence": 0,
-   "mappingCandidates": []
-  }
- },
- {
   "id": "ar-ge-radio-amra-288",
   "station_uuid": "ae185e7b-b269-4cc7-a3a4-93fd46334145",
   "name": "Radio Amra",
@@ -65880,39 +65504,6 @@
   "longitude": null,
   "verification_status": "accepted",
   "checked_at": "2026-12-02T01:38:42Z",
-  "taxonomy": {
-   "genreRaw": null,
-   "tagsRaw": [],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "floor-sweep:other-folded-into-mixed",
-   "mappingConfidence": 0,
-   "mappingCandidates": []
-  }
- },
- {
-  "id": "radio-dziani-e237b7c7",
-  "station_uuid": "e237b7c7-6e8d-4591-9e7e-3e0453ce1371",
-  "name": "Radio Dziani",
-  "stream_url": "https://listen.radioking.com/radio/3331/stream/63166",
-  "homepage": "https://dzianifm.fr/",
-  "favicon": null,
-  "genre": null,
-  "tags": [],
-  "country": "Mayotte",
-  "country_code": "YT",
-  "region": "Pamandzi ",
-  "city": null,
-  "language": null,
-  "languages": [],
-  "codec": "MP3",
-  "bitrate_kbps": 192,
-  "stream_type": "icecast",
-  "latitude": -12.797714206502384,
-  "longitude": 45.2793037891388,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T02:38:28Z",
   "taxonomy": {
    "genreRaw": null,
    "tagsRaw": [],
@@ -91491,49 +91082,6 @@
   }
  },
  {
-  "id": "voice-of-korea-734f76f0",
-  "station_uuid": "734f76f0-00b8-424c-9ec9-38e11f052141",
-  "name": "Voice of Korea 조선의 소리 방송",
-  "stream_url": "https://stream.intchoson.com/vok/main_stream.m3u8",
-  "homepage": "https://www.vok.rep.kp/index.php/home/main/ch",
-  "favicon": "https://vk5pas.org/wp-content/uploads/2021/10/voice-of-korea-logo-aa0874a88c-seeklogo.com_.png",
-  "genre": "information",
-  "tags": [
-   "information"
-  ],
-  "country": "The Democratic Peoples Republic Of Korea",
-  "country_code": "KP",
-  "region": null,
-  "city": null,
-  "language": "korean",
-  "languages": [
-   "ko"
-  ],
-  "codec": "UNKNOWN",
-  "bitrate_kbps": null,
-  "stream_type": "hls",
-  "latitude": null,
-  "longitude": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-02T09:41:35Z",
-  "taxonomy": {
-   "genreRaw": "information",
-   "tagsRaw": [
-    "information"
-   ],
-   "genreParent": "News & Talk",
-   "stylesCanonical": [
-    "information"
-   ],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "single-candidate",
-   "mappingConfidence": 0.95,
-   "mappingCandidates": [
-    "News & Talk"
-   ]
-  }
- },
- {
   "id": "rb-lb-368ef657-f8b5-47ce-b578-337e401cc744",
   "station_uuid": "368ef657-f8b5-47ce-b578-337e401cc744",
   "name": "Voice of Lebanon (Sawtlebnan) Radio",
@@ -94651,41 +94199,6 @@
    ],
    "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
    "mappingRule": "unmapped-review-required",
-   "mappingConfidence": 0,
-   "mappingCandidates": []
-  }
- },
- {
-  "id": "radio-43f5812f",
-  "station_uuid": "43f5812f-3431-4e82-b58f-ddd17d83a9b8",
-  "name": "Биринчи Radio",
-  "stream_url": "https://liveradio.utrk.kg/1radio",
-  "homepage": "http://www.ktrk.kg/birinchi",
-  "favicon": "http://www.ktrk.kg/favicon.ico",
-  "genre": null,
-  "tags": [],
-  "country": "Kyrgyzstan",
-  "country_code": "KG",
-  "region": null,
-  "city": null,
-  "language": "kyrgyz",
-  "languages": [
-   "kyrgyz"
-  ],
-  "codec": "MP3",
-  "bitrate_kbps": null,
-  "stream_type": "icecast",
-  "latitude": null,
-  "longitude": null,
-  "verification_status": "accepted",
-  "checked_at": "2026-12-01T23:39:50Z",
-  "taxonomy": {
-   "genreRaw": null,
-   "tagsRaw": [],
-   "genreParent": "Mixed / Variety",
-   "stylesCanonical": [],
-   "mappingVersion": "agent-radio-taxonomy-v1-candidate.5.1",
-   "mappingRule": "floor-sweep:other-folded-into-mixed",
    "mappingConfidence": 0,
    "mappingCandidates": []
   }
