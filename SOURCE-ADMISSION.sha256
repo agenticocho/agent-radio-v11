@@ -33,7 +33,7 @@ cfc70cc9e9fc63d071919e087670abc760c8fd1bc889b88588026e4d22193bbe  ./app/vendor/h
 9248fb1aa6d9da374e78b2c62722df398cccbc683ff517693a649415ea7dffc2  ./assets/agent-radio.svg
 55ee38275020de2bdc71c323275e2b25526bc767ff161baafbf32c389d2e7bac  ./assets/analysis-quadrants.png
 c6b7bf5f12385ab0c10dfc5fa720020d210118852cbd1e5df755506aadd1d179  ./assets/screenshot.png
-916fb7ce7e4acf634823ef57a0c000a37d03a28c97c6b3be03682cf23fe56a8a  ./catalog.json
+0b4662beea94e76e63c5eab62ec87627f776b83e5241ed03d8a2a7320800cbc6  ./catalog.json
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./docs/.nojekyll
 538f0b343b88eb8e67e6a3ef557cb35c1053c65326ca20326fc3bb91fbc2cd34  ./docs/README.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./docs/agent-radio-analysis-engine-v1.1.js
@@ -58,7 +58,7 @@ c7e8a3a872c945654edec8f94bd49866f05f86286d8ffe56a0931c2e461bfb8f  ./docs/art-ori
 50e44499bd8edf54591a0956bead882e82b041292502392a75983a7ca61cef4a  ./docs/icons/icon-192.png
 a443685112b07213c2feab3ffddaa682edc5b9750a47132059f335a5002d8f67  ./docs/icons/icon-512.png
 831412e1a255144b6a1c7511a0c6434a17bad5d6c5aa0a025f193631a7cf436b  ./docs/icons/icon-maskable-512.png
-763adf71c4de25ac7d63565bd86dd6fce0e52bfd352ae9c204f26e85f1adc812  ./docs/index.html
+2ac07548a8a3c3f59a9f7fd0077f3d72475f2fe86c5768e2522b84d7ba990ae3  ./docs/index.html
 979a6a5c012db7ff2dda32b05b4596e8801d190d826e28436ac9b6cf86f611fb  ./docs/manifest.webmanifest
 c800e322ce2f837fb18c943e9c67931fdfd4a038ff685e7cfa7ad889b56ec858  ./docs/now-playing.json
 ab5597967801b8201b8b818a44016cd75441e61a43c9062ccd00ee00cb8a8b1e  ./docs/streams.json
@@ -114,6 +114,7 @@ ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-
 8837c7f48025265f53a4a8b9ddf02d93baee0d0cc044efc04a550dcd20022c4c  ./tests/tests-somafm-ua.cjs
 56b62dbfc558385680e4b1f3d80a19cf5b6fbe9922d9b0317a0443e217d3d31c  ./tests/tests-static-build.cjs
 3edfb3486339de91e2c5fb82e9bd19fbb52d57d9fa61cae5ff88bfbe909d0e7f  ./tests/tests-station-triage.cjs
+2d4139bde534eb899e76e3b1c5f4a18fa2985da58e3002aa24c127ebb1b89b43  ./tests/tests-stream-key.cjs
 149eb5a72d8dc1bf3905f7270176d8f02b44252a7b7dc51ac05b3d5ba4ab03b5  ./tests/tests-subdivisions.cjs
 965118752d1d31e8845d1f9af91bd9feb59751dc3838f26c55740599bd65e242  ./tests/tests-systemd-units.cjs
 987ae13fd0a7a61afd8d3d7c29a0e8c043c159f3904fa0f6efd065996b8c0595  ./tests/tests-tab-exclusive.cjs
@@ -122,7 +123,7 @@ c96ed52f40784234e2c2f56300545a6d2ff97d498f49c65c627443a47a34ee4a  ./tests/tests-
 2de350621c17a47c68f6026ab343d40d141a54c2a3b640eda935b6bcd91416cb  ./tools/analysis.mjs
 bb53f6a9fc600f015e8bd9b40db2a31bc4ea0db8830002fc20fa0b5c7be7cf1c  ./tools/build-art-exclusive.mjs
 cc7ab1398bf130dbb1fad9970044900197e01e787a57e7ec5dce37d70151b725  ./tools/build-art-stations.mjs
-3fdeba0d0adce205de6926315770f5caa8aa886591a6949aa78bc7b934d5af58  ./tools/build-catalog.mjs
+8987b0a01fba9e84e0340e836c7ec7269e822720d21c1c65c0b11947e5835eb7  ./tools/build-catalog.mjs
 6169847dce11f78d334b58f49876e6faa9859d2143bcbb4ed6d88161b4f6c169  ./tools/build-geo.mjs
 043a30c3e899718fd511f1f836c28d0db6b9382ac8e3b0a73ecffff6b4941eb9  ./tools/build-static.mjs
 f0d4d8241cbff25f4c0773d7c71c799c517a110a50ffc9d9c634e429e9ab71df  ./tools/country-rules.mjs
@@ -131,11 +132,12 @@ b3f43dbba6df037f41ad5c7d9356c7f4d031b81459bc71fb8f85f86d4fd9d88e  ./tools/fetch-
 0d7987a851c9a35d79f1271a1864573330ae843fca662d2c09ef7c6e5c9e8a09  ./tools/fetch-now-playing.mjs
 b62637f749c70970a3f24ab1d9ecd794832fee3ab0cc63f405a70b7695c503eb  ./tools/gen-app-from-docs.mjs
 93853cc4742e933b1dae737935cc2c63a0ab5beac2ab7aff9b4e1cbba9f0b1fb  ./tools/link-out.mjs
-6657927409519712369b1100337e26ea6b087ba26b9652a27a2b2a518f896029  ./tools/merge-catalogue-floor.mjs
+d7e58982febbb73cf66cdba36097850fa4ecefcfe4f83291fe203fd4451cd98b  ./tools/merge-catalogue-floor.mjs
 a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native-card.mjs
 34dc67458b32cf68fa2369635e9670ff291066da4104841368d3985a8cf3262f  ./tools/probe-silence.py
 7a7783fb1539ee70f57d79ebccea22b9e47b7c1db163681e99a0c607e8c76e69  ./tools/probe-streams.mjs
 681166c6521126eebf75c76fa56e73532ed8dae48695e330a5b2470a4fd0cf06  ./tools/static-seams.mjs
 2545fe0f01de583e71380081a05f45562a5e2722b2a75e66b05f033f6c43f272  ./tools/station-source.mjs
+4cfdd501077ad0f5bd0fc246cd1cf7451148af42e88a8a5ac3e1056b2b4aaba8  ./tools/stream-key.mjs
 3acd00649c2fc97c84748b5908fe06905d66a769bfd9a8c7af12dd87fe1687ce  ./tools/zip-writer.mjs
 343052f6f39b722469d595e253eed4facc0d083799b8f881b6af219ebb70d0b8  ./uninstall-agent.sh

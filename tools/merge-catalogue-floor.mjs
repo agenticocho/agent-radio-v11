@@ -18,6 +18,7 @@
 // under two ids when a directory reissues it. Nothing is ever removed by this tool.
 
 import { readFileSync, writeFileSync } from 'node:fs';
+import { streamKey } from './stream-key.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { projectStationTaxonomy } from '../app/agent-radio-taxonomy-v1.js';
@@ -71,7 +72,9 @@ const load = (p) => {
   return Array.isArray(parsed) ? parsed : parsed.stations || [];
 };
 const norm = (v) => String(v || '').trim().toLowerCase();
-const urlKey = (r) => String(r.stream_url || r.streamUrl || '').replace(/\/+$/, '').toLowerCase();
+// The same identity the builder uses, so the merge cannot re-add a station the build would refuse:
+// a raw-string comparison treats a bare cache-buster or an http/https pair as two streams.
+const urlKey = (r) => streamKey(r.stream_url || r.streamUrl);
 const countryKey = (r) => norm(r.country);
 
 const catalogue = load(path.resolve(ROOT, cataloguePath));

@@ -26,6 +26,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonicalCountry, subdivisionCountry, normalizeCountryCode } from './country-rules.mjs';
+import { streamKey } from './stream-key.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -231,6 +232,11 @@ async function fetchStations({ limit: reqLimit = limit, countryCode = country, r
 
 const raw = await fetchStations();
 const seenIds = new Set();
+// One station, one record. The id is derived from the name and the station uuid, so the same stream
+// listed twice with a different name or url passes an id-only check: measured on the shipped
+// catalogue, eleven pairs pointed at the same audio, four differing only by a bare epoch
+// cache-buster and seven only by http vs https. See tools/stream-key.mjs.
+const seenStreams = new Set();
 const records = [];
 const excluded = [];
 for (const s of raw) {
@@ -239,7 +245,10 @@ for (const s of raw) {
   if (why) { excluded.push(`${s.name} — ${why}`); continue; }
   const rec = toRecord(s);
   if (!/^[a-z0-9][a-z0-9-]{2,79}$/i.test(rec.id) || seenIds.has(rec.id)) continue;
+  const key = streamKey(rec.stream_url);
+  if (key && seenStreams.has(key)) continue;
   seenIds.add(rec.id);
+  if (key) seenStreams.add(key);
   records.push(rec);
 }
 
@@ -323,7 +332,10 @@ if (floor > 0 && !country) {
       if (why) { excluded.push(`${s.name} — ${why}`); continue; }
       const rec = toRecord(s);
       if (!/^[a-z0-9][a-z0-9-]{2,79}$/i.test(rec.id) || seenIds.has(rec.id)) continue;
+      const key = streamKey(rec.stream_url);
+      if (key && seenStreams.has(key)) continue;
       seenIds.add(rec.id);
+      if (key) seenStreams.add(key);
       records.push(rec);
       seen += 1;
       added += 1;
