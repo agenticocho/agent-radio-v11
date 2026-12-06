@@ -42,6 +42,10 @@ function createRuntimeControllerBrowserClient(fetcher) {
   const doFetch = fetcher || (typeof fetch !== 'undefined' ? fetch : null);
   if (typeof doFetch !== 'function') throw new TypeError('fetcher must be a function');
 
+  // The last state the broker actually reported. A 409 means "another request is in
+  // flight", so the truthful answer is whatever was true a moment ago - not an error.
+  let lastKnown = { state: 'unknown', detail: '' };
+
   async function requestJson(route, options = {}) {
     const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
     let res;
@@ -50,12 +54,31 @@ function createRuntimeControllerBrowserClient(fetcher) {
     } catch (_) {
       return { state: 'error', detail: 'controller request failed' };
     }
+    // 409 is the broker's `controller_busy` (contract §6): an operation is already in
+    // flight. A status poll landing mid-start, or a second click on Start, is a collision
+    // and not a fault. Reporting it as `error` is what made the app show
+    // "controller request failed with status 409" for an ordinary double-activation.
+    if (res && res.status === 409) {
+      // A 409 during a start means the start is IN PROGRESS, so report the state the caller
+      // asked for rather than the state before it. Saying "stopped" while the runtime is
+      // coming up reads as failure and invites a second click that collides again.
+      const inFlight = options.intent === 'start' ? 'starting'
+                     : options.intent === 'stop'  ? 'stopping'
+                     : lastKnown.state;
+      return {
+        state: inFlight,
+        detail: 'another controller request is already in flight; retrying shortly is safe',
+        busy: true,
+      };
+    }
     if (!res || res.ok !== true) {
       return { state: 'error', detail: 'controller request failed' + (res && res.status ? ' with status ' + res.status : '') };
     }
     let body;
     try { body = await res.json(); } catch (_) { body = null; }
-    return normalizeResponse(body);
+    const normalized = normalizeResponse(body);
+    if (normalized.state !== 'error') lastKnown = normalized;
+    return normalized;
   }
 
   async function mintNonce() {
@@ -78,14 +101,14 @@ function createRuntimeControllerBrowserClient(fetcher) {
       if (arguments.length) throw new TypeError('requestStop() takes no arguments');
       return mintNonce().then(nonce => {
         if (!nonce) return { ok: false, accepted: false, state: 'error', reason: 'authorization_unavailable', detail: 'could not mint a request nonce' };
-        return requestJson('/runtime-controller/request-stop', { headers: { 'X-Agent-Radio-Runtime-Nonce': nonce } });
+        return requestJson('/runtime-controller/request-stop', { intent: 'stop', headers: { 'X-Agent-Radio-Runtime-Nonce': nonce } });
       }).catch(() => ({ ok: false, accepted: false, state: 'error', reason: 'authorization_unavailable', detail: 'could not mint a request nonce' }));
     },
     requestStart: function requestStart() {
       if (arguments.length) throw new TypeError('requestStart() takes no arguments');
       return mintNonce().then(nonce => {
         if (!nonce) return { ok: false, accepted: false, state: 'error', reason: 'authorization_unavailable', detail: 'could not mint a request nonce' };
-        return requestJson('/runtime-controller/request-start', { headers: { 'X-Agent-Radio-Runtime-Nonce': nonce } });
+        return requestJson('/runtime-controller/request-start', { intent: 'start', headers: { 'X-Agent-Radio-Runtime-Nonce': nonce } });
       }).catch(() => ({ ok: false, accepted: false, state: 'error', reason: 'authorization_unavailable', detail: 'could not mint a request nonce' }));
     },
   };

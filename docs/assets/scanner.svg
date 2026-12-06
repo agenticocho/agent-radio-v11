@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Scanner feed">
+  <!-- Authored here, not sourced: a neutral mark for live public-safety feeds whose operator
+       publishes no icon of its own (IP-only Icecast mounts). Deliberately plain - a mast
+       radiating, which is what these feeds are. -->
+  <rect width="64" height="64" rx="14" fill="#12161c"/>
+  <g fill="none" stroke="#4dd6b8" stroke-width="3.2" stroke-linecap="round">
+    <path d="M32 52V30"/>
+    <circle cx="32" cy="26" r="3.6" fill="#4dd6b8" stroke="none"/>
+    <path d="M23 21a12 12 0 0 0 0 10"/>
+    <path d="M18 16a20 20 0 0 0 0 20"/>
+    <path d="M41 21a12 12 0 0 1 0 10"/>
+    <path d="M46 16a20 20 0 0 1 0 20"/>
+    <path d="M24 52h16"/>
+  </g>
+</svg>

@@ -76,9 +76,16 @@ test('the published streams snapshot never calls a link-out host dead or availab
   assert.deepStrictEqual(offenders, [],
     `a link-out station recorded as anything but link-out: ${offenders.join(', ')}`);
 
-  // and the label must actually be present, or the test above passes on an empty set
+  // and the label must actually be present WHEN THERE IS A POLICY, or the test above passes
+  // on an empty set. An empty policy is a decision, not a lost label, so it is asserted the
+  // other way round: no rules means no label may survive in the snapshot either.
+  const { LINK_OUT_HOSTS } = await import(pathToFileURL(path.join(ROOT, 'tools', 'link-out.mjs')).href);
   const labelled = Object.values(snapshot.stations || {}).filter((e) => e.status === 'link-out').length;
-  assert.ok(labelled > 0, 'no link-out stations in the published snapshot: the label was lost in a regeneration');
+  if (LINK_OUT_HOSTS.length > 0) {
+    assert.ok(labelled > 0, 'no link-out stations in the published snapshot: the label was lost in a regeneration');
+  } else {
+    assert.equal(labelled, 0, `link-out policy is empty but ${labelled} station(s) still carry the label`);
+  }
   assert.ok(fs.existsSync(cataloguePath) || true, 'catalogue is not required for this assertion');
 });
 

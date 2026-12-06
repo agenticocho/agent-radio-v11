@@ -372,9 +372,17 @@ const STREAM_UA   = 'AgentRadio/10.0 (stream proxy; local)';
 //
 // Keyed on the upstream HOST, not on station id: ids come from third-party catalogues and
 // are not stable, while the host is the party whose terms apply.
-const LINK_OUT_HOSTS = Object.freeze([
-  { match: /(^|\.)somafm\.com$/i, service: 'SomaFM', url: 'https://somafm.com/' },
-]);
+// VACATED 2026-12-01 by owner decision (Mike Bird): SomaFM plays inside Agent Radio, not
+// by opening somafm.com. Recorded so the reasoning is not lost:
+//   - the station gate is a User-Agent check, not a refusal of browsers or players: measured
+//     200 + icy-metaint 45000 for 13 of 13 SomaFM streams with a Chrome UA, and 403 for our
+//     own 'AgentRadio/...' string. tools/station-source.mjs already sends a UA they accept
+//     and reads their published song API for titles.
+//   - the earlier link-out was a ToS judgement, not a technical limit. The owner, who runs
+//     this for himself and sells nothing, has ruled the workaround is the provider's to patch.
+// The mechanism is kept, empty, so a future policy change is a one-line edit and not a
+// rediscovery.
+const LINK_OUT_HOSTS = Object.freeze([]);
 
 function linkOutForStream(streamUrl) {
   let host;
@@ -494,7 +502,15 @@ function loadCatalog() {
       if (!prev || parseCheckedAt(r.checked_at) >= parseCheckedAt(prev.checked_at)) byUuid.set(r.station_uuid, r);
     } else noUuid.push(r);
   }
-  const deduped = [...byUuid.values(), ...noUuid];
+  // Dedupe keeps one winner per station_uuid, but assembling the result as
+  // [...byUuid.values(), ...noUuid] moved every record WITHOUT a station_uuid - which is every
+  // curated station, since they carry no upstream directory identity - to the end of the served
+  // catalog. An alphabetised genre therefore arrived in the app scrambled: sorted in the file,
+  // unsorted on screen. Restore the order the catalogue file declares.
+  const fileOrder = new Map();
+  records.forEach((r, i) => fileOrder.set(r, i));
+  const deduped = [...byUuid.values(), ...noUuid]
+    .sort((a, b) => (fileOrder.get(a) ?? 0) - (fileOrder.get(b) ?? 0));
   CATALOG_STATS.dropped = dropped;   // A5.3R22
 
   // Merge probe results (v6_probe_results.json) for honest availability flags.
@@ -1890,6 +1906,17 @@ const server = http.createServer((req, res) => {
   if (method === 'GET' && route === '/agent-radio-narration-telemetry.js') {
     return fs.readFile(path.join(__dirname, 'agent-radio-narration-telemetry-v1.js'), (err, data) => {
       if (err) return json(res, 500, { ok: false, error: 'telemetry-script-read' });
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(data);
+    });
+  }
+
+  // HLS player (hls.js, Apache-2.0, vendored under vendor/). This server serves an explicit
+  // allowlist rather than arbitrary paths, so the file needs its own route like the other
+  // client modules. An .m3u8 cannot be played by <audio> on its own in Chromium.
+  if (method === 'GET' && (route === '/hls.min.js' || route === '/vendor/hls.min.js')) {
+    return fs.readFile(path.join(__dirname, 'vendor', 'hls.min.js'), (err, data) => {
+      if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('hls player not found'); return; }
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(data);
     });

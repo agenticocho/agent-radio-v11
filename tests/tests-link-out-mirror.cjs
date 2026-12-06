@@ -30,7 +30,11 @@ function relayRules() {
   while ((m = line.exec(block)) !== null) {
     rules.push({ source: m[1], flags: m[2], service: m[3], url: m[4] });
   }
-  assert.ok(rules.length > 0, 'parsed zero rules out of LINK_OUT_HOSTS — the parser, not the policy, is broken');
+  // Zero rules is a legitimate policy (no provider is link-out-only), so the guard is that
+  // the parser saw every rule the block declares - not that there is at least one.
+  const declared = (block.match(/match\s*:/g) || []).length;
+  assert.equal(rules.length, declared,
+    `parsed ${rules.length} rule(s) but the block declares ${declared} — the parser, not the policy, is broken`);
   return rules;
 }
 
@@ -61,15 +65,27 @@ function relayRules() {
 
   // 3. The behaviour the mirror is actually used for, including the anchor that matters:
   //    `(^|\.)` must NOT match a host that merely contains the name.
-  const hits = [
+  //
+  //    Driven by the policy rather than assuming one. A rule that is deliberately absent must
+  //    be proven absent - that is the whole point of emptying it - and the anchor test only
+  //    means something while a rule exists to carry it.
+  const policyUrls = [
     'https://somafm.com/stream',
     'https://ice5.somafm.com/groovesalad-128-mp3',
     'https://SOMAFM.COM/x',
   ];
-  for (const u of hits) {
-    assert.ok(linkOutForStream(u), `expected a link-out for ${u}`);
+  if (relay.length > 0) {
+    for (const u of policyUrls) {
+      assert.ok(linkOutForStream(u), `expected a link-out for ${u}`);
+    }
+    console.log(`PASS ${policyUrls.length}/${policyUrls.length} link-out urls recognised`);
+  } else {
+    for (const u of policyUrls) {
+      assert.equal(linkOutForStream(u), null,
+        `policy is empty but ${u} still resolves to a link-out — the rule was not fully removed`);
+    }
+    console.log(`PASS policy is empty: ${policyUrls.length}/${policyUrls.length} former link-out urls now resolve to null`);
   }
-  console.log(`PASS ${hits.length}/${hits.length} link-out urls recognised`);
 
   const misses = [
     'https://somafm.com.evil.example/stream',

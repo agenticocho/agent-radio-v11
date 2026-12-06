@@ -51,10 +51,48 @@ const builder = fs.readFileSync(path.join(root, 'tools', 'build-static.mjs'), 'u
   assert.doesNotMatch(audioTag, /crossorigin=/,
     `the shipped page puts crossorigin on <audio> again (${audioTag.trim()}); that makes station origins refuse the request`);
   assert.match(page, /audio\.captureStream\(\)/, 'startEQ() no longer taps audio.captureStream()');
-  const liveMediaElementSource = page.split('\n')
-    .filter((line) => /\.createMediaElementSource\s*\(/.test(line) && !/^\s*(?:\/\/|\*|\/\*)/.test(line));
-  assert.equal(liveMediaElementSource.length, 0,
-    `a live createMediaElementSource() call is back; it silences playback when the AudioContext graph is wrong: ${liveMediaElementSource[0] || ''}`);
+  // createMediaElementSource() is not banned outright -- it is banned where it is UNGUARDED.
+  //
+  // The rule from the porting brief: on a cross-origin element the call does not throw, it succeeds
+  // and the element goes silent, because the graph is tainted. So a try/catch around it never fires.
+  // The page carries an overlay element that is same-origin when the relay is up (`overlaySource()`
+  // returns `/stream/:id`) and cross-origin when it is not (the station's own https URL), and
+  // `ovDuckStart()` refuses the cross-origin case up front with an origin check before the call.
+  //
+  // So the assertion is dominance, not absence: any live call must sit behind an `ovSameOrigin(`
+  // check earlier in the same function. A blanket ban would forbid the only correct pattern and
+  // pass a page that had removed the feature; a blanket allowance would pass the bug.
+  const mediaElementSourceViolations = (source) => {
+    // Offset-based, not line-based: a guard and its call can sit on the same line in a fixture,
+    // and a checker that only looks at previous lines would call that unguarded.
+    const bad = [];
+    const call = /\.createMediaElementSource\s*\(/g;
+    let m;
+    while ((m = call.exec(source)) !== null) {
+      const lineStart = source.lastIndexOf('\n', m.index) + 1;
+      const lineText = source.slice(lineStart, source.indexOf('\n', m.index) === -1 ? undefined : source.indexOf('\n', m.index));
+      if (/^\s*(?:\/\/|\*|\/\*)/.test(lineText)) continue;        // a comment is not a call
+      const before = source.slice(0, m.index);
+      const fnStart = before.lastIndexOf('function ');
+      const region = fnStart === -1 ? before : before.slice(fnStart);
+      if (!/ovSameOrigin\s*\(/.test(region)) {
+        bad.push({ line: source.slice(0, m.index).split('\n').length, text: lineText.trim() });
+      }
+    }
+    return bad;
+  };
+
+  // Against the real page -- the fixture cases below only prove the checker works, not that the
+  // shipped page satisfies it.
+  const unguardedOnThePage = mediaElementSourceViolations(page);
+  assert.deepEqual(unguardedOnThePage, [],
+    `an UNGUARDED createMediaElementSource() call on the page: on a cross-origin element it succeeds and silences the element, so the origin check must refuse it first (line ${(unguardedOnThePage[0] || {}).line}: ${(unguardedOnThePage[0] || {}).text})`);
+
+  // ...and the check must be able to fail, or it passes vacuously.
+  assert.equal(mediaElementSourceViolations('function f(){ n = audioCtx.createMediaElementSource(audio2); }').length, 1,
+    'an unguarded call must be caught');
+  assert.equal(mediaElementSourceViolations('function f(){ if(!ovSameOrigin(u)) return; n = audioCtx.createMediaElementSource(audio2); }').length, 0,
+    'a guarded call must be accepted');
 
   // ...and the negative, because the seam table alone cannot prove it. A seam only asserts that
   // its `from` string is still present: `media-src 'self' blob:;` includes the semicolon, so
