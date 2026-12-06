@@ -125,6 +125,40 @@ function isUsable(s) {
   return true;
 }
 
+// ── The catalogue's exclusion rule ──────────────────────────────────────────────────────────
+// Mike's instruction, relayed 2026-12-06: Israel and all Israeli stations do not go in the
+// catalogue. It lives here rather than in a hand edit because a hand edit expires: the next
+// build restores every record a human deleted. The rule is the only durable form of the removal.
+//
+// The blind spot it has to cover, measured on the served catalogue: all four records that ever
+// carried the exclusion were tagged `country: Israel` and TWO had no country code at all, so a
+// filter reading only `countrycode` would have missed half of them. Hence three signals —
+// country code, country name, and city/region place names for records whose country is missing.
+//
+// It fails CLOSED on ambiguity: a record is excluded only on a positive match. A name that merely
+// looks foreign stays, because dropping a station on a guess is worse than keeping one too many.
+const EXCLUDED_COUNTRY_CODES = new Set(['IL']);
+const EXCLUDED_COUNTRY_NAMES = [/^israel$/i, /^state of israel$/i, /^ישראל$/];
+// Place names that are unambiguous in a city/region field. Matched on city and state only —
+// never on the station's own name, which can legitimately contain any word.
+const EXCLUDED_PLACES = [
+  /^tel[- ]?aviv/i, /^jerusalem$/i, /^haifa$/i, /^beersheba$/i, /^be'er sheva$/i,
+  /^eilat$/i, /^netanya$/i, /^ashdod$/i, /^herzliya/i, /^ra'anana$/i, /^petah tikva$/i,
+  /^holon$/i, /^rishon le/i, /^rehovot$/i, /^kfar saba$/i, /^hadera$/i, /^modi'in/i,
+];
+
+function exclusionReason(s) {
+  const code = String(s.countrycode || '').trim().toUpperCase();
+  if (EXCLUDED_COUNTRY_CODES.has(code)) return `country code ${code}`;
+  const name = String(s.country || '').trim();
+  if (EXCLUDED_COUNTRY_NAMES.some((re) => re.test(name))) return `country "${name}"`;
+  const place = [s.state, s.city].map((v) => String(v || '').trim()).filter(Boolean);
+  for (const p of place) {
+    if (EXCLUDED_PLACES.some((re) => re.test(p))) return `place "${p}" with country "${name || 'missing'}"`;
+  }
+  return null;
+}
+
 async function fetchStations() {
   const params = new URLSearchParams({
     limit: String(limit),
@@ -156,8 +190,11 @@ async function fetchStations() {
 const raw = await fetchStations();
 const seenIds = new Set();
 const records = [];
+const excluded = [];
 for (const s of raw) {
   if (!isUsable(s)) continue;
+  const why = exclusionReason(s);
+  if (why) { excluded.push(`${s.name} — ${why}`); continue; }
   const rec = toRecord(s);
   if (!/^[a-z0-9][a-z0-9-]{2,79}$/i.test(rec.id) || seenIds.has(rec.id)) continue;
   seenIds.add(rec.id);
@@ -169,6 +206,10 @@ records.sort((a, b) => a.name.localeCompare(b.name));
 writeFileSync(outPath, JSON.stringify(records, null, 2) + '\n');
 const linkOut = records.filter((r) => /(^|\.)somafm\.com$/i.test(new URL(r.stream_url).hostname)).length;
 console.log(`wrote ${path.relative(ROOT, outPath)}: ${records.length} stations (${linkOut} link-out-only)`);
+if (excluded.length) {
+  console.log(`excluded by policy: ${excluded.length}`);
+  for (const line of excluded) console.log(`  ${line}`);
+}
 if (!records.length) {
   console.error('no usable records: check the mirror, the filters, or the limit');
   process.exit(1);
