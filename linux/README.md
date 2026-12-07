@@ -208,12 +208,21 @@ the tracked file. `app/agent-radio-stations-v11.2-projected.json` is a gitignore
 carrying the same bytes, so a fresh clone has no copy at that path:
 
 ```sh
-jq 'length'                                     catalog.json   # 2069
-jq '[.[].taxonomy.genreParent]|unique|length'    catalog.json   # 27
-jq '[.[].country]|unique|length'                 catalog.json   # 225
-jq '[.[]|select(.favicon!=null and .favicon!="")]|length'       # 1618
-jq '[.[]|select(.stream_url|startswith("http://"))]|length'     # 1040
+jq 'length'                                     catalog.json   # 1943
+jq '[.[].taxonomy.genreParent]|unique|length'    catalog.json   # 26
+jq '[.[].country]|unique|length'                 catalog.json   # 222
+jq '[.[]|select(.favicon!=null and .favicon!="")]|length'       # 1943
+jq '[.[]|select(.stream_url|startswith("http://"))]|length'     # 987
 ```
+
+**Measured 2026-12-07 at `ceb76ff`; the 2,069 figures further down are the previous build.**
+The tracked catalogue is now 1,943 records, none of whose `taxonomy.genreParent` is
+`Religious & Spiritual`, and 103 are `Exclusive`. The deployment step is the part that bites:
+`app/agent-radio-stations-v11.2-projected.json` on this box was a 2026-12-06 build carrying 2,069
+records, 55 of them still `Religious & Spiritual` and 97 `Exclusive`, because the tracked
+catalogue and the file the relay actually loads are two different artefacts. Copy the tracked one
+over the projected path after every pull, then read the relay's own `totalRecords=` line at start
+rather than assuming the copy landed.
 
 **Two different numbers, both honest: the catalogue and the served page.** Measured on this box
 they happen to be equal — catalogue 2069 records, the relay answering `"registeredStations":2069`,
