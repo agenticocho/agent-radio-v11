@@ -22,12 +22,24 @@ function analysisVm(state){
   return {key,tempo,consonance:fmt(state.consonance),complexity:fmt(state.complexity),entropy:fmt(state.harmonicEntropy),label:'Agent Radio native analysis'};
 }
 function field(label,value,active=false){return `<div class="ar-hi-field"><span>${label}</span><b class="${active?'active':''}">${value}</b></div>`;}
+// Why is there nothing to show? The old empty state said "Awaiting analysis" for every cause,
+// which is indistinguishable from a broken panel. The three real causes are knowable here.
+function why(){
+  try{
+    const a = root.document && root.document.querySelector('audio');
+    if (!a) return 'no player element';
+    if (a.paused) return 'playback is paused — press play';
+    if (window.agentRadioAnalysisError) return 'analysis error: ' + String(window.agentRadioAnalysisError).slice(0,80);
+    if (!window.__arAnalysisLive) return 'this browser did not hand the page an audio capture, so nothing can be measured';
+    return 'listening — the first measurement takes a few seconds';
+  }catch(e){ return 'state unknown (' + (e && e.message || e) + ')'; }
+}
 function renderNative(){const vm=nativeVm(nativeState);if(!els)return;els.native.innerHTML=vm?
   field('Arc',vm.arc)+field('Fermata candidate',vm.fermata?'YES':'no',vm.fermata)+field('Resolution candidate',vm.resolution?'YES':'no',vm.resolution)+field('Arousal estimate',vm.arousal)+field('Valence estimate',vm.valence)+field('Harmonic tension',vm.tension)+field('Flow zone',vm.flow)+field('Evidence', vm.confidence)+`<div class="ar-hi-note">${vm.label} · visualization only</div>`:
-  '<div class="ar-hi-empty">Awaiting analysis for the current track.</div>';}
+  '<div class="ar-hi-empty">Awaiting analysis — '+why()+'.</div>';}
 function renderAnalysis(){const vm=analysisVm(analysisState);if(!els)return;els.analysis.innerHTML=vm?
   field('Tonal centre',vm.key)+field('Tempo',vm.tempo||'—')+field('Consonance',vm.consonance)+field('Complexity',vm.complexity)+field('Entropy (bits)', vm.entropy)+`<div class="ar-hi-note">${vm.label}</div>`:
-  '<div class="ar-hi-empty">Analysis gathering…</div>';}
+  '<div class="ar-hi-empty">Analysis gathering — '+why()+'.</div>';}
 function setTab(tab){if(!els)return;const analysis=tab==='analysis';els.panel.dataset.tab=tab;els.native.hidden=analysis;els.analysis.hidden=!analysis;els.native.style.display=analysis?'none':'grid';els.analysis.style.display=analysis?'grid':'none';els.tabNative.classList.toggle('on',!analysis);els.tabAnalysis.classList.toggle('on',analysis);els.tabNative.setAttribute('aria-selected',String(!analysis));els.tabAnalysis.setAttribute('aria-selected',String(analysis));}
 function expandAnalysis(){
   if(root.AgentRadioVocabulary&&typeof root.AgentRadioVocabulary.show==='function'){root.AgentRadioVocabulary.show();return;}
@@ -54,7 +66,10 @@ function mount(doc=root.document,target=root){
   target.addEventListener('agent-radio-native-card-reset',()=>{nativeState=null;renderNative();});
   target.addEventListener('agent-radio-analysis',event=>{analysisState=event.detail;renderAnalysis();});
   target.addEventListener('agent-radio-analysis-reset',()=>{analysisState=null;renderAnalysis();});
-  renderNative();renderAnalysis();setTab('native');const demo=new URLSearchParams(root.location&&root.location.search||'').get('nativeCardDemo')==='1';const chip=panel.querySelector('#ar-native-demo-phase');if(chip)chip.style.display=demo?'inline-block':'none';return true;
+  renderNative();renderAnalysis();setTab('native');
+  // While there is no analysis, the empty state names its cause — so it has to keep up with the
+  // player (paused, playing, capture refused). Cheap: it only touches the DOM when still empty.
+  try{ setInterval(()=>{ if(!nativeState) renderNative(); if(!analysisState) renderAnalysis(); }, 2500); }catch(e){}const demo=new URLSearchParams(root.location&&root.location.search||'').get('nativeCardDemo')==='1';const chip=panel.querySelector('#ar-native-demo-phase');if(chip)chip.style.display=demo?'inline-block':'none';return true;
 }
 return {mount,nativeVm,analysisVm,setTab,expandAnalysis};
 });

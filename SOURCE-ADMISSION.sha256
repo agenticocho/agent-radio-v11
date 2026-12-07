@@ -20,7 +20,7 @@ d592f245beb944168f75fc773c31138d73474fba96ab794e4ee344209d56f98e  ./app/agent-ra
 cbf3906fe8094064517203527c10b961d5dea28c0bf241ffd1068081e201913b  ./app/agent-radio-native-card-browser.js
 cb38e476bb36e5789a4e6d36ba7b6f113ea9faddb68d0908ab2b549c10035526  ./app/agent-radio-native-card-demo.js
 1473dc4f77626b62fa66050713022405296c844a83e477f75431dc31f40231d4  ./app/agent-radio-native-card-engine.source.cjs
-e7cb62e1ffe3bea356fa262fbc8d8c3373699a9e03f59416a8271b2c05e34df0  ./app/agent-radio-native-card-ui.js
+382b8154084087fa1727fc5cd018c44b690a89d33e0b3b0dd1c467169bfd9729  ./app/agent-radio-native-card-ui.js
 d3565550334c39d576e725c5331cb2f34a3d2c5b41654e8022d26d6e590ece08  ./app/agent-radio-relay-v11.2.js
 35054d8aa4e462cbdc58f9e2fe33a5813f55fab9745a97a8f0b5041c00849c11  ./app/agent-radio-runtime-controller-browser-v1.js
 f8d38ef367fbd10d862888441a0e79fa50c96548a66bee61e57c74e8faea661c  ./app/agent-radio-story-packet-v1.js
@@ -33,7 +33,7 @@ cfc70cc9e9fc63d071919e087670abc760c8fd1bc889b88588026e4d22193bbe  ./app/vendor/h
 9248fb1aa6d9da374e78b2c62722df398cccbc683ff517693a649415ea7dffc2  ./assets/agent-radio.svg
 55ee38275020de2bdc71c323275e2b25526bc767ff161baafbf32c389d2e7bac  ./assets/analysis-quadrants.png
 c6b7bf5f12385ab0c10dfc5fa720020d210118852cbd1e5df755506aadd1d179  ./assets/screenshot.png
-8a6a49d74f8d43707183cc72bbadec86cc9185fc6e7be756cfa47546f1c2ab62  ./catalog.json
+2877d920cc82baea9d146e9fa4f673078697fc186e41432ef2903824436c8776  ./catalog.json
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./docs/.nojekyll
 1062af9629534dce31de1fd868fd1b888de4b0ffcd5ed4d92b928085d87a300d  ./docs/README.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./docs/agent-radio-analysis-engine-v1.1.js
@@ -54,11 +54,12 @@ cf7384914af4a7cd60c9c58a1b67c068fb45d6a591c671d9ca8f30dfc5b009ea  ./docs/agent-r
 f8d38ef367fbd10d862888441a0e79fa50c96548a66bee61e57c74e8faea661c  ./docs/agent-radio-story-packet-v1.js
 c7e8a3a872c945654edec8f94bd49866f05f86286d8ffe56a0931c2e461bfb8f  ./docs/art-origins.json
 67a0445977dcf8cc5ab010fd11eb3281a232e7e28cb478dbd540f94f9f2013db  ./docs/assets/scanner.svg
+5a03632b5b7f9b14ec9097feb71c33a62cc918fac2b53ac556120990c74654d6  ./docs/assets/station.svg
 1ac47c585eb5dab5a287331b67bd2ff402c146489677e8c2d0006380ca2b8689  ./docs/geo.json
 50e44499bd8edf54591a0956bead882e82b041292502392a75983a7ca61cef4a  ./docs/icons/icon-192.png
 a443685112b07213c2feab3ffddaa682edc5b9750a47132059f335a5002d8f67  ./docs/icons/icon-512.png
 831412e1a255144b6a1c7511a0c6434a17bad5d6c5aa0a025f193631a7cf436b  ./docs/icons/icon-maskable-512.png
-56bdcb3454700c101b6effdf072a00e07f69b074062bfd24efc48b069f60be15  ./docs/index.html
+fe0d7c124e2ccfeb3b69c16222d0eef682a03de2aad097d0bd062c1d14daed57  ./docs/index.html
 979a6a5c012db7ff2dda32b05b4596e8801d190d826e28436ac9b6cf86f611fb  ./docs/manifest.webmanifest
 fae6fa7b58376438071bbea18c54e68c76f4795f81f0cade381245a9270d1a47  ./docs/now-playing.json
 73ddd1485f22040ff68674fb8cc629ceb495136f9d7937022f3289e1cc413575  ./docs/streams.json

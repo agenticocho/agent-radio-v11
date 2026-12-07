@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Radio station">
+  <rect width="64" height="64" rx="12" fill="#12161c"/>
+  <!-- A broadcast source: one emitter, two waves. Deliberately plain so it is never mistaken for
+       an operator's own mark. Same field and stroke colour as scanner.svg, different glyph. -->
+  <circle cx="32" cy="32" r="4.2" fill="#4dd6b8"/>
+  <path d="M22.8 22.8a13 13 0 0 0 0 18.4" fill="none" stroke="#4dd6b8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M41.2 22.8a13 13 0 0 1 0 18.4" fill="none" stroke="#4dd6b8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M17 17a21.2 21.2 0 0 0 0 30" fill="none" stroke="#2f7f70" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M47 17a21.2 21.2 0 0 1 0 30" fill="none" stroke="#2f7f70" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
