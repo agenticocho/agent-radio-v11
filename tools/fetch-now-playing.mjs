@@ -299,9 +299,14 @@ async function main() {
     analysed,
     carriedForward: carried,
     rotation: ANALYSE_ROTATE || null,
+    // The note must describe the file it is written into. The rotation path analyses a slice of
+    // stations every run without setting ANALYSE, so keying this on ANALYSE alone made the file
+    // claim "No analysis in this build" while carrying 282 measured analyses.
     analysisNote: ANALYSE
       ? `Computed server-side from ${ANALYSE_SECONDS}s of audio at generated-time. A snapshot, not a live read.`
-      : 'No analysis in this build.',
+      : (analysed > 0
+          ? `${analysed} station(s) analysed server-side from ${ANALYSE_SECONDS}s of audio during this rotation. A snapshot, not a live read.`
+          : 'No analysis in this build.'),
     track: out,
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
