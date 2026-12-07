@@ -29,6 +29,11 @@ function why(){
     const a = root.document && root.document.querySelector('audio');
     if (!a) return 'no player element';
     if (a.paused) return 'playback is paused — press play';
+    const p = window.AgentRadioAnalysisProvenance;
+    if (p && typeof p.canCommit === 'function' && !p.canCommit()) {
+      const snap = typeof p.snapshot === 'function' ? p.snapshot() : null;
+      return 'analysis is held while narration or an overlay is active (' + ((snap && snap.provenance) || 'held') + ')';
+    }
     if (window.agentRadioAnalysisError) return 'analysis error: ' + String(window.agentRadioAnalysisError).slice(0,80);
     if (!window.__arAnalysisLive) return 'this browser did not hand the page an audio capture, so nothing can be measured';
     return 'listening — the first measurement takes a few seconds';

@@ -2327,7 +2327,7 @@ function resetRadioAnalysis(reason='reset'){
   return s;
 }
 function analyzeRadioFrame(now){
-  if(!window.AgentRadioAnalysis||!analyser||!audioCtx)return;
+  if(!window.AgentRadioAnalysis||!analyser||!audioCtx||!analysisFreq||!analysisTime)return;
   if(audio.paused){
     if(!analysisWasPaused){analysisWasPaused=true;resetRadioAnalysis('paused')}
     return;
@@ -3057,6 +3057,15 @@ function startEQ(){
     usingReal = true;
 
     function draw(){
+      // THE ANALYSIS FRAME. analyzeRadioFrame() reads the 8192-point analyser and publishes the
+      // state every panel renders. It was defined and never called: when this draw loop was
+      // rewritten to use captureStream(), the call to it went with the old loop. The result was
+      // an analyser running with nothing reading it — every view stuck on "gathering", the deck
+      // footer on "no station", and no error anywhere to show for it.
+      if(window.__arAnalysisLive){
+        try{ analyzeRadioFrame(performance.now()); }
+        catch(e){ window.agentRadioAnalysisError=String(e&&e.message||e); }
+      }
       analyser.getByteFrequencyData(bins);
       // spread the low-mid bins across the bars: a linear map wastes the top half on
       // near-silent treble for speech-and-music streams
