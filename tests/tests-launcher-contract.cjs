@@ -16,11 +16,42 @@ assert.match(run, /command -v node/);
 assert.match(run, /-lt 18/);                                   // refuses an old Node explicitly
 assert.match(run, /tools\/build-catalog\.mjs/);
 assert.match(run, /app\/agent-radio-relay-v11\.2\.js/);
-assert.match(run, /exec node app\/agent-radio-relay-v11\.2\.js/);
+// THE RELAY IS A CHILD, NOT AN EXEC. `exec` replaces the shell, which would drop the traps that stop
+// the engines — so the launcher runs it in the background and waits. Asserted both ways round,
+// because "start the relay" is satisfied by the exec form too and that form cannot clean up.
+assert.match(run, /node app\/agent-radio-relay-v11\.2\.js &/);
+assert.match(run, /wait "\$RELAY_PID"/);
+assert.doesNotMatch(run, /^\s*exec node app\/agent-radio-relay/m, 'exec would orphan the engines on Ctrl-C');
 assert.match(run, /--install-desktop/);
 assert.match(run, /update-desktop-database/);
 // It must not start a browser or relay of its own before the runtime check passes.
-assert.ok(run.indexOf('command -v node') < run.indexOf('exec node app/'), 'runtime check precedes start');
+assert.ok(run.indexOf('command -v node') < run.indexOf('node app/agent-radio-relay-v11.2.js &'), 'runtime check precedes start');
+
+// ── The engines: started by the app, stopped by the app ─────────────────────────────────────────
+// This is the directive, and it is asserted as a contract rather than as prose:
+//   the three engines exist          voice (page bridge port), narration (page bridge port), relay
+//   they start with the launcher     start_engines, called before the relay starts
+//   they stop when it ends           stop_engines reached from a trap on INT, TERM and EXIT
+//   they can be skipped              --no-engines, because a box without the weights must still play
+assert.match(run, /^start_engine\(\) \{/m, 'run.sh has no engine supervisor');
+assert.match(run, /^stop_engines\(\) \{/m);
+assert.match(run, /trap 'cleanup; exit 130' INT/);
+assert.match(run, /trap 'cleanup; exit 143' TERM/);
+assert.match(run, /trap cleanup EXIT/);
+assert.match(run, /stop_engines\n/, 'cleanup must actually call stop_engines');
+assert.match(run, /--no-engines/);
+assert.match(run, /AGENT_RADIO_TTS_PORT:-8091/, 'the voice port must be the one the page calls');
+assert.match(run, /AGENT_RADIO_JANG_PORT:-19081/, 'the narration port must be the one the page calls');
+assert.match(run, /spark-server\.sh/, 'the narration wrapper is the only thing that knows binary, model and flags');
+assert.match(run, /agent-radio-neutts-server\.py/, 'the voice server is started from this tree, not from a package');
+assert.ok(
+  run.indexOf('start_engines') < run.indexOf('node app/agent-radio-relay-v11.2.js &'),
+  'engines start before the app the user is waiting for',
+);
+// A stop that only sends TERM is not a stop. The supervisor waits, then kills.
+assert.match(run, /kill -TERM/);
+assert.match(run, /kill -KILL/);
+console.log('PASS run.sh starts its engines on launch and stops them on INT, TERM and EXIT');
 console.log('PASS run.sh is strict, checks Node 18+, builds the catalog, then starts the relay');
 
 // Desktop entry: user-scoped, no root, visible in the app menu.

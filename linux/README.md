@@ -448,6 +448,41 @@ buffering audio. Treat it as scaffolding, not as a feature. The two records that
 on this box were BBC streams carrying `.ts` segment paths — one of them a 5 Mbps **video** stream
 sitting in a radio catalogue.
 
+### Starting and stopping: the app owns its engines
+
+`./run.sh` starts the relay **and** the two engines behind narration — the voice server on 8091 (the
+port the page's bridge calls) and the narration model on 19081 — and stops all three again when it
+ends. Ctrl-C, a closed terminal or `--rebuild` failing are the same event to it: the `TERM` trap runs
+the cleanup, the relay is stopped first, then the engines, and a stop that only signals is not a stop
+(TERM, wait ten seconds, then KILL, the same rule the runtime controller applies to the units).
+
+Measured on this box, from one command and one `kill`:
+
+```
+./run.sh   -> 4211 200 · 8091 200 · 19081 200, and eight seconds later the log reads
+              "Voice server ready on 8091 (NeuTTS-2E Q8)." / "Narration model ready on 19081".
+TERM       -> all three ports closed, no children left, pid files cleared
+```
+
+`--no-engines` starts the relay alone, for a box without the weights or when you want the radio and
+nothing else. An engine that cannot start is reported with its log path and **does not stop the app** —
+narration being silent is its documented default, not a failed install. `AGENT_RADIO_TTS_CMD` and
+`AGENT_RADIO_KOKORO_CMD` let a different voice binary be substituted without editing the script.
+
+**A rebuild no longer overwrites the catalogue by default.** `--rebuild` fetches from radio-browser,
+which is a different population from the curated catalogue this repository tracks — measured on this
+tree, a fresh build shares 38% of its streams with it. The build goes to a temporary file, the overlap
+is computed with the same stream key the dedupe uses, and below 50% it stops:
+
+```
+That rebuild would replace the catalogue, not extend it.
+  existing: 1938 streams
+  built:    1088 streams, of which 420 are already in the existing one (38%)
+... run: ./run.sh --rebuild --force
+```
+
+Exit status 1, catalogue byte-identical afterwards. `--force` is how a person says they meant it.
+
 ### Installing
 
 ```sh

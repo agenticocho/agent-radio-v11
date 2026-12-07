@@ -69,7 +69,7 @@ cfc70cc9e9fc63d071919e087670abc760c8fd1bc889b88588026e4d22193bbe  ./docs/vendor/
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
 6abe2f2129ad68a84091d5d64fe09ab01438fb3bdb74837d515245f843c69b50  ./install-agent.sh
-667194e5f6c327d24818b4eeb3a11e1684ceca041005cf15080852d15e12ed00  ./linux/README.md
+9e3c0977de0426a68079cd8e2297214a4fed0dab89611df2d9640e5b8a001a2f  ./linux/README.md
 74d74ce0eee3144779f6bbf761a1cb89eb2b1552f1aec1fb50c119bdd3738f71  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
 1c37ad89b89c5efb213ba5c1d2552581ab7428e2306cbc8b52b1dd782c4efdac  ./linux/install-units.sh
 5d92136b3e3298a0efdbde8267b390b3c3598894e8ba9567ac64a68652792c0f  ./linux/narration/narrate-station.py
@@ -96,7 +96,7 @@ cc74a36faafa20a7335991b6be7ddb96dc3e812346eae1ac60aa3a8eb1dbe0b1  ./linux/tts-se
 0ab76cd5f87d3b5aa93e076c58036915aa59209dcc35c490e276d294a5842e0d  ./measurements/catalogue_metadata_audit.py
 aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements/compare_parsers.py
 290feb42a868d0bb7dc9cd6232534dbfb63f5876947d107ff0c54322cab23536  ./measurements/summarise_census.py
-68dfed53c168e91be0d86e71c0484e39e1e79ea2db3051f84615f114f7b97474  ./run.sh
+9f0570bec8c09731a9d45094c22bcb713d7c402184917e47b079b7cc866a63d9  ./run.sh
 0dafea934d1a2ddd8be28e515e352cb5bff72bb6b43c67381163d31336d2f33b  ./tests/tests-admission-manifest.cjs
 e9d4ee049531f561f9e26fc8aa944f58c18205e3125501e0e3fd956b40f69f9e  ./tests/tests-catalogue-exclusions.cjs
 86cd3cc430df338b9b313773a5bb2533d37f353e13d9d291e75a98db527c0a48  ./tests/tests-country-names.cjs
@@ -106,7 +106,7 @@ d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-
 48d4bee93981cf4fb82faeb0630d39b6ac8a85e3bd8229b1a70e53729e4bf842  ./tests/tests-hls-exclusion.cjs
 ffc04d36ec5d5bc1c81b9565b5c36bd4ce33580d687cd8f2d16914dbec92baa6  ./tests/tests-hosted-copy.cjs
 20965e8190ba96e4260a6b75d12fcfedf0f33a0e04c1dc48110292b64dde63b0  ./tests/tests-install-agent.cjs
-f401cfbc666207d5dc470fd87bed1c5f3e89e7544a44f29afb5c3eb817cb9ebd  ./tests/tests-launcher-contract.cjs
+711d573fbc9e2ea2be3a70a6e17ef5dc99fd27d1363cf36bb1cf67cb488a29d0  ./tests/tests-launcher-contract.cjs
 faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-layout-contract.cjs
 58a81d237e8dc91d50420fd2b431226054a8655b69d296b3a7d6a4e68ec53f2a  ./tests/tests-link-out-mirror.cjs
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
