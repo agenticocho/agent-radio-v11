@@ -464,6 +464,14 @@ Measured on this box, from one command and one `kill`:
 TERM       -> all three ports closed, no children left, pid files cleared
 ```
 
+**If the voice server exits with `cannot import name '_imaging' from 'PIL'`**, the shell that started
+it had another virtualenv on `PYTHONPATH` — an activated Hermes, conda or anaconda shell does exactly
+that. The message names PIL, which sends you to the voice engine; the cause is the shell. `run.sh`
+strips `PYTHONPATH`, `PYTHONHOME` and `PYTHONSTARTUP` for the voice server for this reason, and will
+now tell you the process died and print its first log line instead of only saying it did not answer.
+Measured with the polluted variable still set in the parent shell: the sanitised start answers
+`/health` 200 in about 22 seconds with four voices and seven emotions.
+
 `--no-engines` starts the relay alone, for a box without the weights or when you want the radio and
 nothing else. An engine that cannot start is reported with its log path and **does not stop the app** —
 narration being silent is its documented default, not a failed install. `AGENT_RADIO_TTS_CMD` and

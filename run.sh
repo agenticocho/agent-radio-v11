@@ -291,11 +291,23 @@ start_engines() {
     start_engine tts tts $AGENT_RADIO_KOKORO_CMD
     health_ok "http://127.0.0.1:$TTS_PORT/health" 10 && say "Voice server ready on $TTS_PORT." || say "Voice server is still loading (see $STATE_DIR/logs/tts.log)."
   elif [ -x "$py" ] && [ -f "$HERE/linux/tts-server/agent-radio-neutts-server.py" ]; then
-    start_engine tts tts "$py" "$HERE/linux/tts-server/agent-radio-neutts-server.py" --port "$TTS_PORT"
-    if health_ok "http://127.0.0.1:$TTS_PORT/health" 30; then
+    # SANITISE THE PYTHON ENVIRONMENT. Started from a shell that has another virtualenv on PYTHONPATH —
+    # which is what an activated Hermes/anaconda/conda shell looks like — the voice server inherits
+    # that venv's site-packages and dies on an ABI mismatch: measured here, "cannot import name
+    # '_imaging' from 'PIL'" out of a python3.14 tree being read by this python3.12 process. The log
+    # line names PIL, which sends you looking at the voice engine instead of the shell, so the
+    # launcher does not pass the variable on at all.
+    start_engine tts tts env -u PYTHONPATH -u PYTHONHOME -u PYTHONSTARTUP \
+      "$py" "$HERE/linux/tts-server/agent-radio-neutts-server.py" --port "$TTS_PORT"
+    if health_ok "http://127.0.0.1:$TTS_PORT/health" 45; then
       say "Voice server ready on $TTS_PORT (NeuTTS-2E Q8)."
+    elif ! kill -0 "${ENGINE_PIDS[${#ENGINE_PIDS[@]}-1]}" 2>/dev/null; then
+      # A dead process and a slow one need different words: one is a failure, the other is a wait.
+      say "Voice server exited before it could answer. First line of its log:"
+      say "  $(grep -v '^$' "$STATE_DIR/logs/tts.log" | head -1 | cut -c1-160)"
+      say "The radio plays either way; narration stays off. Full log: $STATE_DIR/logs/tts.log"
     else
-      say "Voice server did not answer on $TTS_PORT — see $STATE_DIR/logs/tts.log. The radio plays either way."
+      say "Voice server is still loading on $TTS_PORT — the radio plays either way. Log: $STATE_DIR/logs/tts.log"
     fi
   else
     say "Voice server not started: no venv at $venv and no AGENT_RADIO_TTS_CMD set. Narration stays off."
