@@ -96,6 +96,20 @@ fi
 CATALOG="$HERE/app/agent-radio-stations-v11.2-projected.json"
 PLAIN="$HERE/app/agent-radio-stations.json"
 
+# The tracked catalogue is the source of truth and the artefact is derived from it, so derive it
+# HERE rather than leaving it to whoever remembers. Four separate investigations into a stale
+# catalogue came down to this one file being a build behind: the relay prefers $CATALOG
+# (CATALOG_FILE, relay:397), so an old copy of it decides what the app serves while catalog.json —
+# the file the admission check signs — says something else.
+#
+# Only when the tracked file exists and is NEWER. A rebuild (--rebuild, or no catalogue at all)
+# still goes to radio-browser below, which is the only case where that is the right answer.
+TRACKED="$HERE/catalog.json"
+if [ -f "$TRACKED" ] && { [ ! -f "$CATALOG" ] || [ "$TRACKED" -nt "$CATALOG" ]; }; then
+  cp "$TRACKED" "$CATALOG"
+  say "Station list refreshed from catalog.json (the tracked catalogue is newer than the copy the relay loads)."
+fi
+
 if [ "$REBUILD" = "1" ] || { [ ! -f "$CATALOG" ] && [ ! -f "$PLAIN" ]; }; then
   say "Fetching the station list (a few seconds)..."
   if ! node tools/build-catalog.mjs --limit "$STATIONS"; then

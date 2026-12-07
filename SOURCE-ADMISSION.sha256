@@ -96,7 +96,7 @@ cc74a36faafa20a7335991b6be7ddb96dc3e812346eae1ac60aa3a8eb1dbe0b1  ./linux/tts-se
 0ab76cd5f87d3b5aa93e076c58036915aa59209dcc35c490e276d294a5842e0d  ./measurements/catalogue_metadata_audit.py
 aa31d6751c61386b7f90aa45fa16d7bc580b02556806d06fa1a90b218a1aed31  ./measurements/compare_parsers.py
 290feb42a868d0bb7dc9cd6232534dbfb63f5876947d107ff0c54322cab23536  ./measurements/summarise_census.py
-f2276758a5e5ca0b24caf452027fedb1d3f517752760b1019cd359e09a3b987a  ./run.sh
+68dfed53c168e91be0d86e71c0484e39e1e79ea2db3051f84615f114f7b97474  ./run.sh
 0dafea934d1a2ddd8be28e515e352cb5bff72bb6b43c67381163d31336d2f33b  ./tests/tests-admission-manifest.cjs
 e9d4ee049531f561f9e26fc8aa944f58c18205e3125501e0e3fd956b40f69f9e  ./tests/tests-catalogue-exclusions.cjs
 86cd3cc430df338b9b313773a5bb2533d37f353e13d9d291e75a98db527c0a48  ./tests/tests-country-names.cjs
@@ -112,6 +112,7 @@ faf770b114870ed6389dce54f01f683dd5433a33fcb0a8f7f326b557390ff61c  ./tests/tests-
 8ada9ba2e1822c2f112e5af4895ae5e0353377e60271df00f4f3a4b43e874561  ./tests/tests-narration-subject.cjs
 f7cf0282e76fb3e39cc5788e2f4f520bdcc1a30f34f815d65070d40c6a05e033  ./tests/tests-runtime-controller-browser.cjs
 ccfb0a510320a5ba4d8098114cb3d3285ee0c47eadd42a0cc488a7136a0b7ab6  ./tests/tests-runtime-controller.cjs
+067596b809705d9b62c83abec1c4708de14c8be4c0117e483055470ac59357e2  ./tests/tests-served-catalogue.cjs
 8837c7f48025265f53a4a8b9ddf02d93baee0d0cc044efc04a550dcd20022c4c  ./tests/tests-somafm-ua.cjs
 56b62dbfc558385680e4b1f3d80a19cf5b6fbe9922d9b0317a0443e217d3d31c  ./tests/tests-static-build.cjs
 3edfb3486339de91e2c5fb82e9bd19fbb52d57d9fa61cae5ff88bfbe909d0e7f  ./tests/tests-station-triage.cjs
