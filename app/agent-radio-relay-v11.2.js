@@ -1378,7 +1378,502 @@ async function resolveAudioUrl(startUrl, depth = 0) {
   return { url: startUrl, contentType: probe.headers['content-type'] || '' };
 }
 
-async function serveStream(req, res, stationId) {
+// ── Time-shift (DVR) for live radio ───────────────────────────────────────────
+//
+// A live stream has no rewind: every byte the relay forwards is gone. This adds a
+// per-station rolling buffer so a listener can ask for audio from N seconds ago.
+//
+// How it works, in one paragraph: when a station is first requested with
+// `?timeshift=1` or `?offset=<negative seconds>`, the relay opens ONE upstream
+// connection for that station (a recorder), appends every received chunk to an
+// in-memory ring, and serves every listener from that ring. A listener's request
+// names a point relative to the live edge (`offset=-300` = "start 300 s behind
+// now"); the relay finds the chunk covering that moment, writes from there, and
+// keeps following the recorder so playback catches up to live by itself.
+//
+// Honest limits, stated up front:
+//   - Time is measured by ARRIVAL at the relay, not by decoding the audio. For a
+//     healthy stream the two track each other; for a stalled stream the window
+//     stands still with it. No codec assumption is made.
+//   - The buffer is per-process, in RAM. Nothing is written to disk, so a relay
+//     restart loses the window (and every listener reconnects to live).
+//   - A range request is a finite slice of the window and ends when the slice is
+//     delivered; a normal timeshift request follows live indefinitely.
+//   - If a listener falls so far behind that its next chunk is evicted, the relay
+//     ends that response rather than handing over silence or corrupt bytes; the
+//     client reconnects and gets the new window.
+const TIMESHIFT_SECONDS       = Math.max(2, Number(process.env.AGENT_RADIO_TIMESHIFT_SECONDS) || 900);
+const TIMESHIFT_MAX_MB        = Math.max(1, Number(process.env.AGENT_RADIO_TIMESHIFT_MAX_MB) || 64);
+const TIMESHIFT_MAX_BYTES     = TIMESHIFT_MAX_MB * 1024 * 1024;
+const TIMESHIFT_MAX_STATIONS  = Math.max(1, Number(process.env.AGENT_RADIO_TIMESHIFT_MAX_STATIONS) || 4);
+const TIMESHIFT_IDLE_SECONDS  = Math.max(2, Number(process.env.AGENT_RADIO_TIMESHIFT_IDLE_SECONDS) || 300);
+
+/** @type {Map<string, TimeshiftBuffer>} */
+const TIMESHIFT_BUFFERS = new Map();
+
+class TimeshiftBuffer {
+  constructor(station) {
+    this.station = station;
+    this.chunks = [];              // {seq, t0 (ms), t1 (ms), data (Buffer)}
+    this.bufferedBytes = 0;
+    this.nextSeq = 1;              // seq of the next chunk to arrive
+    this.contentType = null;
+    this.recording = false;
+    this.ended = false;
+    this.error = null;
+    this.listeners = 0;
+    this.lastUsedAt = Date.now();
+    this.startedAt = null;
+    this.upstreamReq = null;
+    this.starting = null;
+    this.windowSeconds = TIMESHIFT_SECONDS;
+    this.maxBytes = TIMESHIFT_MAX_BYTES;
+    this._waiters = new Set();
+  }
+
+  headSeq() { return this.chunks.length ? this.chunks[0].seq : this.nextSeq; }
+  tailSeq() { return this.nextSeq; }   // first seq not yet appended
+  newestOffsetSeconds(now = Date.now()) {
+    if (!this.chunks.length) return 0;
+    return -(now - this.chunks[this.chunks.length - 1].t0) / 1000;
+  }
+  windowInfo(now = Date.now()) {
+    if (!this.chunks.length) {
+      return { oldestOffsetSeconds: 0, windowSeconds: 0, windowBytes: 0 };
+    }
+    return {
+      oldestOffsetSeconds: -(now - this.chunks[0].t0) / 1000,
+      windowSeconds: (now - this.chunks[0].t0) / 1000,
+      windowBytes: this.bufferedBytes,
+    };
+  }
+
+  push(data) {
+    if (!data || !data.length) return;
+    // A single chunk bigger than the whole budget is trimmed to its tail, so no
+    // one write can violate the byte bound.
+    if (data.length > this.maxBytes) data = data.subarray(data.length - this.maxBytes);
+    const now = Date.now();
+    if (!this.chunks.length) this.startedAt = now;
+    const prev = this.chunks[this.chunks.length - 1];
+    if (prev) prev.t1 = now;
+    this.chunks.push({ seq: this.nextSeq++, t0: now, t1: now, data });
+    this.bufferedBytes += data.length;
+    this._evict(now);
+    this._wake();
+  }
+
+  // Two independent bounds, either of which may evict: age (windowSeconds) and
+  // total bytes (maxBytes). Always keep one chunk so a live listener has a head.
+  _evict(now) {
+    while (this.chunks.length > 1) {
+      const c = this.chunks[0];
+      const ageS = (now - c.t0) / 1000;
+      if (ageS <= this.windowSeconds && this.bufferedBytes <= this.maxBytes) break;
+      this.chunks.shift();
+      this.bufferedBytes -= c.data.length;
+    }
+  }
+
+  // Map "start N seconds before live" onto a chunk sequence number.
+  // Returns {error:'empty'|'exhausted', ...} rather than serving silence.
+  locate(offsetSeconds) {
+    const now = Date.now();
+    const info = this.windowInfo(now);
+    if (!this.chunks.length) return { error: 'empty', ...info };
+    if (offsetSeconds < info.oldestOffsetSeconds - 0.25) {
+      return { error: 'exhausted', ...info };
+    }
+    const target = now + offsetSeconds * 1000;
+    let i = 0;
+    while (i < this.chunks.length && this.chunks[i].t1 < target) i++;
+    const atLiveEdge = i >= this.chunks.length;
+    const seq = atLiveEdge ? this.tailSeq() : this.chunks[i].seq;
+    const actual = atLiveEdge ? 0 : -(now - this.chunks[i].t0) / 1000;
+    return { seq, actualOffsetSeconds: actual, atLiveEdge, ...info };
+  }
+
+  bytesFrom(seq) {
+    const head = this.headSeq();
+    if (seq < head) return 0;
+    let total = 0;
+    for (let i = seq - head; i < this.chunks.length; i++) total += this.chunks[i].data.length;
+    return total;
+  }
+
+  chunkFor(seq) {
+    const idx = seq - this.headSeq();
+    return idx >= 0 && idx < this.chunks.length ? this.chunks[idx] : null;
+  }
+
+  // Wait until `seq` is buffered. Resolves 'data' | 'gap' (evicted or too old) |
+  // 'ended' | 'timeout'. Never resolves with silence.
+  waitForSeq(seq, timeoutMs) {
+    if (seq < this.headSeq()) return Promise.resolve('gap');
+    if (this.chunkFor(seq)) return Promise.resolve('data');
+    if (this.ended) return Promise.resolve('ended');
+    return new Promise(resolve => {
+      const waiter = { seq, resolve, timer: null };
+      waiter.timer = setTimeout(() => { this._waiters.delete(waiter); resolve('timeout'); }, timeoutMs);
+      this._waiters.add(waiter);
+    });
+  }
+
+  _wake() {
+    const head = this.headSeq();
+    for (const w of Array.from(this._waiters)) {
+      let verdict = null;
+      if (w.seq < head) verdict = 'gap';
+      else if (this.chunkFor(w.seq)) verdict = 'data';
+      else if (this.ended) verdict = 'ended';
+      if (verdict) {
+        clearTimeout(w.timer);
+        this._waiters.delete(w);
+        w.resolve(verdict);
+      }
+    }
+  }
+
+  stop(reason) {
+    this.ended = true;
+    if (reason && !this.error) this.error = reason;
+    if (this.upstreamReq) { try { this.upstreamReq.destroy(); } catch {} }
+    this._wake();
+  }
+}
+
+function evictIdleTimeshiftBuffer() {
+  let oldest = null;
+  for (const [id, buf] of TIMESHIFT_BUFFERS) {
+    if (buf.listeners > 0 || buf.starting) continue;
+    if (!oldest || buf.lastUsedAt < oldest.buf.lastUsedAt) oldest = { id, buf };
+  }
+  if (!oldest) return false;
+  oldest.buf.stop('capacity-evict');
+  TIMESHIFT_BUFFERS.delete(oldest.id);
+  return true;
+}
+
+// One upstream connection per station, shared by every listener. The recorder is
+// what makes the window continuous: listeners come and go, the ring keeps filling.
+function startTimeshiftRecorder(buf) {
+  if (buf.starting) return buf.starting;
+  buf.starting = (async () => {
+    await acquireStream();
+    let released = false;
+    const done = () => { if (!released) { released = true; releaseStream(); } };
+    try {
+      // A recorder that ended cannot be continued: the bytes on the far side of the
+      // gap are from a different moment. Reset so the window restarts honestly.
+      if (buf.ended && buf.chunks.length) {
+        buf.chunks = [];
+        buf.bufferedBytes = 0;
+        buf.nextSeq = 1;
+        buf.ended = false;
+        buf.error = null;
+        buf.startedAt = null;
+      }
+      const resolved = await resolveAudioUrl(buf.station.streamUrl);
+      const r = await openUpstream(resolved.url, {});
+      buf.upstreamReq = r.req;
+      if (!(r.res.statusCode === 200 || r.res.statusCode === 206)) {
+        r.res.resume();
+        throw new Error('upstream status ' + r.res.statusCode);
+      }
+      buf.contentType = codecContentType(buf.station, r.res.headers['content-type']);
+      buf.recording = true;
+      r.res.on('data', chunk => buf.push(chunk));
+      r.res.on('end', () => { buf.ended = true; buf.recording = false; buf.error = buf.error || 'upstream-ended'; buf._wake(); done(); });
+      r.res.on('error', e => { buf.ended = true; buf.recording = false; buf.error = e.message; buf._wake(); done(); });
+      r.req.on('error', e => { buf.ended = true; buf.recording = false; buf.error = e.message; buf._wake(); done(); });
+      // Serve only once there is something to serve. A 15 s ceiling keeps a dead
+      // upstream from hanging the request forever.
+      await buf.waitForSeq(buf.headSeq(), 15000);
+      if (!buf.chunks.length) throw new Error(buf.error || 'no audio from upstream');
+    } catch (e) {
+      buf.ended = true;
+      buf.error = e.message;
+      buf.recording = false;
+      buf._wake();
+      done();
+      throw e;
+    }
+  })();
+  // Clear the in-flight marker when startup settles: the reaper and the LRU
+  // evictor both treat a non-null `starting` as "in use", so leaving a resolved
+  // promise here would pin the station's memory forever.
+  buf.starting.then(
+    () => { buf.starting = null; },
+    () => { buf.starting = null; }
+  );
+  buf.starting.catch(() => {});
+  return buf.starting;
+}
+
+function timeshiftJson(res, status, body, extraHeaders) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': res.req && res.req.headers.origin || '*',
+    ...(extraHeaders || {}),
+  });
+  res.end(JSON.stringify(body));
+}
+
+function waitForDrain(res, timeoutMs) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = ok => {
+      if (done) return; done = true;
+      clearTimeout(timer);
+      res.removeListener('drain', onDrain);
+      res.removeListener('close', onClose);
+      resolve(ok);
+    };
+    const onDrain = () => finish(true);
+    const onClose = () => finish(true);
+    const timer = setTimeout(() => { try { res.destroy(); } catch {} finish(false); },
+      timeoutMs || STREAM_IDLE_TIMEOUT_MS);
+    res.on('drain', onDrain);
+    res.on('close', onClose);
+  });
+}
+
+// Deliver from `seq` onward, following the recorder until the client leaves or
+// the recorder ends. A cursor that has fallen out of the window ends the response
+// (the client can re-request at a valid offset) rather than skipping silently.
+async function pumpTimeshift(res, buf, seq) {
+  while (!res.destroyed && !res.writableEnded) {
+    const head = buf.headSeq();
+    if (seq < head) { try { res.end(); } catch {} return; }
+    const chunk = buf.chunkFor(seq);
+    if (chunk) {
+      seq++;
+      if (!res.write(chunk.data)) {
+        const drained = await waitForDrain(res);
+        if (!drained) return;
+      }
+      continue;
+    }
+    const verdict = await buf.waitForSeq(seq, STREAM_IDLE_TIMEOUT_MS);
+    if (verdict === 'data') continue;
+    // gap / ended / timeout: finish deliberately. No padding, no silence.
+    try { res.end(); } catch {}
+    return;
+  }
+}
+
+async function writeRangeSlice(res, buf, seq, skipBytes, count) {
+  let remaining = count;
+  let skip = skipBytes;
+  while (remaining > 0 && !res.destroyed) {
+    const chunk = buf.chunkFor(seq);
+    if (!chunk) break;
+    let data = chunk.data;
+    if (skip > 0) {
+      if (skip >= data.length) { skip -= data.length; seq++; continue; }
+      data = data.subarray(skip);
+      skip = 0;
+    }
+    const take = data.subarray(0, remaining);
+    remaining -= take.length;
+    seq++;
+    if (!res.write(take)) {
+      const drained = await waitForDrain(res);
+      if (!drained) return;
+    }
+  }
+}
+
+function parseByteRange(header) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(header || '').trim());
+  if (!m || (m[1] === '' && m[2] === '')) return null;
+  return {
+    a: m[1] === '' ? null : Number(m[1]),
+    b: m[2] === '' ? null : Number(m[2]),
+  };
+}
+
+async function serveTimeshift(req, res, stationId, station, u) {
+  let offset = 0;
+  if (u.searchParams.has('offset')) {
+    offset = Number(u.searchParams.get('offset'));
+    if (!Number.isFinite(offset) || offset > 0) {
+      return timeshiftJson(res, 400, {
+        ok: false,
+        error: 'offset-must-be-zero-or-negative',
+        detail: 'offset is seconds relative to live; 0 = live edge, -300 = 300 s behind',
+        received: String(u.searchParams.get('offset')),
+      });
+    }
+  }
+
+  let buf = TIMESHIFT_BUFFERS.get(stationId);
+  if (!buf) {
+    if (TIMESHIFT_BUFFERS.size >= TIMESHIFT_MAX_STATIONS && !evictIdleTimeshiftBuffer()) {
+      return timeshiftJson(res, 503, {
+        ok: false,
+        error: 'timeshift-capacity',
+        detail: 'all time-shift slots are in use',
+        maxStations: TIMESHIFT_MAX_STATIONS,
+      });
+    }
+    buf = new TimeshiftBuffer(station);
+    TIMESHIFT_BUFFERS.set(stationId, buf);
+  }
+  buf.lastUsedAt = Date.now();
+
+  if (!buf.recording) {
+    try {
+      await startTimeshiftRecorder(buf);
+    } catch (e) {
+      if (!buf.chunks.length) {
+        TIMESHIFT_BUFFERS.delete(stationId);
+        return timeshiftJson(res, 502, {
+          ok: false, error: 'timeshift-upstream-unreachable', detail: e.message,
+        });
+      }
+    }
+  }
+
+  const located = buf.locate(offset);
+  if (located.error) {
+    const windowSeconds = located.windowSeconds || 0;
+    return timeshiftJson(res, 416, {
+      ok: false,
+      error: 'timeshift-window-exhausted',
+      detail: located.error === 'empty'
+        ? 'the time-shift buffer is empty; start with ?timeshift=1 and let it fill'
+        : 'requested point is older than the retained window; start no earlier than the oldest offset',
+      requestedOffsetSeconds: offset,
+      oldestOffsetSeconds: Number((located.oldestOffsetSeconds || 0).toFixed(3)),
+      windowSeconds: Number(windowSeconds.toFixed(3)),
+      maxWindowSeconds: TIMESHIFT_SECONDS,
+      windowBytes: located.windowBytes || 0,
+    }, {
+      'X-Agent-Radio-Timeshift': '1',
+      'X-Agent-Radio-Window-Seconds': windowSeconds.toFixed(3),
+      'X-Agent-Radio-Window-Bytes': String(located.windowBytes || 0),
+    });
+  }
+
+  const windowBytes = buf.bytesFrom(located.seq);
+  const baseHeaders = {
+    'Content-Type': buf.contentType || codecContentType(station, ''),
+    'Cache-Control': 'no-store, no-cache, must-revalidate',
+    'Access-Control-Allow-Origin': req.headers.origin || '*',
+    'Accept-Ranges': 'bytes',
+    'X-Agent-Radio-Timeshift': '1',
+    'X-Agent-Radio-Requested-Offset-Seconds': String(offset),
+    'X-Agent-Radio-Offset-Seconds': located.actualOffsetSeconds.toFixed(3),
+    'X-Agent-Radio-Window-Seconds': located.windowSeconds.toFixed(3),
+    'X-Agent-Radio-Window-Bytes': String(windowBytes),
+    'X-Agent-Radio-Live-Edge-Bytes': String(buf.bufferedBytes),
+  };
+
+  // Range: a finite slice of the buffered window, relative to the requested
+  // anchor. Unlike a normal timeshift request it ends when the slice is sent.
+  const range = parseByteRange(req.headers.range);
+  if (range) {
+    let start = range.a;
+    let end = range.b;
+    if (start === null) {
+      const suffix = Math.min(end || 0, windowBytes);
+      start = windowBytes - suffix;
+      end = windowBytes - 1;
+    }
+    if (end === null || end > windowBytes - 1) end = windowBytes - 1;
+    if (!Number.isFinite(start) || start < 0 || start >= windowBytes || end < start) {
+      return timeshiftJson(res, 416, {
+        ok: false,
+        error: 'range-not-satisfiable',
+        detail: 'the range lies outside the bytes currently retained for this window',
+        windowBytes,
+        requestedRange: req.headers.range,
+        requestedOffsetSeconds: offset,
+        windowSeconds: Number(located.windowSeconds.toFixed(3)),
+      }, {
+        'X-Agent-Radio-Timeshift': '1',
+        'X-Agent-Radio-Window-Bytes': String(windowBytes),
+      });
+    }
+    const length = end - start + 1;
+    res.writeHead(206, {
+      ...baseHeaders,
+      'Content-Range': `bytes ${start}-${end}/${windowBytes}`,
+      'Content-Length': String(length),
+    });
+    if (res.flushHeaders) res.flushHeaders();
+    await writeRangeSlice(res, buf, located.seq, start, length);
+    try { res.end(); } catch {}
+    return;
+  }
+
+  let closed = false;
+  const onClose = () => {
+    if (closed) return;
+    closed = true;
+    buf.listeners = Math.max(0, buf.listeners - 1);
+    buf.lastUsedAt = Date.now();
+    buf._wake();
+  };
+  buf.listeners++;
+  req.on('close', onClose);
+  res.on('close', onClose);
+
+  res.writeHead(200, baseHeaders);
+  if (res.flushHeaders) res.flushHeaders();
+
+  await pumpTimeshift(res, buf, located.seq);
+  onClose();
+}
+
+function timeshiftStatus(stationId) {
+  const buf = TIMESHIFT_BUFFERS.get(stationId);
+  if (!buf) {
+    return {
+      ok: true, stationId, enabled: false, recording: false, listeners: 0,
+      windowSeconds: 0, windowBytes: 0, maxWindowSeconds: TIMESHIFT_SECONDS,
+      maxBytes: TIMESHIFT_MAX_BYTES,
+    };
+  }
+  const info = buf.windowInfo();
+  return {
+    ok: true,
+    stationId,
+    enabled: true,
+    recording: buf.recording,
+    ended: buf.ended,
+    error: buf.error || null,
+    contentType: buf.contentType,
+    listeners: buf.listeners,
+    chunks: buf.chunks.length,
+    windowSeconds: Number(info.windowSeconds.toFixed(3)),
+    windowBytes: info.windowBytes,
+    oldestOffsetSeconds: Number(info.oldestOffsetSeconds.toFixed(3)),
+    newestOffsetSeconds: Number(buf.newestOffsetSeconds().toFixed(3)),
+    maxWindowSeconds: TIMESHIFT_SECONDS,
+    maxBytes: TIMESHIFT_MAX_BYTES,
+    startedAt: buf.startedAt ? new Date(buf.startedAt).toISOString() : null,
+  };
+}
+
+// Reap stations nobody has touched for TIMESHIFT_IDLE_SECONDS. unref() so a test
+// process (or a SIGINT) is never held open by this timer.
+const TIMESHIFT_REAP_INTERVAL_MS = Math.min(15000, Math.max(1000, Math.floor(TIMESHIFT_IDLE_SECONDS * 1000 / 3)));
+const _timeshiftReaper = setInterval(() => {
+  const now = Date.now();
+  for (const [id, buf] of TIMESHIFT_BUFFERS) {
+    if (buf.listeners === 0 && !buf.starting && now - buf.lastUsedAt > TIMESHIFT_IDLE_SECONDS * 1000) {
+      buf.stop('idle');
+      TIMESHIFT_BUFFERS.delete(id);
+    }
+  }
+}, TIMESHIFT_REAP_INTERVAL_MS);
+if (_timeshiftReaper.unref) _timeshiftReaper.unref();
+
+async function serveStream(req, res, stationId, routeUrl) {
+  const u = routeUrl || new URL(req.url, 'http://x');
   if (!isValidStationId(stationId)) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     return void res.end(JSON.stringify({ ok: false, error: 'invalid-station-id' }));
@@ -1407,6 +1902,11 @@ async function serveStream(req, res, stationId) {
       linkOut: linkOut.url,
       detail: linkOut.service + ' does not permit third-party clients; play it on their own player',
     }));
+  }
+  // Time-shift opt-in: explicit flag or an offset. Plain /stream/:id stays a
+  // zero-retention passthrough, so the existing route keeps its old memory profile.
+  if (u.searchParams.get('timeshift') === '1' || u.searchParams.has('offset')) {
+    return serveTimeshift(req, res, stationId, station, u);
   }
   await acquireStream();
   let upstreamReq = null;
@@ -2018,7 +2518,20 @@ if (method === 'GET' && route === '/agent-radio-story-packet-v1.js') {
   // Audio stream proxy (NEW v5) — registered-station-only pipe.
   if (method === 'GET' && route.startsWith('/stream/')) {
     const stationId = route.slice('/stream/'.length);
-    return serveStream(req, res, stationId);
+    return serveStream(req, res, stationId, u);
+  }
+
+  // Time-shift status: what window this station currently holds, in RAM only.
+  if (method === 'GET' && route.startsWith('/timeshift/')) {
+    const stationId = route.slice('/timeshift/'.length);
+    if (!isValidStationId(stationId)) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'invalid-station-id' }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(timeshiftStatus(stationId)));
+    return;
   }
 
   // Favicon proxy (NEW v7) — registered-station-only, SSRF-guarded, cached.
@@ -2061,6 +2574,13 @@ return serveDjEnrich(req, res, u);
 enrichCacheEntries: enrichCache.size, djDbConnected: !!getDjDb(),
       upstreamInFlight: _active, maxConcurrent: MAX_CONCURRENT,
       streamsInFlight: _streamsActive, maxStreamConcurrent: MAX_STREAM_CONCURRENT,
+      timeshift: {
+        stations: TIMESHIFT_BUFFERS.size,
+        maxStations: TIMESHIFT_MAX_STATIONS,
+        bufferedBytes: Array.from(TIMESHIFT_BUFFERS.values()).reduce((n, b) => n + b.bufferedBytes, 0),
+        maxBytesPerStation: TIMESHIFT_MAX_BYTES,
+        windowSeconds: TIMESHIFT_SECONDS,
+      },
       catalog: CATALOG_STATS, testMode: TEST_MODE, ts: nowIso(),
     }));
     return;
@@ -2160,6 +2680,9 @@ module.exports = {
   looksLikeProgram, clampTtl,
   // stream proxy
   resolveAudioUrl, codecContentType, serveStream,
+  // time-shift (DVR)
+  serveTimeshift, timeshiftStatus, TimeshiftBuffer, TIMESHIFT_BUFFERS,
+  TIMESHIFT_SECONDS, TIMESHIFT_MAX_BYTES, TIMESHIFT_MAX_STATIONS, TIMESHIFT_IDLE_SECONDS,
   // favicon proxy (NEW v7)
   serveFavicon, fetchFaviconUpstream, faviconFallbackSvg, serveFaviconFallback, faviconCache,
   fetchMusicBrainz, extractMbFacts, serveMusicBrainz, mbCache,
