@@ -1,6 +1,6 @@
 # Agent Radio
 
-**2,069 live radio stations in your web browser.** Search them, browse a map of where they
+**1,943 live radio stations in your web browser.** Search them, browse a map of where they
 broadcast from, keep the ones you like, and play two at once if you want.
 
 ![The Agent Radio window. Down the left: Discover, Favorite stations and Station review queue, then a
@@ -41,7 +41,7 @@ it.
 
 ```sh
 ./run.sh --install-desktop     # put "Agent Radio" in your app menu
-./run.sh --stations 300        # a shorter list (default is all 2,069)
+./run.sh --stations 300        # a shorter list (default is all 1,943)
 ./run.sh --rebuild             # rebuild the list even if you already have one
 ./run.sh --help
 ```
@@ -64,7 +64,7 @@ stations.
 The genres are the usual ones — rock, jazz, classical, country, news, and so on — plus a few worth
 knowing about:
 
-- **Exclusive** — 97 stations that play one artist each. Pink Floyd, Motörhead, Sade, George Strait,
+- **Exclusive** — 103 stations that play one artist each. Pink Floyd, Motörhead, Sade, George Strait,
   Depeche Mode. Nothing else on them.
 - **Scanners** — real radio traffic, in four separate groups: **Police, Fire & Rescue** (17),
   **Weather** radio (17), **Aviation** (11 — live tower and ground control from major airports), and
@@ -218,12 +218,12 @@ Almost always that station, not Agent Radio. Stations go offline, move address, 
 outside their own country. Try three or four others before deciding anything is broken.
 
 If the station streams over plain `http`, the hosted page cannot play it at all — that is what the
-**⚡ Relay** button and the terminal way are for, and it is not a small set: **1,040 of the 2,069**
+**⚡ Relay** button and the terminal way are for, and it is not a small set: **987 of the 1,943**
 stream over plain `http`. With the relay running they play like any other station.
 
-**Some stations have no picture.**
-Less common than it was: 1,618 of the 2,069 have artwork. The rest show the letter tile. Nothing to
-fix.
+**Every station has a picture.**
+All 1,943 records carry artwork. The letter tile still exists as the fallback for any record that
+arrives without one, and it is generated rather than fetched.
 
 **The `A+` badge says `offline`, or nobody speaks.**
 The spoken DJ intros are an optional extra and they are off unless someone switched them on. Silence
@@ -675,7 +675,7 @@ instead of silently producing a broken bundle.
 
 **What a static copy gives up:** live track titles (ICY metadata needs a process), relay-side
 retries and playlist resolution, and a station list that refreshes itself. Artwork resolves for
-about 1,618 of 2,069 stations carry artwork in the catalog; the rest show the generated monogram. Opening it over `file://` needs
+all 1,943 stations in the catalog; the monogram is only a fallback for a record with no artwork. Opening it over `file://` needs
 no server.
 
 Verified on a desktop browser: every station tried played, with artwork, straight from `file://`

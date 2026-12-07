@@ -1,7 +1,7 @@
 4a832fb0cfa56b0c4a8695a0416324db5444dfb75cd1418fe8f878e985fe8532  ./.github/workflows/now-playing.yml
 9ae3257ad6f15d239989c9ecff40b897c4643817c46b93519089913528ce8d1d  ./.gitignore
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
-2f29d1e8cd0889b4f86a5ec76a6d3cd91db8ccf3ce0b3e39113096c22f3ee98d  ./README.md
+d14e9c72bff01e292108796f4049d05662b3d58c22cd0b14efa072f03857c5bc  ./README.md
 d8ba6034853781a8f656c0b60060f3620d4c1b7c81ea43fdd433a37b756c5c58  ./SOURCE-ADMISSION.md
 c0c4a01598f428429b67d128763059ed27074af3be4fe6400d22b5e4bcc8a5c2  ./app/agent-radio-analysis-engine-v1.1.js
 d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./app/agent-radio-analysis-musical-vocab-v1.js
@@ -69,7 +69,7 @@ cfc70cc9e9fc63d071919e087670abc760c8fd1bc889b88588026e4d22193bbe  ./docs/vendor/
 75ca2b960d5bf8505eb71756a63150849f0212278516889999a93836b47239eb  ./fixtures/README.md
 80a0f6da9c647837689c78467e6d5b694264b639a938e3bbc4692b97b14b0875  ./fixtures/favicon-backfill-manifest.csv
 6abe2f2129ad68a84091d5d64fe09ab01438fb3bdb74837d515245f843c69b50  ./install-agent.sh
-c73775c5613a16f8f38a4ef2e58e24953c6e80889d61931dcd3890ae7e44fc6d  ./linux/README.md
+667194e5f6c327d24818b4eeb3a11e1684ceca041005cf15080852d15e12ed00  ./linux/README.md
 74d74ce0eee3144779f6bbf761a1cb89eb2b1552f1aec1fb50c119bdd3738f71  ./linux/RUNTIME-CONTROLLER-CONTRACT.md
 1c37ad89b89c5efb213ba5c1d2552581ab7428e2306cbc8b52b1dd782c4efdac  ./linux/install-units.sh
 5d92136b3e3298a0efdbde8267b390b3c3598894e8ba9567ac64a68652792c0f  ./linux/narration/narrate-station.py
