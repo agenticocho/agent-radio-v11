@@ -1773,7 +1773,12 @@ async function serveTimeshift(req, res, stationId, station, u) {
 
   // Range: a finite slice of the buffered window, relative to the requested
   // anchor. Unlike a normal timeshift request it ends when the slice is sent.
-  const range = parseByteRange(req.headers.range);
+  //
+  // ONLY WHEN THE CLIENT ASKED FOR A POINT. A media element sends `Range: bytes=0-` on a perfectly
+  // ordinary live request; honouring that as a window slice answered 206 with ~5 kB and the station
+  // played a third of a second and stopped. A live timeshift=1 request is a passthrough, and the
+  // range it carries is bookkeeping, not a seek.
+  const range = u.searchParams.has('offset') ? parseByteRange(req.headers.range) : null;
   if (range) {
     let start = range.a;
     let end = range.b;

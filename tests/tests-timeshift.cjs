@@ -211,6 +211,15 @@ async function waitForHealth(port, ms) {
     check(/^audio\//.test(String(tsLive.headers['content-type'])), 'timeshift response keeps the audio content type',
       String(tsLive.headers['content-type']));
 
+    // A media element sends `Range: bytes=0-` on an ORDINARY live request. Honouring that as a window
+    // slice answered 206 with about 5 kB, so every station played a third of a second and stopped —
+    // the failure a listener reports as "nothing plays in the app, though some blip". Live stays live.
+    const tsLiveRanged = await httpGet(relayPort, '/stream/testsrc?timeshift=1',
+      { maxBytes: 40960, headers: { Range: 'bytes=0-' } });
+    check(tsLiveRanged.status === 200 && tsLiveRanged.body.length >= 40960,
+      'live timeshift under Range: bytes=0- still streams (not a finite 206 slice)',
+      `status=${tsLiveRanged.status} bytes=${tsLiveRanged.body.length}`);
+
     // Let ~4 s accumulate against a 3 s window: the oldest audio must be dropped.
     await sleep(4000);
 

@@ -6,7 +6,7 @@ const DISPLAY_PARENTS = Object.freeze([
   'Rock & Alternative', 'Metal', 'Pop & Contemporary',
   'Hip-Hop, Soul, Funk & R&B', 'Country', 'Folk & Roots',
   'Reggae & Caribbean', 'Latin', 'World & Regional',
-  'Religious & Spiritual', 'News & Talk', 'Sports', 'Comedy',
+  'News & Talk', 'Sports', 'Comedy',
   'Spoken Word & Culture', 'Decades & Oldies', 'Mixed / Variety',
   'Experimental & Avant-Garde', 'Other / Unclassified'
 ]);
@@ -23,9 +23,9 @@ const EXACT = new Map(Object.entries({
   'noticias':'News & Talk','informations':'News & Talk','haber':'News & Talk',
   'info':'News & Talk','news talk':'News & Talk','news and talk':'News & Talk',
   'news؛talk':'News & Talk','local news':'News & Talk','sports news':'Sports',
-  'sport':'Sports','deporte':'Sports','quran':'Religious & Spiritual',
-  'islamic':'Religious & Spiritual','القرآن':'Religious & Spiritual',
-  'اسلامي':'Religious & Spiritual','cultura':'Spoken Word & Culture',
+  'sport':'Sports','deporte':'Sports',
+  
+  'cultura':'Spoken Word & Culture',
   'culture':'Spoken Word & Culture','cultural':'Spoken Word & Culture',
   'cultural programming':'Spoken Word & Culture','audiobooks':'Spoken Word & Culture',
   'аудиокниги':'Spoken Word & Culture','adult contempary':'Pop & Contemporary',
@@ -84,7 +84,6 @@ const RULES = [
   ['Folk & Roots', /\b(folk|roots|celtic|fado|türkü|turku|folklore)\b/u],
   ['Reggae & Caribbean', /\b(reggae|dancehall|rocksteady|ska|caribbean)\b/u],
   ['Latin', /\b(latin|latino|salsa|bachata|merengue|cumbia|banda|mariachi|reggaeton|vallenato|ranchera|tropical|rumba|cuban)\b/u],
-  ['Religious & Spiritual', /\b(christian|catholic|gospel|religious|religion|spiritual|islamic|quran|mantra|hymn|orthodox|adventista|hindu|sunnah)\b|القرآن|اسلامي/u],
   ['Sports', /\b(sport|sports|soccer|deporte|deportes)\b/u],
   ['Comedy', /\b(comedy|humor)\b/u],
   ['Spoken Word & Culture', /\b(audiobook|literature|culture|cultural|educational|drama|theatre|teatru|old time radio|spoken word|speech)\b|аудиокниги/u],
@@ -183,7 +182,7 @@ return {TAXONOMY_VERSION,DISPLAY_PARENTS,foldTaxonomyValue,mapStationTaxonomy,pr
 
 export const TAXONOMY_VERSION='agent-radio-taxonomy-v1-candidate.5.2';export const DISPLAY_PARENTS=V4.DISPLAY_PARENTS;export const foldTaxonomyValue=V4.foldTaxonomyValue;
 const GENERIC=new Set(['','other','misc','undefined','music','radio','commercial','adult','best music for you']);const IGNORE=new Set(['Other / Unclassified','Mixed / Variety','Decades & Oldies']);
-const STRONG=new Set(['Electronic & Dance','Rock & Alternative','Metal','Country','Folk & Roots','Reggae & Caribbean','Latin','Jazz','Blues','Classical','Hip-Hop, Soul, Funk & R&B','Ambient & Chill','Religious & Spiritual','Experimental & Avant-Garde','Pop & Contemporary']);
+const STRONG=new Set(['Electronic & Dance','Rock & Alternative','Metal','Country','Folk & Roots','Reggae & Caribbean','Latin','Jazz','Blues','Classical','Hip-Hop, Soul, Funk & R&B','Ambient & Chill','Experimental & Avant-Garde','Pop & Contemporary']);
 const WEAK=/^(?:hits?|classic hits?|oldies|evergreens|news|talk|talk radio|public radio|national|regional|variety|music|radio|russian|english|spanish|french|german|italian)$/iu;
 function unique(a){return[...new Set(a.filter(Boolean))];}
 function evidence(tags,strongOnly=false){const out=[];for(const raw of tags||[]){const t=foldTaxonomyValue(raw);if(strongOnly&&WEAK.test(t))continue;const p=V4.mapStationTaxonomy({genre:raw,tags:[]}).genreParent;if(IGNORE.has(p))continue;if(strongOnly&&!STRONG.has(p))continue;if(p==='Pop & Contemporary'&&strongOnly&&!/\bpop\b/u.test(t))continue;if(p==='World & Regional'&&strongOnly&&!/(bollywood|arabic music|african music|indian music|bengali|bangla|bhojpuri|armenian|serbian|croatian|greek music|japanese music|ethnic)/u.test(t))continue;if(!out.includes(p))out.push(p);}return out;}
@@ -207,11 +206,10 @@ const CLASSICAL_OVERRIDES = [
   [/\bclassic reggae\b/u, 'Reggae & Caribbean'],
   [/\bclassic metal\b/u, 'Metal'],
   // Holiday/worship vocal programming is not classical repertoire.
-  [/\bchristmas\b|\bxmas\b|\bcarols?\b/u, 'Religious & Spiritual'],
+
   // Recitation: "إذاعة" alone means "radio station", but it is only consulted
   // for records already labelled Classical, where it reliably marks Quran
   // radio (e.g. إذاعة القرآن الكريم, إذاعة طريق السلف).
-  [/\b(?:quran|koran|coran|recitations?|tilawa|tajweed|tafsir|mushaf)\b|القرآن|قرآن|تلاوة|تفسير|تراتيل|إذاعة/u, 'Religious & Spiritual']
 ];
 
 export function mapStationTaxonomy(station){const base=V4.mapStationTaxonomy(station);const raw=foldTaxonomyValue(station?.genre);

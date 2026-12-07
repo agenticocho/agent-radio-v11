@@ -158,6 +158,41 @@ const EXCLUDED_PLACES = [
   /^holon$/i, /^rishon le/i, /^rehovot$/i, /^kfar saba$/i, /^hadera$/i, /^modi'in/i,
 ];
 
+// ── Religious broadcasting is refused by policy ──────────────────────────────────────────────
+// Policy (owner, December): no religious stations in the catalogue, in any country, in any
+// language. The list below is narrow and explicit on purpose — it names religious identity, not
+// vocabulary that merely looks like it. Arabic script alone is NOT a religious signal (Sana'a Radio,
+// Radio Liberty and Radio Arts Tripoli are not religious), and meditation/relaxation music is not
+// worship (Ambient Sleeping Pill, Yoga Chill, RMC Buddha-Bar). Equally excluded from the patterns,
+// because each collides with an ordinary station name: god (Godsmack), cross (crossover), angel
+// (Los Angeles), grace, faith (Faithless), spirit, temple, mission, saint, light.
+const RELIGIOUS_RULES = [
+  [/\bqur['’]?an\b|\bquraan\b|\bkoran\b|\bqoran\b/i, 'quran'],
+  [/\bislam(ic)?\b|\bmuslim(ah)?\b|\bmoslem\b|\bsunnah\b|\bumma?h\b|\btawhid\b/i, 'islam'],
+  [/\btafsir\b|\bhadith\b|\bnasheed\b|\bnasjid\b|\bmakka?h\b|\bmadinah?\b|\bramadan\b/i, 'islam'],
+  [/\bchrist(ian|ians|ianity)?\b|\bjesus\b|\bmessiah\b|\bgospel\b|\bsermon\b/i, 'christian'],
+  [/\bbible\b|\bscripture\b|\bchurch\b|\bcathedral\b|\bcatholic\b|\borthodox\b|\bevangelical\b/i, 'christian'],
+  [/\bworship\b|\bprayer\b|\bpraising\b|\bhymns?\b|\bcongregation\b|\bdiocese\b|\bparish\b/i, 'christian'],
+  [/\bradio ?maria\b|\bradio ?vaticana\b|\bewtn\b|\bvcatholic\b/i, 'christian'],
+  [/\bhindu\b|\bsanatan\b|\bbhajan\b|\bkirtan\b|\bmantra\b|\bvedic\b|\bganesh\b|\bshiva\b|\bkrishna\b/i, 'hindu'],
+  [/\bbuddhis[mt]s?\b|\bmonastery\b|\bdalai lama\b/i, 'buddhist'],
+  [/\bjewish\b|\bjudaism\b|\bjudaic\b|\bsynagogue\b|\btorah\b|\bkabbalah?\b/i, 'jewish'],
+  [/\bsikh\b|\bgurdwara\b|\bgurbani\b/i, 'sikh'],
+  [/\breligio(n|us)\b|\bspiritual\b|\bdevotional\b|\bfaith[\s-]?based\b/i, 'religious'],
+  [/\bchristmas\b|\bxmas\b|\bcarols?\b|\bchanukah\b|\bhanukkah\b/i, 'religious holiday'],
+  [/القرآن|قرآن|قران|إسلام|اسلام|السنة|تفسير|حديث|دعاء|تراتيل|تكبيرات|تراويح|مسجد|الصحابة|السلف/u, 'arabic religious'],
+  [/المعيقلي|الحصري|العفاسي|الدوسري|إسماعيل/u, 'arabic reciter'],
+];
+
+function religiousReason(s) {
+  const tags = Array.isArray(s.tags) ? s.tags.join(' ') : String(s.tags || '');
+  const blob = [s.name, s.genre_raw, s.genre, tags, s.homepage].map((v) => String(v || '')).join(' ');
+  for (const [re, label] of RELIGIOUS_RULES) {
+    if (re.test(blob)) return `religious (${label})`;
+  }
+  return null;
+}
+
 function exclusionReason(s) {
   const code = String(s.countrycode || '').trim().toUpperCase();
   if (EXCLUDED_COUNTRY_CODES.has(code)) return `country code ${code}`;
@@ -167,6 +202,8 @@ function exclusionReason(s) {
   for (const p of place) {
     if (EXCLUDED_PLACES.some((re) => re.test(p))) return `place "${p}" with country "${name || 'missing'}"`;
   }
+  const religious = religiousReason(s);
+  if (religious) return religious;
   return null;
 }
 
