@@ -137,7 +137,7 @@ d7e58982febbb73cf66cdba36097850fa4ecefcfe4f83291fe203fd4451cd98b  ./tools/merge-
 a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native-card.mjs
 34dc67458b32cf68fa2369635e9670ff291066da4104841368d3985a8cf3262f  ./tools/probe-silence.py
 7a7783fb1539ee70f57d79ebccea22b9e47b7c1db163681e99a0c607e8c76e69  ./tools/probe-streams.mjs
-681166c6521126eebf75c76fa56e73532ed8dae48695e330a5b2470a4fd0cf06  ./tools/static-seams.mjs
+391934fd24cd3302b8e4ffa0aec7c70fcea3ca48f2dff1373de4bc86f145829d  ./tools/static-seams.mjs
 2545fe0f01de583e71380081a05f45562a5e2722b2a75e66b05f033f6c43f272  ./tools/station-source.mjs
 cb43938837cb57eada80022c7a9ceef719aea32b03ef0d3c5842f6ff5abbbaab  ./tools/stream-key.mjs
 3acd00649c2fc97c84748b5908fe06905d66a769bfd9a8c7af12dd87fe1687ce  ./tools/zip-writer.mjs

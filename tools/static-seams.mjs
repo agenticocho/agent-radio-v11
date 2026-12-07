@@ -17,7 +17,7 @@ export const SEAMS = [
     "    const r = await fetch(`${RELAY}/catalog.json`);\n    const j = await r.json();",
     "    const j = window.__AGENT_RADIO_CATALOG__; /* static build: catalog is inlined */"],
   ['stream: play the origin directly',
-    'audio.src=`${RELAY}/stream/${current.id}`;',
+    'audio.src=`${RELAY}/stream/${current.id}?timeshift=1`;',
     "audio.src=current.streamUrl || ''; /* static build: no stream proxy */"],
   // Re-derived 2026-12-01, when the shipped page became the generated one. docs/ no longer
   // has a one-line relay favUrl: it has one function with a STATIC_FAVICONS branch, and the
