@@ -3201,15 +3201,15 @@ let _ovLoud=0, _ovQuiet=0;
 // subtraction:
 //     0.30 = -10.5 dB   the original, which read as a cut
 //     0.55 =  -5.2 dB   half the decibels — measured as not deep enough
-//     0.40 =  -8.0 dB   this, the setting the owner settled on
-// Halve the decibels again by taking the square root: 0.40 -> 0.63.
+//     0.40 =  -8.0 dB   deeper, then described as "almost unnoticeable"
+//     0.37 =  -8.6 dB   this: -0.7 dB on top of the previous setting at a 0.80 user volume
+//                       (-6.0 dB below the music -> -6.7 dB below it)
+// Halve the decibels again by taking the square root of this value.
 //
-// TIMING, settled by ear in three passes: 220/600 ms read as a cut, 700/1000 ms was too slow, 400/600
-// was still too slow on the way in. Now there is NO ramp in — fadeVolume() snaps when the duration is
-// <= 0 — and a 500 ms ramp out. The instant duck is deliberate: the owner chose it after hearing both.
-// The hold matters more than either ramp: engaging after 6 frames (~100 ms) ignores a single transient,
-// and releasing after 30 quiet frames (~500 ms) keeps a gap between words from un-ducking the music.
-const OV_DUCK_CEILING=0.40, OV_ON_DB=0.02, OV_OFF_FRAMES=30, OV_ON_FRAMES=6;
+// TIMING: no ramp in — fadeVolume() snaps when the duration is <= 0 — and a 500 ms ramp out.
+// Holding: engage after 6 frames (~100 ms) ignores a single transient; release after 30 quiet frames
+// (~500 ms) keeps a gap between words from un-ducking the music. Both were set by ear, in passes.
+const OV_DUCK_CEILING=0.37, OV_ON_DB=0.02, OV_OFF_FRAMES=30, OV_ON_FRAMES=6;
 const OV_DUCK_IN_MS=0, OV_DUCK_OUT_MS=500;
 function ovDuckWanted(){ try{ return localStorage.getItem('arOverlayDuck')==='1'; }catch(e){ return false; } }
 function ovDuckMark(on){
