@@ -2504,6 +2504,8 @@ if (method === 'GET' && route === '/agent-radio-story-packet-v1.js') {
     ['/agent-radio-analysis-musical-vocab-v1.js', ['agent-radio-analysis-musical-vocab-v1.js', 'application/javascript; charset=utf-8']],
     ['/agent-radio-analysis-pure-math-v1.js', ['agent-radio-analysis-pure-math-v1.js', 'application/javascript; charset=utf-8']],
     ['/agent-radio-taxonomy-v1.js', ['agent-radio-taxonomy-v1.js', 'application/javascript; charset=utf-8']],
+    ['/agent-radio-harmonic-position.js', ['agent-radio-harmonic-position.js', 'application/javascript; charset=utf-8']],
+    ['/agent-radio-harmonic-orbit.js', ['agent-radio-harmonic-orbit.js', 'application/javascript; charset=utf-8']],
     ['/centroids.js', ['centroids.js', 'application/javascript; charset=utf-8']],
     ['/leaflet.js', ['leaflet.js', 'application/javascript; charset=utf-8']],
     ['/leaflet.css', ['leaflet.css', 'text/css; charset=utf-8']],
