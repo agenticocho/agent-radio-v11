@@ -1,0 +1,96 @@
+{
+  "file": "classical.wav",
+  "seconds": 1200,
+  "whole": {
+    "seconds": 1200,
+    "samples": 2250,
+    "modulations": 37,
+    "rate": 1.85,
+    "fifthsTravelled": 224,
+    "maxAway": 5,
+    "clarity": 0.58,
+    "entropy": [
+      0.7,
+      3.51
+    ],
+    "events": {
+      "tension-peak": 125,
+      "modulation": 37,
+      "return-home": 1
+    }
+  },
+  "windows": [
+    {
+      "seconds": 300,
+      "samples": 594,
+      "modulations": 15,
+      "rate": 3.01,
+      "fifthsTravelled": 91,
+      "maxAway": 4,
+      "clarity": 0.61,
+      "entropy": [
+        1.24,
+        3.51
+      ],
+      "events": {
+        "tension-peak": 33,
+        "modulation": 15,
+        "return-home": 1
+      }
+    },
+    {
+      "seconds": 300,
+      "samples": 537,
+      "modulations": 7,
+      "rate": 1.4,
+      "fifthsTravelled": 58,
+      "maxAway": 4,
+      "clarity": 0.65,
+      "entropy": [
+        0.92,
+        3.51
+      ],
+      "events": {
+        "tension-peak": 19,
+        "modulation": 7,
+        "return-home": 1
+      }
+    },
+    {
+      "seconds": 300,
+      "samples": 537,
+      "modulations": 7,
+      "rate": 1.4,
+      "fifthsTravelled": 37,
+      "maxAway": 2,
+      "clarity": 0.67,
+      "entropy": [
+        0.92,
+        3.32
+      ],
+      "events": {
+        "tension-peak": 26,
+        "modulation": 7,
+        "return-home": 1
+      }
+    },
+    {
+      "seconds": 300,
+      "samples": 582,
+      "modulations": 8,
+      "rate": 1.6,
+      "fifthsTravelled": 38,
+      "maxAway": 4,
+      "clarity": 0.4,
+      "entropy": [
+        0.7,
+        3.51
+      ],
+      "events": {
+        "tension-peak": 47,
+        "modulation": 8,
+        "return-home": 1
+      }
+    }
+  ]
+}

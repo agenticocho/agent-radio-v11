@@ -1,5 +1,9 @@
 4a832fb0cfa56b0c4a8695a0416324db5444dfb75cd1418fe8f878e985fe8532  ./.github/workflows/now-playing.yml
 dd6aa08d67bcda8383b26811a7812d07598df09fa2219f576f7051e26b983041  ./.gitignore
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./.sessions/classical.err
+d051d2546b0b419ceb5c4f07b3ed82374f00b0c0727e93b43610b38b8a67eb4e  ./.sessions/classical.session.json
+ddaa1128ab6baaabf97aced3e30a8cae8ca670a79fcc4deff0826973a71f9c01  ./.sessions/jazz.err
+8482dad35344fd15ed86ffbf8532a5ee2e34a919b6e5ff525edb1d0e63a59356  ./.sessions/jazz2.err
 773d09a99b2fcca3945715761151ca3ca510ab77d70e89ea95bb522f5aaebda6  ./LICENSE
 d14e9c72bff01e292108796f4049d05662b3d58c22cd0b14efa072f03857c5bc  ./README.md
 d8ba6034853781a8f656c0b60060f3620d4c1b7c81ea43fdd433a37b756c5c58  ./SOURCE-ADMISSION.md
@@ -9,7 +13,7 @@ a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-ra
 2b0acbd7aafbec097cdf19bac2905bc076e2e7bb4d5eebcd3482f80997a8b5af  ./app/agent-radio-analysis-pure-math-v1.js
 5e4ac3e29a89d99b0ea50ebd2d9c11dad05b3ccaffbe7373ae682a373049bff3  ./app/agent-radio-artist-identity-v1.cjs
 526af7ddc720e7f4a2bd3a09a29f99cc23d4c45b83e3de5e3d4dd1fa144ac8ec  ./app/agent-radio-grounded-story-v1.js
-03b3a6b5cb24bd6ea60364b73862d89a910d2be623f0fe3dc6349586b687a825  ./app/agent-radio-harmonic-orbit.js
+8879943f1e0464931f0be831f353c12efd5c57cc92ac07571cae7dd26ddb454b  ./app/agent-radio-harmonic-orbit.js
 1891815d54c9b3b84a0e92a20f15362087ad905bdb5a586d0b7cbeb537c8ce5d  ./app/agent-radio-harmonic-position.js
 cc1b5374c1c34117edd38e4c12ad736565ccd87bc3aa691e7bfeff96f862f290  ./app/agent-radio-live-native-adapter.js
 67ae35e77cc42618a3c8a8779d0e41b380380bba5f45f2026847c1030a5e09ff  ./app/agent-radio-llm-bridge-v11.2.js
@@ -43,7 +47,7 @@ d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./docs/agent-r
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./docs/agent-radio-analysis-provenance-v1.js
 2b0acbd7aafbec097cdf19bac2905bc076e2e7bb4d5eebcd3482f80997a8b5af  ./docs/agent-radio-analysis-pure-math-v1.js
 526af7ddc720e7f4a2bd3a09a29f99cc23d4c45b83e3de5e3d4dd1fa144ac8ec  ./docs/agent-radio-grounded-story-v1.js
-03b3a6b5cb24bd6ea60364b73862d89a910d2be623f0fe3dc6349586b687a825  ./docs/agent-radio-harmonic-orbit.js
+8879943f1e0464931f0be831f353c12efd5c57cc92ac07571cae7dd26ddb454b  ./docs/agent-radio-harmonic-orbit.js
 1891815d54c9b3b84a0e92a20f15362087ad905bdb5a586d0b7cbeb537c8ce5d  ./docs/agent-radio-harmonic-position.js
 cc1b5374c1c34117edd38e4c12ad736565ccd87bc3aa691e7bfeff96f862f290  ./docs/agent-radio-live-native-adapter.js
 67ae35e77cc42618a3c8a8779d0e41b380380bba5f45f2026847c1030a5e09ff  ./docs/agent-radio-llm-bridge.js
@@ -140,6 +144,7 @@ f0d4d8241cbff25f4c0773d7c71c799c517a110a50ffc9d9c634e429e9ab71df  ./tools/countr
 b3f43dbba6df037f41ad5c7d9356c7f4d031b81459bc71fb8f85f86d4fd9d88e  ./tools/fetch-art-origins.mjs
 dc47d3c288a76e71e1abeafd1eab604e9a55e64fd1f17e6f3b1a8ec272eb380a  ./tools/fetch-now-playing.mjs
 b62637f749c70970a3f24ab1d9ecd794832fee3ab0cc63f405a70b7695c503eb  ./tools/gen-app-from-docs.mjs
+ecc9955462ff995527357a2457d26b34cd011cf5b529901a554429099c2bc9eb  ./tools/harmonic-session.mjs
 93853cc4742e933b1dae737935cc2c63a0ab5beac2ab7aff9b4e1cbba9f0b1fb  ./tools/link-out.mjs
 d7e58982febbb73cf66cdba36097850fa4ecefcfe4f83291fe203fd4451cd98b  ./tools/merge-catalogue-floor.mjs
 a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native-card.mjs

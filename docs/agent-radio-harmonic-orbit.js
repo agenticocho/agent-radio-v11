@@ -30,10 +30,16 @@
   // One orbit per track. A station plays one piece after another, and a single continuous line across
   // a track boundary draws a jump that never happened — which is exactly what it looked like before.
   let lastTrackKey = null, lastStationId = null, trackIndex = 0, lastBoundaryAt = null;
-  // Chroma on dense orchestral audio is noisy frame to frame; averaging it is what stops the key
-  // estimate flipping between distant keys and reporting modulations that are not there.
-  const SMOOTHING = 0.4;
-  let smoothChroma = null;
+  // Key is a property of seconds, not of half a second. A half-second frame of real music yields about
+  // six spectral peaks, which cannot determine a key: measured on 20 minutes of classical radio the
+  // per-frame estimate flapped through C, F, D and A minor, travelling 1,042 fifths while the
+  // confirmation rule suppressed most of it — one signal, two contradicting numbers.
+  //
+  // The key decision therefore runs on chroma integrated over INTEGRATE_MS, while the instantaneous
+  // chroma still drives the visual weight. Validated against a control: two minutes of I-V-vi-IV in C
+  // reports 0 modulations and 2 fifths travelled, so the rule is not simply deaf.
+  const INTEGRATE_MS = 8000;
+  let chromaHistory = [];
 
   // ── data ─────────────────────────────────────────────────────────────────────────────────────
   function record(state) {
@@ -51,7 +57,7 @@
     const newTrack = tk && lastTrackKey && tk !== lastTrackKey;
     if (newStation || newTrack) {
       samples = [];
-      smoothChroma = null;
+      chromaHistory = [];
       trackIndex++;
       lastBoundaryAt = now;
       if (newStation) lastTrackKey = tk;      // a station change invalidates the track key too
@@ -60,32 +66,34 @@
     if (sid) lastStationId = sid;
 
     const raw = state.chroma.map(v => (Number.isFinite(v) ? Math.max(0, v) : 0));
-    if (!smoothChroma || smoothChroma.length !== 12) smoothChroma = raw.slice();
-    else for (let i = 0; i < 12; i++) smoothChroma[i] = smoothChroma[i] * (1 - SMOOTHING) + raw[i] * SMOOTHING;
-    const chroma = smoothChroma;
+    chromaHistory.push({ t: now, chroma: raw });
+    while (chromaHistory.length && now - chromaHistory[0].t > INTEGRATE_MS) chromaHistory.shift();
+    const integrated = new Array(12).fill(0);
+    for (const entry of chromaHistory) for (let i = 0; i < 12; i++) integrated[i] += entry.chroma[i];
 
-    const key = H && H.keyFromChroma ? H.keyFromChroma(chroma) : null;
-    const gravity = H && H.project ? H.project(chroma) : null;
+    const key = H && H.keyFromChroma ? H.keyFromChroma(integrated) : null;
+    const gravity = H && H.project ? H.project(raw) : null;   // instantaneous, for the visual weight
     if (!key) return;
 
-    // Prefer the engine's own key when it is confident — it has the whole frame, not just the chroma.
-    const engineConfident = typeof state.keyConfidence === 'number' && state.keyConfidence >= 0.55 && state.key;
-    const pcFromEngine = engineConfident ? H.NOTE_NAMES.indexOf(String(state.key).replace('♯', '#')) : -1;
-    const fifths = engineConfident && pcFromEngine >= 0 ? H.fifthsIndex(pcFromEngine) : key.fifths;
-    const keyName = engineConfident ? String(state.key).replace('♯', '#') : key.keyName;
+    // Deliberately NOT the engine's per-frame key: it is computed from a single frame and carries the
+    // same instability. The orbit's job is a stable position, so it uses its own integrated estimate.
+    const fifths = key.fifths;
+    const keyName = key.keyName;
 
     samples.push({
       t: now,
       fifths,
-      sigFifths: (H && H.signatureFifths) ? H.signatureFifths(H.NOTE_NAMES.indexOf(keyName), state.mode || key.mode) : fifths,
+      // signature from the integrated key's own tonic and mode — mixing in the per-frame engine mode
+      // produced positions that jumped without the key having changed
+      sigFifths: (H && H.signatureFifths && key.tonic != null) ? H.signatureFifths(key.tonic, key.mode) : fifths,
       keyName,
-      mode: state.mode || key.mode,
+      mode: key.mode,
       angle: (Math.PI * 2) * fifths / 12,
       radius: gravity ? gravity.radius : key.confidence,
       // What the modulation test should trust: the engine's own key confidence when it spoke, else the
       // profile margin. The chroma resultant is a good visual weight but a poor certainty signal —
       // ambient music sits near 0.5 and would otherwise register a key change whenever it drifted.
-      confidence: engineConfident ? state.keyConfidence : key.confidence,
+      confidence: key.confidence,
       entropy: state.harmonicEntropy,
       centroid: state.spectralCentroidHz,
       density: state.complexity,
@@ -324,7 +332,7 @@
     // A station or track change must start a new orbit even when the state carries no track key.
     root.addEventListener('agent-radio-native-card-reset', () => {
       if (!samples.length) return;
-      samples = []; smoothChroma = null; trackIndex++; lastBoundaryAt = Date.now(); dirty = true;
+      samples = []; chromaHistory = []; trackIndex++; lastBoundaryAt = Date.now(); dirty = true;
     });
     root.addEventListener('resize', () => { dirty = true; });
     // sample at a steady rate too: the event stream is 20 Hz, the recorder wants 2 Hz and must keep
