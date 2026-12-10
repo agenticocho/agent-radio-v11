@@ -86,7 +86,8 @@ function series(fromPc, toPc, seconds, stepMs) {
   for (let t = 0; t <= seconds * 1000; t += stepMs) {
     const pc = t >= seconds * 1000 / 2 ? toPc : fromPc;
     const k = H.keyFromChroma(single(pc));
-    out.push({ t, angle: k.angle, radius: 1, fifths: k.fifths, keyName: k.keyName, entropy: 1, density: 0.5 });
+    out.push({ t, angle: k.angle, radius: 1, fifths: k.fifths, sigFifths: H.signatureFifths(k.tonic, k.mode),
+               keyName: k.keyName, mode: k.mode, entropy: 1, density: 0.5 });
   }
   return out;
 }
@@ -111,7 +112,8 @@ console.log('PASS  a stationary track raises no events at all');
 const home = [];
 for (const pc of [0, 0, 0, 9, 9, 9, 0, 0, 0]) {
   const k = H.keyFromChroma(single(pc));
-  home.push({ t: home.length * 10000, angle: k.angle, radius: 1, fifths: k.fifths, keyName: k.keyName, entropy: 1 });
+  home.push({ t: home.length * 10000, angle: k.angle, radius: 1, fifths: k.fifths,
+              sigFifths: H.signatureFifths(k.tonic, k.mode), keyName: k.keyName, mode: k.mode, entropy: 1 });
 }
 const round = H.summarise(home);
 assert.ok(round.events.some(e => e.kind === 'return-home'), `expected a return-home event, got ${JSON.stringify(round.events.map(e => e.kind))}`);
@@ -131,5 +133,20 @@ const brief = H.summarise(series(0, 7, 0.4, 100));
 assert.equal(brief.modulationRatePerMin, 0);
 assert.equal(brief.returnRatio, null);
 console.log('PASS  a series too short to summarise declines to claim a rate');
+
+
+// C major and A minor are the same point on the circle: moving between them is not a modulation, and
+// a key estimate that alternates between them must not be reported as one.
+const relative = [];
+for (let i = 0; i < 40; i++) {
+  const tonic = i % 2 ? 0 : 9;           // alternating C major / A minor
+  const mode = i % 2 ? 'major' : 'minor';
+  relative.push({ t: i * 500, angle: 0, radius: 1, fifths: H.fifthsIndex(tonic),
+                  sigFifths: H.signatureFifths(tonic, mode),
+                  keyName: H.NOTE_NAMES[tonic], mode, entropy: 1 });
+}
+assert.equal(H.summarise(relative).modulations, 0,
+  `relative keys are the same signature; got ${H.summarise(relative).modulations} modulations`);
+console.log('PASS  C major alternating with A minor is not a modulation');
 
 console.log('\nALL HARMONIC POSITION TESTS PASSED');

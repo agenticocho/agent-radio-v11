@@ -48,6 +48,7 @@
     samples.push({
       t: now,
       fifths,
+      sigFifths: (H && H.signatureFifths) ? H.signatureFifths(H.NOTE_NAMES.indexOf(keyName), state.mode || key.mode) : fifths,
       keyName,
       mode: state.mode || key.mode,
       angle: (Math.PI * 2) * fifths / 12,
@@ -169,15 +170,25 @@
           const colours = { modulation: 'rgba(212,168,74,.75)', 'tension-peak': 'rgba(180,90,140,.6)',
                             'density-surge': 'rgba(90,150,180,.5)', 'return-home': 'rgba(77,214,184,.8)' };
           const priority = ev.kind === 'modulation' || ev.kind === 'return-home';
-          if (!priority && textureDrawn >= 12) continue;
-          if (!priority) textureDrawn++;
-          ctx.strokeStyle = colours[ev.kind] || 'rgba(255,255,255,.2)';
-          ctx.setLineDash([2, 4]);
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, innerH); ctx.stroke();
-          ctx.setLineDash([]);
+          // A full-height rule is for a key change, which the eye should catch. Texture events get a
+          // tick at the edge: drawing them across the plot turned the ribbon into a fence and made the
+          // picture harder to read than the numbers it was drawn from.
+          if (priority) {
+            ctx.strokeStyle = colours[ev.kind] || 'rgba(255,255,255,.25)';
+            ctx.setLineDash([2, 5]);
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, innerH); ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            if (textureDrawn >= 24) continue;
+            textureDrawn++;
+            ctx.strokeStyle = colours[ev.kind] || 'rgba(255,255,255,.2)';
+            ctx.beginPath(); ctx.moveTo(x, innerH - 5); ctx.lineTo(x, innerH); ctx.stroke();
+            continue;
+          }
           if (ev.kind === 'modulation') {
-            ctx.fillStyle = 'rgba(212,168,74,.9)';
-            ctx.fillText(`${ev.from}→${ev.to}`, Math.min(x + 4, innerW - 42), 10);
+            ctx.fillStyle = 'rgba(212,168,74,.95)';
+            ctx.font = '10px ui-monospace, monospace';
+            ctx.fillText(`${ev.from}→${ev.to}`, Math.min(x + 4, innerW - 46), 11);
           }
         }
       }

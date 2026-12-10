@@ -9,8 +9,8 @@ a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./app/agent-ra
 2b0acbd7aafbec097cdf19bac2905bc076e2e7bb4d5eebcd3482f80997a8b5af  ./app/agent-radio-analysis-pure-math-v1.js
 5e4ac3e29a89d99b0ea50ebd2d9c11dad05b3ccaffbe7373ae682a373049bff3  ./app/agent-radio-artist-identity-v1.cjs
 526af7ddc720e7f4a2bd3a09a29f99cc23d4c45b83e3de5e3d4dd1fa144ac8ec  ./app/agent-radio-grounded-story-v1.js
-660d69c940bb87c22c42075d15df73481c459640b069a6e95c19ebbd4186ddd7  ./app/agent-radio-harmonic-orbit.js
-43b0977a653dc2b2e5410b516fca2835d759605ba586a3f462ffe092dd6847f6  ./app/agent-radio-harmonic-position.js
+9b66a456ce0aeb57b640204af473aa2ecb8cad17d4206110fdf9b28a6e78bbb0  ./app/agent-radio-harmonic-orbit.js
+7de648df11820231b319dd9004b98e240f3e8fcc1ae2a5050e17a6ece8c92867  ./app/agent-radio-harmonic-position.js
 cc1b5374c1c34117edd38e4c12ad736565ccd87bc3aa691e7bfeff96f862f290  ./app/agent-radio-live-native-adapter.js
 67ae35e77cc42618a3c8a8779d0e41b380380bba5f45f2026847c1030a5e09ff  ./app/agent-radio-llm-bridge-v11.2.js
 450fd701bd2265ca28e453c790911248044c585b196ce2e441e114d677bd0b50  ./app/agent-radio-musical-affect.js
@@ -43,8 +43,8 @@ d40b30343eb96a4b2b5ccd6d651173229e4c17f4f2c08fb3bdaf9e613dd6fe85  ./docs/agent-r
 a2b333e2191510f3862a8c7d7038e4e8839b7e062f04911b8d909796c6e578b7  ./docs/agent-radio-analysis-provenance-v1.js
 2b0acbd7aafbec097cdf19bac2905bc076e2e7bb4d5eebcd3482f80997a8b5af  ./docs/agent-radio-analysis-pure-math-v1.js
 526af7ddc720e7f4a2bd3a09a29f99cc23d4c45b83e3de5e3d4dd1fa144ac8ec  ./docs/agent-radio-grounded-story-v1.js
-660d69c940bb87c22c42075d15df73481c459640b069a6e95c19ebbd4186ddd7  ./docs/agent-radio-harmonic-orbit.js
-43b0977a653dc2b2e5410b516fca2835d759605ba586a3f462ffe092dd6847f6  ./docs/agent-radio-harmonic-position.js
+9b66a456ce0aeb57b640204af473aa2ecb8cad17d4206110fdf9b28a6e78bbb0  ./docs/agent-radio-harmonic-orbit.js
+7de648df11820231b319dd9004b98e240f3e8fcc1ae2a5050e17a6ece8c92867  ./docs/agent-radio-harmonic-position.js
 cc1b5374c1c34117edd38e4c12ad736565ccd87bc3aa691e7bfeff96f862f290  ./docs/agent-radio-live-native-adapter.js
 67ae35e77cc42618a3c8a8779d0e41b380380bba5f45f2026847c1030a5e09ff  ./docs/agent-radio-llm-bridge.js
 450fd701bd2265ca28e453c790911248044c585b196ce2e441e114d677bd0b50  ./docs/agent-radio-musical-affect.js
@@ -107,7 +107,7 @@ e9d4ee049531f561f9e26fc8aa944f58c18205e3125501e0e3fd956b40f69f9e  ./tests/tests-
 9c67e253b3910498a9ce3fced8bc71468ddcb7f3b04163d1abf0e48ddade6afa  ./tests/tests-csp-hosts.cjs
 d5ce74f32960081e5a51ebf6d14277ad5e50a34890f3426ca4042abba8021b5f  ./tests/tests-favorites-order.cjs
 08c5eab4b9fac2bcfe04e59918470cfd492a20a29cb45ce0938ccd13f14dfc01  ./tests/tests-gen-app-from-docs.cjs
-5b0f3a1accd2723c985f7e9681c9551385c9020a4b5ea19d04886c04b261a951  ./tests/tests-harmonic-position.cjs
+37c54658f4cae5e972941b78c7c17e669c619aa743e384b1f7dd24e8eb915bf6  ./tests/tests-harmonic-position.cjs
 48d4bee93981cf4fb82faeb0630d39b6ac8a85e3bd8229b1a70e53729e4bf842  ./tests/tests-hls-exclusion.cjs
 ffc04d36ec5d5bc1c81b9565b5c36bd4ce33580d687cd8f2d16914dbec92baa6  ./tests/tests-hosted-copy.cjs
 20965e8190ba96e4260a6b75d12fcfedf0f33a0e04c1dc48110292b64dde63b0  ./tests/tests-install-agent.cjs

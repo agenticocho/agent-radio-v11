@@ -130,6 +130,15 @@
     };
   }
 
+  // The position a key occupies on the circle of fifths is its SIGNATURE position: a minor key sits
+  // with its relative major (tonic + 3 semitones). C major and A minor are the same point. Comparing
+  // tonic letters instead makes every relative shift look like a modulation, which is most of a
+  // flickering key estimate.
+  function signatureFifths(tonic, mode) {
+    const majorTonic = (String(mode).toLowerCase() === 'minor') ? (tonic + 3) % 12 : tonic;
+    return fifthsIndex(majorTonic);
+  }
+
   // Shortest distance between two circle positions, in fifths (0..6).
   function fifthsDistance(a, b) {
     const d = Math.abs(((a - b) % 12 + 12) % 12);
@@ -181,11 +190,11 @@
     // key change there is, and floating-point rounds it to 29.999999... so a threshold of ">= 30"
     // silently rejects every single-fifth move. Comparing circle positions has no such edge, and
     // requiring the change to persist removes single-frame flips from an ambiguous passage.
-    const confirm = opts.confirmSamples == null ? 3 : opts.confirmSamples;
+    const confirm = opts.confirmSamples == null ? 5 : opts.confirmSamples;
     // Two changes this close together are almost always one unstable reading, not two modulations.
-    const minGapMs = opts.minGapMs == null ? 2500 : opts.minGapMs;
+    const minGapMs = opts.minGapMs == null ? 8000 : opts.minGapMs;
     let lastModulationAt = -Infinity;
-    const eventGap = opts.eventGapMs == null ? 8000 : opts.eventGapMs;
+    const eventGap = opts.eventGapMs == null ? 12000 : opts.eventGapMs;
     const lastByKind = Object.create(null);
     const mayEmit = (kind, t) => (lastByKind[kind] == null || (t - lastByKind[kind]) >= eventGap);
     const mark = (kind, t) => { lastByKind[kind] = t; };
@@ -194,8 +203,8 @@
     for (let i = 0; i < samples.length; i++) {
       const s = samples[i];
       if (typeof s.radius === 'number') { claritySum += s.radius; clarityN++; }
-      if (typeof s.fifths === 'number' && typeof first.fifths === 'number' && s.radius >= clarityFloor) {
-        const away = fifthsDistance(s.fifths, first.fifths);
+      if (typeof s.sigFifths === 'number' && typeof first.sigFifths === 'number') {
+        const away = fifthsDistance(s.sigFifths, first.sigFifths);
         if (away > maxAwayFromHome) maxAwayFromHome = away;
       }
       if (typeof s.entropy === 'number' && Number.isFinite(s.entropy)) {
@@ -204,17 +213,17 @@
       }
       if (i > 0) {
         const prev = samples[i - 1];
-        if (typeof s.fifths === 'number' && typeof prev.fifths === 'number') {
-          travelled += fifthsDistance(s.fifths, prev.fifths);
+        if (typeof prev.sigFifths === 'number' && typeof s.sigFifths === 'number') {
+          travelled += fifthsDistance(prev.sigFifths, s.sigFifths);
         }
         // Key position, committed only while the frame is clear enough to mean anything.
         const confidence = typeof s.confidence === 'number' ? s.confidence : s.radius;
-        if (typeof s.fifths === 'number' && typeof confidence === 'number' && confidence >= clarityFloor) {
+        if (typeof s.sigFifths === 'number' && typeof confidence === 'number' && confidence >= clarityFloor) {
           if (committedFifths === null) {
-            committedFifths = s.fifths;
-          } else if (s.fifths !== committedFifths) {
-            if (pendingFifths === s.fifths) pendingCount++;
-            else { pendingFifths = s.fifths; pendingCount = 1; pendingStartT = s.t; }
+            committedFifths = s.sigFifths;
+          } else if (s.sigFifths !== committedFifths) {
+            if (pendingFifths === s.sigFifths) pendingCount++;
+            else { pendingFifths = s.sigFifths; pendingCount = 1; pendingStartT = s.t; }
             if (pendingCount >= confirm && (s.t - lastModulationAt) >= minGapMs) {
               const turn = (typeof s.angle === 'number' && typeof prev.angle === 'number')
                 ? angleDelta(prev.angle, s.angle) : 0;
@@ -228,11 +237,12 @@
                 from: leftName,
                 to: s.keyName || null,
                 fifthsFrom: committedFifths,
-                fifthsTo: s.fifths,
+                fifthsTo: s.sigFifths,
+                mode: s.mode || null,
                 turnDeg: Math.round(turn),
                 radius: +s.radius.toFixed(3)
               });
-              committedFifths = s.fifths;
+              committedFifths = s.sigFifths;
               pendingFifths = null;
               pendingCount = 0;
               lastModulationAt = s.t;
@@ -248,7 +258,7 @@
         const p = samples[i - 1], n = samples[i + 1];
         const e = s.entropy, pe = p.entropy, ne = n.entropy;
         if ([e, pe, ne].every(v => typeof v === 'number' && Number.isFinite(v)) &&
-            e > pe && e >= ne && e - Math.min(pe, ne) >= (opts.peakRise || 0.6)) {
+            e > pe && e >= ne && e - Math.min(pe, ne) >= (opts.peakRise || 1.0)) {
           out.events.push({ kind: 'tension-peak', t: s.t, entropy: +e.toFixed(2) });
         }
       }
@@ -274,7 +284,8 @@
       out.modulationRatePerMin = +(out.modulations / (out.seconds / 60)).toFixed(2);
       // Did it come home? Compare the opening position with the closing one, needing enough travel
       // for the question to mean anything.
-      const home = fifthsDistance(first.fifths, last.fifths);
+      const home = fifthsDistance(first.sigFifths == null ? first.fifths : first.sigFifths,
+                                 last.sigFifths == null ? last.fifths : last.sigFifths);
       out.returnRatio = travelled > 0 ? +(1 - Math.min(1, home / 6)).toFixed(3) : null;
       // "Came home" only means something if it went somewhere: a track that stayed in its key for a
       // minute did not return anywhere, and reporting that it did would be an invented event.
@@ -290,6 +301,6 @@
 
   return {
     VERSION, NOTE_NAMES,
-    fifthsIndex, pitchClassOfFifths, project, keyFromChroma, fifthsDistance, angleDelta, summarise, correlation
+    fifthsIndex, pitchClassOfFifths, signatureFifths, project, keyFromChroma, fifthsDistance, angleDelta, summarise, correlation
   };
 });
