@@ -8,9 +8,13 @@ minutes.
 `tools/sticker/sticker.py` does both directions:
 
 ```bash
-sticker.py make  INPUT [--seconds 15] [--out DIR] [--station S] [--title T] [--key K] [--bpm N]
+sticker.py make  INPUT [--kbps 3.0] [--seconds N] [--out DIR] [--station S] [--title T] [--key K] [--bpm N]
 sticker.py read  IMAGE [--out FILE.wav]
 ```
+
+Default is **3 kbps / 7.84 s**, because the author of the original experiment tried 1.5 kbps and rejected it
+as "heavily degraded". `--kbps 1.5` doubles the duration to 15.68 s for artifacts. The duration defaults to
+whatever exactly fills one symbol at the chosen bitrate — both settings measured at 2,953 bytes of 2,953.
 
 `make` writes `sticker.png` (the bare code), `card.png` (a printable card with station, time, key and the
 code) and `sticker.json` (the payload digest, so the round trip can be checked byte for byte rather than
@@ -39,17 +43,25 @@ All little-endian, 11-byte header:
 | 2 | frames | 75 per second |
 | 1 | flags | bit 0 = mono |
 | 1 | reserved | 0 |
+| 2 | crc16 | CRC-16/CCITT-FALSE over the header (crc zeroed) + tokens |
 | n | tokens | 10-bit codes, codebook-major, MSB-first |
+
+The CRC is not ceremony: a misread code fails loudly instead of decoding to noise that sounds like
+damage to the recording.
 
 15 s → 1,125 frames → 2,824 bytes → **version 40, 177×177 modules, 129 bytes spare**.
 
 ## Verified, on this machine
 
 ```
-make    15.0 s @ 1.5 kbps · 2 codebooks × 1125 frames · payload 2,824 B of 2,953 (v40)
-scan    zbar -q --raw -Sbinary → 2,824 B → sha256 identical to the payload written
-decode  15.00 s · 24 kHz · rms 0.18 (not silence)
+3.0 kbps   7.84 s · 4 codebooks × 588 frames · payload 2,953 B (v40) · CRC ok · SI-SDR 5.7 dB
+1.5 kbps  15.68 s · 2 codebooks × 1176 frames · payload 2,953 B (v40) · CRC ok · SI-SDR 4.2 dB
+scan      zbar -q --raw -Sbinary → digest identical to the payload written, at both settings
+decode    24 kHz · non-silent · duration matches the header
 ```
+
+Both figures are lower than an independent run measured on other material (8.4 dB at 1.5 kbps), which is
+the point about material dependence: this clip is a harder case, and neither number is a listening test.
 
 Survival under camera-like degradation (rotate → Gaussian blur → JPEG):
 
@@ -75,6 +87,20 @@ which silently destroys a binary payload: measured 470 of 2,953 bytes surviving 
 **The PyPI API is the old one.** `model.encode(x)` takes one argument (set the bitrate with
 `set_target_bandwidth()` first), and `model.decode()` wants a list of `(codes, scale)` pairs — a bare
 tensor raises `not enough values to unpack`, which reads like a shape bug and is not.
+
+## Prior art, checked before building
+
+- **Makestreme, "Paper Tunes"** — the original. No repository at all: four loose `.py` files attached to an
+  Instructables/Hackster write-up, with contradictory licensing (CC BY-NC-SA on one page, GPL3+ on the
+  other). 2:07 at 3 kbps across 8 codes. He explicitly tried 1.5 kbps and rejected it.
+- **QRTape** (aarossig/qrtape, Apache-2.0, C++ CLI) — real recorded audio as Opus 12 kbps across 157 codes
+  on paper tape, with 2-byte sequence + 2-byte length + CRC16 framing. The closest technical ancestor.
+- **ScoreCard** (ijc8/scorecard, GPL-3.0) — one v40 QR on a printed card played offline in the browser, but
+  the payload is a WASM generative-music *program*, not recorded audio. Precedent for the card, not a rival.
+- **No single-symbol neural-codec audio sticker exists** — this one is ours to build.
+- **No browser EnCodec decoder exists.** `transformers.js` ships working DAC/Mimi/SNAC decoders over
+  onnxruntime-web, but only a feature extractor for EnCodec. Choosing EnCodec means accepting a
+  Python-only reader; choosing DAC/Mimi/SNAC means a stranger could scan and play.
 
 ## Honest limits
 

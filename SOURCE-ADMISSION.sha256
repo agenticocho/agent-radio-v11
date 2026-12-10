@@ -66,7 +66,7 @@ a443685112b07213c2feab3ffddaa682edc5b9750a47132059f335a5002d8f67  ./docs/icons/i
 74790c0821bdfdfa09e2ff85ade1b1f0eca70d1ecaf204e52188a808086232d0  ./docs/index.html
 979a6a5c012db7ff2dda32b05b4596e8801d190d826e28436ac9b6cf86f611fb  ./docs/manifest.webmanifest
 f9d9fce339756db32e5389cb3d87926a3a6609cc0dab06f4bffea0286b5bfc77  ./docs/now-playing.json
-d93b1b29b61c2eb9934004eab1c3ff23eae5ac7734a43a077e091399f42f23f7  ./docs/sticker.md
+a4b621f6d560e0a1be624b5c783534351bebbebe1da0e4897a4d8823883110ba  ./docs/sticker.md
 73ddd1485f22040ff68674fb8cc629ceb495136f9d7937022f3289e1cc413575  ./docs/streams.json
 7b4ec9b3eaa6ed2918587ff875ecf9eebb1b80685ad81034c1ce6ef4a6742bd2  ./docs/sw.js
 ca3f329e9c20b51f1b81a99d2a76fe5d3fbe61b8bf9cbd2eb6f55d6331fe9cbe  ./docs/vendor/NOTICE.md
@@ -147,7 +147,7 @@ a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native
 7a7783fb1539ee70f57d79ebccea22b9e47b7c1db163681e99a0c607e8c76e69  ./tools/probe-streams.mjs
 391934fd24cd3302b8e4ffa0aec7c70fcea3ca48f2dff1373de4bc86f145829d  ./tools/static-seams.mjs
 2545fe0f01de583e71380081a05f45562a5e2722b2a75e66b05f033f6c43f272  ./tools/station-source.mjs
-9eedaf70fcaff62e84203d534dba178c8952931e9ab5b64c6200f6a531a94c99  ./tools/sticker/sticker.py
+764b89bd6ff6262d144da3a05bd0e379c2ad948d210ed9ab604fcda6d0823d0e  ./tools/sticker/sticker.py
 cb43938837cb57eada80022c7a9ceef719aea32b03ef0d3c5842f6ff5abbbaab  ./tools/stream-key.mjs
 3acd00649c2fc97c84748b5908fe06905d66a769bfd9a8c7af12dd87fe1687ce  ./tools/zip-writer.mjs
 343052f6f39b722469d595e253eed4facc0d083799b8f881b6af219ebb70d0b8  ./uninstall-agent.sh

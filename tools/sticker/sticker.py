@@ -31,8 +31,14 @@ VERSION = 1
 SR_KHZ = 24
 CODEBOOKS = 2
 FRAMES_PER_SEC = 75
-BITRATE_KBPS = 1.5
-HDR = struct.Struct("<4sBBBHBB")           # 11 bytes: magic, ver, kHz, codebooks, frames, flags, reserved
+# 3 kbps is the DEFAULT because the author of the original experiment tried 1.5 kbps and rejected it as
+# "heavily degraded", and our own measurement agreed (SI-SDR 4.2 dB). 1.5 kbps is kept for people who
+# want the full 15 s and accept the artifacts.
+BITRATE_DEFAULT = 3.0
+BITRATES = (1.5, 3.0, 6.0, 12.0)
+FRAME_BITS = 10
+# magic, version, kHz, codebooks, frames, flags, reserved, crc16 = 13 bytes
+HDR = struct.Struct("<4sBBBHBBH")
 
 
 def die(msg, code=1):
@@ -54,12 +60,29 @@ def require():
     return EncodecModel, qrcode
 
 
-def load_model(EncodecModel):
+def load_model(EncodecModel, kbps):
     import torch
     model = EncodecModel.encodec_model_24khz()
-    model.set_target_bandwidth(BITRATE_KBPS)      # older PyPI API: bandwidth is set on the model,
+    model.set_target_bandwidth(kbps)              # older PyPI API: bandwidth is set on the model,
     model.eval()                                  # encode() then takes a single argument
     return model, torch
+
+
+def crc16(data):
+    """CRC-16/CCITT-FALSE: cheap, and a misread code then fails loudly instead of decoding to noise."""
+    crc = 0xFFFF
+    for byte in data:
+        crc ^= byte << 8
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF if crc & 0x8000 else (crc << 1) & 0xFFFF
+    return crc
+
+
+def fits(kbps, seconds):
+    """Bytes a payload of this length needs, so callers can pick a duration instead of guessing."""
+    frames = int(seconds * FRAMES_PER_SEC)
+    codebooks = max(1, int(round(kbps / (FRAME_BITS * FRAMES_PER_SEC / 1000))))
+    return HDR.size + (frames * codebooks * FRAME_BITS + 7) // 8, frames, codebooks
 
 
 def pack_tokens(codes):
@@ -102,7 +125,8 @@ def unpack_tokens(blob, cb, fr):
 def cmd_make(a):
     EncodecModel, qrcode = require()
     import numpy as np, soundfile as sf
-    model, torch = load_model(EncodecModel)
+    kbps = a.kbps
+    model, torch = load_model(EncodecModel, kbps)
 
     tmp = tempfile.mkdtemp(prefix="sticker-")
     wav = os.path.join(tmp, "clip.wav")
@@ -118,17 +142,23 @@ def cmd_make(a):
     wav_t = torch.tensor(data).unsqueeze(0).unsqueeze(0)     # (1, 1, samples)
     with torch.no_grad():
         chunks = model.encode(wav_t)                         # list of (batch, codebooks, frames)
-    codes = chunks[0]
-    if codes.dim() == 2:                                     # accept either shape, old API varies
+    # encode() returns a list of (codes, scale) pairs — the same shape decode() expects back. Indexing
+    # [0][0] happened to work and hid that; a bare chunks[0] is a tuple with no .dim().
+    first = chunks[0]
+    codes = first[0] if isinstance(first, (tuple, list)) else first
+    if codes.dim() == 2:
         codes = codes.unsqueeze(0)
     blob, cb, fr = pack_tokens(codes)
 
-    payload = HDR.pack(MAGIC, VERSION, SR_KHZ, cb, fr, 1, 0) + blob
+    head = HDR.pack(MAGIC, VERSION, SR_KHZ, cb, fr, 1, 0, 0)
+    payload = head + blob
+    payload = payload[:HDR.size - 2] + struct.pack("<H", crc16(payload)) + payload[HDR.size:]
     # frames is 16-bit: at 75 fps that is 14.5 minutes, plenty, and it caps the symbol at one code
     limit = 2953
     if len(payload) > limit:
         die(f"payload is {len(payload)} B, over the {limit} B a version-40-L symbol holds. "
-            f"Shorten the clip to about {a.seconds * limit / len(payload):.1f} s.")
+            f"Shorten the clip to about {a.seconds * limit / len(payload):.1f} s, "
+            f"or drop to a lower bitrate with --kbps.")
 
     os.makedirs(a.out, exist_ok=True)
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_L, box_size=10, border=4)
@@ -163,7 +193,7 @@ def cmd_make(a):
         d.text((50, 44), a.station or "AGENT RADIO", font=f24, fill="black")
         d.text((50, 92), a.title or "unknown track", font=f18, fill="#333333")
         stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-        line = f"{stamp}  ·  {meta['seconds']}s  ·  {BITRATE_KBPS} kbps  ·  v{meta['qrVersion']}"
+        line = f"{stamp}  ·  {meta['seconds']}s  ·  {kbps} kbps  ·  v{meta['qrVersion']}"
         if a.key:
             line += f"  ·  key {a.key}"
         if a.bpm:
@@ -182,7 +212,7 @@ def cmd_make(a):
     except Exception as e:
         print(f"sticker: card not drawn ({e})", file=sys.stderr)
 
-    print(f"  clip      {meta['seconds']}s @ {BITRATE_KBPS} kbps")
+    print(f"  clip      {meta['seconds']}s @ {kbps} kbps")
     print(f"  tokens    {cb} codebooks x {fr} frames")
     print(f"  payload   {len(payload)} B of {limit} available  (v{qr.version}, {qr.modules_count}x{qr.modules_count} modules)")
     print(f"  wrote     {qr_path}")
@@ -192,10 +222,9 @@ def cmd_make(a):
 def cmd_read(a):
     EncodecModel, _ = require()
     import soundfile as sf
-    model, torch = load_model(EncodecModel)
 
-    # zbar, not OpenCV: cv2.QRCodeDetector returns a str and truncates at the first NUL, which silently
-    # destroys a binary payload (measured: 470 of 2,953 bytes survived at version 40).
+    # Scan and parse BEFORE loading anything: the model's bitrate comes from the payload's codebook
+    # count, so the model is a consequence of the header, not a prerequisite for reading it.
     # -Sbinary is essential: without it zbar hands back the payload as TEXT, so every byte >= 0x80
     # arrives UTF-8 expanded (0x99 -> C2 99) and the token stream is destroyed. Measured: 2,824 B of
     # payload came back as 4,289 B and no longer matched.
@@ -206,14 +235,21 @@ def cmd_read(a):
     if not raw.startswith(MAGIC):
         die(f"not a sound sticker (payload starts {raw[:8]!r})")
 
-    magic, ver, srk, cb, fr, flags, _res = HDR.unpack(raw[:HDR.size])
+    magic, ver, srk, cb, fr, flags, _res, stated_crc = HDR.unpack(raw[:HDR.size])
     if ver != VERSION:
         die(f"sticker format v{ver}, this tool speaks v{VERSION}")
-    need = HDR.size + (fr * cb * 10 + 7) // 8
+    need = HDR.size + (fr * cb * FRAME_BITS + 7) // 8
     payload = raw[:need]
     if len(payload) < need:
         die(f"payload truncated: {len(payload)} of {need} bytes")
 
+    check = payload[:HDR.size - 2] + b"\x00\x00" + payload[HDR.size:]
+    if crc16(check) != stated_crc:
+        die("CRC mismatch — the code was misread. Re-scan square-on at higher resolution rather than "
+            "trusting this audio.")
+
+    kbps = cb * FRAME_BITS * FRAMES_PER_SEC / 1000.0          # 2 codebooks -> 1.5 kbps, 4 -> 3 kbps
+    model, torch = load_model(EncodecModel, kbps)
     codes = unpack_tokens(payload[HDR.size:], cb, fr)
     with torch.no_grad():
         # old PyPI API: decode takes a list of (codes, scale) pairs — unpacking a bare tensor fails
@@ -223,7 +259,8 @@ def cmd_read(a):
     audio = out.squeeze(0).cpu().numpy()
     dest = a.out or os.path.splitext(a.image)[0] + ".wav"
     sf.write(dest, audio.T, srk * 1000)
-    print(f"  sticker   v{ver} · {srk} kHz · {cb} codebooks · {fr} frames ({fr / FRAMES_PER_SEC:.2f}s)")
+    print(f"  sticker   v{ver} · {srk} kHz · {cb} codebooks ({kbps:.1f} kbps) · {fr} frames "
+          f"({fr / FRAMES_PER_SEC:.2f}s) · CRC ok")
     print(f"  payload   {len(payload)} B · sha256 {hashlib.sha256(payload).hexdigest()[:16]}…")
     print(f"  wrote     {dest}")
     return 0
@@ -234,7 +271,9 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("make")
     m.add_argument("input")
-    m.add_argument("--seconds", type=float, default=15.0)
+    m.add_argument("--seconds", type=float, default=None,
+                   help="default: the longest clip that fits one symbol at the chosen bitrate")
+    m.add_argument("--kbps", type=float, default=BITRATE_DEFAULT, choices=BITRATES)
     m.add_argument("--out", default=".")
     m.add_argument("--station"); m.add_argument("--title"); m.add_argument("--key"); m.add_argument("--bpm")
     m.set_defaults(fn=cmd_make)
@@ -243,6 +282,9 @@ def main():
     r.add_argument("--out")
     r.set_defaults(fn=cmd_read)
     a = p.parse_args()
+    if getattr(a, "cmd", None) == "make" and a.seconds is None:
+        # 2,953 B is the v40-L ceiling; leave nothing to chance, derive the duration from the bitrate
+        a.seconds = (2953 - HDR.size) * 8 / (a.kbps * 1000)
     sys.exit(a.fn(a))
 
 
