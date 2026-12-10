@@ -55,3 +55,5 @@ measurements/artist_census_*.jsonl
 docs/art/
 .venv-sticker/
 __pycache__/
+.sessions/
+*.wav
