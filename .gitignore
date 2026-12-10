@@ -53,3 +53,5 @@ measurements/artist_census_*.jsonl
 
 # third-party station/artist images: excluded by the album-art ruling, rebuilt not shipped
 docs/art/
+.venv-sticker/
+__pycache__/
