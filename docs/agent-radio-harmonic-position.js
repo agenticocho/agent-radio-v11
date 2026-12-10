@@ -190,9 +190,9 @@
     // key change there is, and floating-point rounds it to 29.999999... so a threshold of ">= 30"
     // silently rejects every single-fifth move. Comparing circle positions has no such edge, and
     // requiring the change to persist removes single-frame flips from an ambiguous passage.
-    const confirm = opts.confirmSamples == null ? 5 : opts.confirmSamples;
+    const confirm = opts.confirmSamples == null ? 8 : opts.confirmSamples;
     // Two changes this close together are almost always one unstable reading, not two modulations.
-    const minGapMs = opts.minGapMs == null ? 8000 : opts.minGapMs;
+    const minGapMs = opts.minGapMs == null ? 12000 : opts.minGapMs;
     let lastModulationAt = -Infinity;
     const eventGap = opts.eventGapMs == null ? 12000 : opts.eventGapMs;
     const lastByKind = Object.create(null);

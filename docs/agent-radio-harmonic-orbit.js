@@ -27,6 +27,13 @@
 
   let mounted = false, els = null, samples = [], lastSampleAt = 0, dirty = true, raf = null;
   let lastKeyName = null;
+  // One orbit per track. A station plays one piece after another, and a single continuous line across
+  // a track boundary draws a jump that never happened — which is exactly what it looked like before.
+  let lastTrackKey = null, lastStationId = null, trackIndex = 0, lastBoundaryAt = null;
+  // Chroma on dense orchestral audio is noisy frame to frame; averaging it is what stops the key
+  // estimate flipping between distant keys and reporting modulations that are not there.
+  const SMOOTHING = 0.4;
+  let smoothChroma = null;
 
   // ── data ─────────────────────────────────────────────────────────────────────────────────────
   function record(state) {
@@ -35,8 +42,30 @@
     if (now - lastSampleAt < SAMPLE_MS) return;
     lastSampleAt = now;
 
-    const key = H && H.keyFromChroma ? H.keyFromChroma(state.chroma) : null;
-    const gravity = H && H.project ? H.project(state.chroma) : null;
+    // A new station is unambiguously a new segment. A new trackKey within a station is too, when the
+    // state carries one — but measured: switching stations left trackKey unchanged or null, so relying
+    // on it alone meant two different pieces shared one orbit and one metrics line.
+    const tk = state.trackKey || null;
+    const sid = state.stationId || null;
+    const newStation = sid && lastStationId && sid !== lastStationId;
+    const newTrack = tk && lastTrackKey && tk !== lastTrackKey;
+    if (newStation || newTrack) {
+      samples = [];
+      smoothChroma = null;
+      trackIndex++;
+      lastBoundaryAt = now;
+      if (newStation) lastTrackKey = tk;      // a station change invalidates the track key too
+    }
+    if (tk) lastTrackKey = tk;
+    if (sid) lastStationId = sid;
+
+    const raw = state.chroma.map(v => (Number.isFinite(v) ? Math.max(0, v) : 0));
+    if (!smoothChroma || smoothChroma.length !== 12) smoothChroma = raw.slice();
+    else for (let i = 0; i < 12; i++) smoothChroma[i] = smoothChroma[i] * (1 - SMOOTHING) + raw[i] * SMOOTHING;
+    const chroma = smoothChroma;
+
+    const key = H && H.keyFromChroma ? H.keyFromChroma(chroma) : null;
+    const gravity = H && H.project ? H.project(chroma) : null;
     if (!key) return;
 
     // Prefer the engine's own key when it is confident — it has the whole frame, not just the chroma.
@@ -244,7 +273,7 @@
       const clarity = sum.clarityMean == null ? '—' : sum.clarityMean.toFixed(2);
       const ent = sum.entropyRange ? `${sum.entropyRange[0]}–${sum.entropyRange[1]}` : '—';
       els.strip.textContent =
-        `${sum.modulations} modulations · ${sum.modulationRatePerMin}/min · ${sum.fifthsTravelled} fifths travelled · ` +
+        `track ${trackIndex + 1} · ${sum.modulations} modulations · ${sum.modulationRatePerMin}/min · ${sum.fifthsTravelled} fifths travelled · ` +
         `clarity ${clarity} · entropy ${ent} · ${sum.events.length} measured events in ${Math.round(sum.seconds)}s` +
         '   ·   hue = key · line thickness = commitment · dotted = measured event';
     }
@@ -292,6 +321,11 @@
     els.canvas = canvas; els.strip = strip;
 
     root.addEventListener('agent-radio-analysis', e => { record(e.detail); });
+    // A station or track change must start a new orbit even when the state carries no track key.
+    root.addEventListener('agent-radio-native-card-reset', () => {
+      if (!samples.length) return;
+      samples = []; smoothChroma = null; trackIndex++; lastBoundaryAt = Date.now(); dirty = true;
+    });
     root.addEventListener('resize', () => { dirty = true; });
     // sample at a steady rate too: the event stream is 20 Hz, the recorder wants 2 Hz and must keep
     // working even if a frame is dropped.
@@ -310,6 +344,9 @@
 
   return {
     VERSION, mount, record, getBuffer: () => samples.slice(),
+    get trackIndex() { return trackIndex; },
+    get lastTrackKey() { return lastTrackKey; },
+    get lastStationId() { return lastStationId; },
     getSummary: summary, toCSV,
     get mounted() { return mounted; }
   };

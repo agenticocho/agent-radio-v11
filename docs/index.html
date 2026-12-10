@@ -5638,7 +5638,7 @@ window.__agentRadioDuckState=()=>({userTarget:_userVolumeTarget,effectiveTarget:
 
 
 
-function armNarrationWatchdog(ms=90000){
+function armNarrationWatchdog(ms=45000){
   if(_narrationWatchdog) clearTimeout(_narrationWatchdog);
 
   _narrationWatchdog=setTimeout(()=>{
@@ -5661,9 +5661,13 @@ setInterval(()=>{
   if(!_duckTokens.has(_narrationDuckToken)){ _narrationDuckToken=null; _narrationStrandedSince=null; return; }
   let speaking=false;
   try{ speaking=!!(window.speechSynthesis&&window.speechSynthesis.speaking); }catch(e){ speaking=false; }
-  if(_narrating||speaking){ _narrationStrandedSince=null; return; }
+  // Only a speaking voice holds the duck. Waiting for _narrating to clear was the mistake: it stays
+  // true for the full watchdog window, so the music sat at 18% for ninety seconds after every track
+  // change and the analysis was held the whole time. Fifteen seconds of a ducked, silent voice is a
+  // strand, not a slow start.
+  if(speaking){ _narrationStrandedSince=null; return; }
   if(_narrationStrandedSince===null){ _narrationStrandedSince=Date.now(); return; }
-  if(Date.now()-_narrationStrandedSince>=45000){
+  if(Date.now()-_narrationStrandedSince>=15000){
     const token=_narrationDuckToken;
     _narrationStrandedSince=null;
     try{ releaseNarrationDuck(token,400); }catch(e){}
