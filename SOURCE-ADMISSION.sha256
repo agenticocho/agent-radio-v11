@@ -66,6 +66,7 @@ a443685112b07213c2feab3ffddaa682edc5b9750a47132059f335a5002d8f67  ./docs/icons/i
 74790c0821bdfdfa09e2ff85ade1b1f0eca70d1ecaf204e52188a808086232d0  ./docs/index.html
 979a6a5c012db7ff2dda32b05b4596e8801d190d826e28436ac9b6cf86f611fb  ./docs/manifest.webmanifest
 0d1cec1ce99c647473800ca616b437069ec9755d9d4a280250c22579107ea7a2  ./docs/now-playing.json
+1af9af08e95dcc0ecf573f6c00519f920ee5da354cfdb9576dfbba9d72af5949  ./docs/spectrogram-sticker.md
 c9ea3463afc08ece96245d89b34750a8d128bf19cb0f4dff7f2a78b919ae1adc  ./docs/sticker.md
 73ddd1485f22040ff68674fb8cc629ceb495136f9d7937022f3289e1cc413575  ./docs/streams.json
 7b4ec9b3eaa6ed2918587ff875ecf9eebb1b80685ad81034c1ce6ef4a6742bd2  ./docs/sw.js
@@ -146,6 +147,9 @@ d7e58982febbb73cf66cdba36097850fa4ecefcfe4f83291fe203fd4451cd98b  ./tools/merge-
 a0b045f9c68337a1779c06db8beb2296d3428b0079de8fc682ceb15199131af8  ./tools/native-card.mjs
 34dc67458b32cf68fa2369635e9670ff291066da4104841368d3985a8cf3262f  ./tools/probe-silence.py
 7a7783fb1539ee70f57d79ebccea22b9e47b7c1db163681e99a0c607e8c76e69  ./tools/probe-streams.mjs
+4aa2ccefdceb15721288f229ec706f041d99551aacbc7560152b95b966a90eac  ./tools/spectrogram-sticker/ceiling.py
+2086027700229c0af2deff61b102ab559169a1ff0f53771bb2d35e94f86fa464  ./tools/spectrogram-sticker/spectro.py
+d0cad5388fe3342aa8ac3daf879cb6297a1f8248d1bc9b4badea3efec11163ad  ./tools/spectrogram-sticker/sweep.py
 391934fd24cd3302b8e4ffa0aec7c70fcea3ca48f2dff1373de4bc86f145829d  ./tools/static-seams.mjs
 2545fe0f01de583e71380081a05f45562a5e2722b2a75e66b05f033f6c43f272  ./tools/station-source.mjs
 764b89bd6ff6262d144da3a05bd0e379c2ad948d210ed9ab604fcda6d0823d0e  ./tools/sticker/sticker.py
