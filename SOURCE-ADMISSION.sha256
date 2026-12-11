@@ -61,6 +61,7 @@ c7e8a3a872c945654edec8f94bd49866f05f86286d8ffe56a0931c2e461bfb8f  ./docs/art-ori
 5a03632b5b7f9b14ec9097feb71c33a62cc918fac2b53ac556120990c74654d6  ./docs/assets/station.svg
 1ac47c585eb5dab5a287331b67bd2ff402c146489677e8c2d0006380ca2b8689  ./docs/geo.json
 17b9c1a47870287b709196276a2cfdf24af638ce31b46fb8b5867110082ea765  ./docs/grid-calibration.md
+32d7e3cd68bd9df84b69012dc3dd34b8e77c44537b56941ef60bbf7afa02a921  ./docs/grid-token.md
 50e44499bd8edf54591a0956bead882e82b041292502392a75983a7ca61cef4a  ./docs/icons/icon-192.png
 a443685112b07213c2feab3ffddaa682edc5b9750a47132059f335a5002d8f67  ./docs/icons/icon-512.png
 831412e1a255144b6a1c7511a0c6434a17bad5d6c5aa0a025f193631a7cf436b  ./docs/icons/icon-maskable-512.png
@@ -149,6 +150,9 @@ e6e0ef6946799172d3e2d3d0b7bd511e5321435f5873015ff4ba6df7ad39a6b4  ./tools/grid-c
 f0135bef75f2fb95a83ad7f40aa1c84b92a349ebea40d2f0e8f8de7d403c2fb6  ./tools/grid-calibration/make-sheets.py
 1dfe11815d43d12f88155bdf203a3889fd119e449c78b3baf8f0c687adb66126  ./tools/grid-calibration/registration-field.py
 6d030f5151279b7ea2db623d731acd51192fc13967c9e67c1bce6a1245e56513  ./tools/grid-calibration/synthetic-shot.py
+613fb6907efb3f8203157e1a8fc7d48d784dc60ddee4c92797b1feffc952b891  ./tools/grid-token/gridtoken.py
+e73fded3fa13b722be71b13bea5d51c492b4d74d3631972c1a752a107ae666b2  ./tools/grid-token/test-degradation.py
+701ddec66580d5072df5bb8eb13407292ee90aa18ddd99b2bfc306342d6d7add  ./tools/grid-token/texture.py
 ecc9955462ff995527357a2457d26b34cd011cf5b529901a554429099c2bc9eb  ./tools/harmonic-session.mjs
 93853cc4742e933b1dae737935cc2c63a0ab5beac2ab7aff9b4e1cbba9f0b1fb  ./tools/link-out.mjs
 d7e58982febbb73cf66cdba36097850fa4ecefcfe4f83291fe203fd4451cd98b  ./tools/merge-catalogue-floor.mjs
