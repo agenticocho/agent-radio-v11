@@ -104,9 +104,13 @@ tensor raises `not enough values to unpack`, which reads like a shape bug and is
 
 ## Honest limits
 
-- **Quality is rough.** Measured **SI-SDR 4.2 dB** on the test clip — recognisable, not pleasant. An
-  earlier independent run measured 8.4 dB on different material; the figure is material-dependent and
-  both are far below what anyone would call good audio.
+- **Quality: measured, and now listened to.** SI-SDR on a real classical capture was **6.8 dB at 3 kbps**
+  and **4.6 dB at 1.5 kbps**; an independent run measured 8.4 dB on different material, so the figure is
+  material-dependent. A listening test was then run on both, against the original: verdict — **"obviously
+  degraded, but distinguishably listenable."** That is the honest description, and it is better than the
+  numbers alone suggest: 1.5 kbps is a *trade*, not a fallback, and it buys double the audio (15.68 s
+  against 7.84 s). The default stays at 3 kbps for quality, but `--kbps 1.5` is a legitimate choice for
+  anyone who wants the longer moment.
 - **Nobody else can play it.** There is no JS/WASM EnCodec decoder, so a scanned sticker needs Python and
   a 93 MB checkpoint. It is a keepsake, not a distribution format.
 - **Licence is unresolved.** The `encodec` code is MIT, but `facebook/encodec_24khz` has no licence file;
