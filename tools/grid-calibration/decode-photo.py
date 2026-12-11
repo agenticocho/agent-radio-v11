@@ -25,54 +25,55 @@ def order_quad(p):
     return p[np.argsort(ang)]          # counter-clockwise from image coords
 
 
-def find_sheet(gray, outer=0, border=40, px=1500):
-    """Find the sheet by STRUCTURE, not by area.
+def find_sheet(gray, outer=0, border=40, px=1500, debug=False):
+    """Find the black FRAME, not the sheet's outer edge and not the room.
 
-    A dark frame inside a dark background is nested, so RETR_EXTERNAL only ever sees the room. Instead,
-    collect every large quadrilateral at any depth, warp each one, and score it on what the sheet must
-    contain: a dark ring where the frame is, and mixed content where the grid is.
+    The discriminator is the direction of contrast across the boundary. The frame has a white margin
+    OUTSIDE it and black at its edge; the sheet's own outer edge has the dark room outside and white at
+    its edge. Scoring on "outside brightness minus edge brightness" separates the two, where scoring on
+    area alone cannot — both candidates are large quadrilaterals.
     """
     blur = cv2.GaussianBlur(gray, (5, 5), 0)
     _, th = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     cnts, _ = cv2.findContours(th, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
     area_img = gray.shape[0] * gray.shape[1]
     cands = []
-    for c in sorted(cnts, key=cv2.contourArea, reverse=True)[:40]:
-        if cv2.contourArea(c) < 0.10 * area_img:
+    for c in sorted(cnts, key=cv2.contourArea, reverse=True)[:60]:
+        if cv2.contourArea(c) < 0.08 * area_img:
             continue
         peri = cv2.arcLength(c, True)
-        for eps in (0.02, 0.04, 0.06):
+        for eps in (0.01, 0.02, 0.04, 0.06):
             ap = cv2.approxPolyDP(c, eps * peri, True)
             if len(ap) == 4 and cv2.isContourConvex(ap):
-                cands.append(ap.reshape(4, 2).astype(np.float32))
+                q = ap.reshape(4, 2).astype(np.float32)
+                if not any(np.allclose(np.sort(q, 0), np.sort(o, 0), atol=6) for o, _ in cands):
+                    cands.append((q, cv2.contourArea(ap) / area_img))
                 break
-    if not cands:
-        return None, "no quadrilateral candidates"
 
-    dst = np.array([[outer, outer], [px - 1 - outer, outer],
-                    [px - 1 - outer, px - 1 - outer], [outer, px - 1 - outer]], dtype=np.float32)
-    best, best_score, note = None, -1e9, "no candidate matched the expected structure"
-    for q in cands:
-        wo = order_quad(q)
-        try:
-            M = cv2.getPerspectiveTransform(wo, dst)
-            w = cv2.warpPerspective(gray, M, (px, px), flags=cv2.INTER_CUBIC)
-        except cv2.error:
-            continue
-        b = outer + border // 2                       # middle of the frame band
-        ring = np.concatenate([w[outer:outer + border, outer:outer + border].ravel(),
-                               w[outer:outer + border, px - outer - border:px - outer].ravel(),
-                               w[px - outer - border:px - outer, outer:outer + border].ravel(),
-                               w[px - outer - border:px - outer, px - outer - border:px - outer].ravel()])
-        ring_dark = float(np.mean(ring))
-        inner = w[outer + border + 4:px - outer - border - 4, outer + border + 4:px - outer - border - 4]
-        contrast = float(np.std(inner))
-        score = (255 - ring_dark) * 1.0 + contrast * 2.0
-        if ring_dark > 140:                           # frame must actually be dark
-            score -= 500
+    K = 1.07                                   # expand about the centroid to see what is OUTSIDE
+    best, best_score, note, rows = None, -1e9, "none", []
+    for q, area_frac in cands:
+        c = q.mean(axis=0)
+        q_out = ((q - c) * K + c).astype(np.float32)
+        M = cv2.getPerspectiveTransform(order_quad(q_out), np.array(
+            [[0, 0], [px - 1, 0], [px - 1, px - 1], [0, px - 1]], dtype=np.float32))
+        w = cv2.warpPerspective(gray, M, (px, px), flags=cv2.INTER_CUBIC)
+        inset = int(px * (1 - 1 / K) / 2)       # where the candidate itself lands in this warp
+        outside = np.concatenate([w[:max(1, inset - 3), :].ravel(), w[-max(1, inset - 3):, :].ravel(),
+                                  w[:, :max(1, inset - 3)].ravel(), w[:, -max(1, inset - 3):].ravel()])
+        band = w[inset:inset + 14, inset:inset + 14]
+        edge = float(np.mean(band))
+        out_mean = float(np.mean(outside))
+        score = out_mean - edge                 # frame: bright outside, dark edge -> strongly positive
+        rows.append((area_frac, out_mean, edge, score))
         if score > best_score:
             best, best_score = q, score
-            note = f"ring mean {ring_dark:.0f}, grid contrast {contrast:.0f}"
+            note = f"area {area_frac*100:.1f}% · outside {out_mean:.0f} vs edge {edge:.0f} · score {score:+.0f}"
+    if debug:
+        for r in sorted(rows, key=lambda r: -r[3])[:6]:
+            print(f"      cand area {r[0]*100:5.1f}% outside {r[1]:5.0f} edge {r[2]:5.0f} score {r[3]:+7.0f}")
+    if best is None or best_score < 25:
+        return None, f"no frame-like quadrilateral (best score {best_score:+.0f}; need >+25)"
     return best, note
 
 
@@ -131,7 +132,7 @@ if __name__ == "__main__":
         img = cv2.resize(img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
     print(f"  photo     {w}x{h} -> {img.shape[1]}x{img.shape[0]} analysed")
 
-    quad, note = find_sheet(img, outer=outer, border=border, px=px)
+    quad, note = find_sheet(img, outer=outer, border=border, px=px, debug=True)
     print(f"  detect    {note}")
     if quad is None:
         sys.exit("  no sheet found: no quadrilateral matched the expected structure")
