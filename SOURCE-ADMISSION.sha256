@@ -65,7 +65,7 @@ a443685112b07213c2feab3ffddaa682edc5b9750a47132059f335a5002d8f67  ./docs/icons/i
 831412e1a255144b6a1c7511a0c6434a17bad5d6c5aa0a025f193631a7cf436b  ./docs/icons/icon-maskable-512.png
 74790c0821bdfdfa09e2ff85ade1b1f0eca70d1ecaf204e52188a808086232d0  ./docs/index.html
 979a6a5c012db7ff2dda32b05b4596e8801d190d826e28436ac9b6cf86f611fb  ./docs/manifest.webmanifest
-0d1cec1ce99c647473800ca616b437069ec9755d9d4a280250c22579107ea7a2  ./docs/now-playing.json
+b4650a1aef61e6a3c18848c76e6de1ed3c2337c7ba78a4f05d2e32c40ba8b891  ./docs/now-playing.json
 1af9af08e95dcc0ecf573f6c00519f920ee5da354cfdb9576dfbba9d72af5949  ./docs/spectrogram-sticker.md
 c9ea3463afc08ece96245d89b34750a8d128bf19cb0f4dff7f2a78b919ae1adc  ./docs/sticker.md
 73ddd1485f22040ff68674fb8cc629ceb495136f9d7937022f3289e1cc413575  ./docs/streams.json
@@ -141,6 +141,9 @@ f0d4d8241cbff25f4c0773d7c71c799c517a110a50ffc9d9c634e429e9ab71df  ./tools/countr
 b3f43dbba6df037f41ad5c7d9356c7f4d031b81459bc71fb8f85f86d4fd9d88e  ./tools/fetch-art-origins.mjs
 dc47d3c288a76e71e1abeafd1eab604e9a55e64fd1f17e6f3b1a8ec272eb380a  ./tools/fetch-now-playing.mjs
 b62637f749c70970a3f24ab1d9ecd794832fee3ab0cc63f405a70b7695c503eb  ./tools/gen-app-from-docs.mjs
+7eaed9cac725ff149d8149b8c95beabee0493d0e66edff192dd05099e1e5a656  ./tools/grid-calibration/decode-photo.py
+f0135bef75f2fb95a83ad7f40aa1c84b92a349ebea40d2f0e8f8de7d403c2fb6  ./tools/grid-calibration/make-sheets.py
+6d030f5151279b7ea2db623d731acd51192fc13967c9e67c1bce6a1245e56513  ./tools/grid-calibration/synthetic-shot.py
 ecc9955462ff995527357a2457d26b34cd011cf5b529901a554429099c2bc9eb  ./tools/harmonic-session.mjs
 93853cc4742e933b1dae737935cc2c63a0ab5beac2ab7aff9b4e1cbba9f0b1fb  ./tools/link-out.mjs
 d7e58982febbb73cf66cdba36097850fa4ecefcfe4f83291fe203fd4451cd98b  ./tools/merge-catalogue-floor.mjs
